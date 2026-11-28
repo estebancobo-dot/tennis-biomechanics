@@ -2641,15 +2641,13 @@
   "estado": "en_marcha",
   "donde": "kaggle",
   "llamada": "kaggle",
-  "intentos": 3,
-  "lanzado_ts": 1795875734.545867,
+  "intentos": 4,
+  "lanzado_ts": 1795886737.5401251,
   "accion": "medir",
   "partido": "",
-  "inicio": "2026-11-28 14:22",
+  "inicio": "2026-11-28 17:25",
   "ruta": "/runs/kaggle_medir_f3set_dubai_p100/estado.json",
-  "cuaderno": "tennisbio-medir-f3set-dubai-p100-3",
-  "nota": "en cola de Kaggle más de 180 min sin arrancar",
-  "kaggle": "queued (17:19)",
-  "kaggle_detalle": "queued | estebancoboc/tennisbio-medir-f3set-dubai-p100-3 has status \"KernelWorkerStatus.QUEUED\""
+  "cuaderno": "tennisbio-medir-f3set-dubai-p100-4",
+  "nota": "en cola de Kaggle más de 180 min sin arrancar"
  }
 }
