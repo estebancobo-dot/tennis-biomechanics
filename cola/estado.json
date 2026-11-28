@@ -2656,5 +2656,18 @@
    "estado": "error",
    "nota": "en cola de Kaggle más de 180 min sin arrancar (4 intentos)"
   }
+ },
+ "medir_f3set_dubai_cpu": {
+  "estado": "en_marcha",
+  "donde": "kaggle",
+  "llamada": "kaggle",
+  "intentos": 1,
+  "lanzado_ts": 1795897958.4876099,
+  "accion": "medir",
+  "partido": "",
+  "inicio": "2026-11-28 20:32",
+  "ruta": "/runs/kaggle_medir_f3set_dubai_cpu/estado.json",
+  "cpu": true,
+  "cuaderno": "tennisbio-medir-f3set-dubai-cpu"
  }
 }
