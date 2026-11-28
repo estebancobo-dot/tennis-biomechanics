@@ -2649,7 +2649,7 @@
   "ruta": "/runs/kaggle_medir_f3set_dubai_p100/estado.json",
   "cuaderno": "tennisbio-medir-f3set-dubai-p100-4",
   "nota": "en cola de Kaggle más de 180 min sin arrancar",
-  "kaggle": "queued (19:40)",
+  "kaggle": "queued (19:45)",
   "kaggle_detalle": "queued | estebancoboc/tennisbio-medir-f3set-dubai-p100-4 has status \"KernelWorkerStatus.QUEUED\""
  }
 }
