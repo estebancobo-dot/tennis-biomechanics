@@ -2699,5 +2699,17 @@
    "nota": "leídos: output__zheng-qinwen-elena-rybakina__registro.log, output__elena-rybakina-jessica-pegula-miami-2026-quarter-final__registro.log"
   },
   "partido": ""
+ },
+ "sonda_gpu_raqueta": {
+  "estado": "en_marcha",
+  "donde": "kaggle",
+  "llamada": "kaggle",
+  "intentos": 1,
+  "lanzado_ts": 1795953360.4835627,
+  "accion": "medir",
+  "partido": "",
+  "inicio": "2026-11-29 11:56",
+  "ruta": "/runs/kaggle_sonda_gpu_raqueta/estado.json",
+  "cuaderno": "tennisbio-sonda-gpu-raqueta"
  }
 }
