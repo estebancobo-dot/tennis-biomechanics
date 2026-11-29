@@ -390,6 +390,9 @@ trabajos:
   - {id: prueba_gauff_v38_c, accion: prueba, partido: tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5, donde: kaggle, cpu: true, tras: prueba_gauff_v38_b2, junto_a: prueba_gauff_v38_a, etapas: [views, views_link, view_clips, slowmo_fine], config: {trunk3d: {model: metrabs}}}
   - {id: comparar_gauff_v36_v38, accion: comparar, a: prueba_gauff_v36_c, b: prueba_gauff_v38_c, experimento: true}
   - {id: informe_6, accion: informe, tras: actualizar_zheng}
+  # 29-11 (B1, «Tomas de cámara» 24-53 min frente a ≤ 15): en qué se va el tiempo de la etapa de vistas (su línea
+  # «tomas: … fotogramas clave …, <parte> N s») en los dos partidos más lentos
+  - {id: leer_vistas_tiempos, accion: leer, rutas: [/output/zheng-qinwen-elena-rybakina/registro.log, /output/elena-rybakina-jessica-pegula-miami-2026-quarter-final/registro.log], filtro: "tomas:|views|vistas"}
   # 28-11 (B4, #312 punto 3): los 6 partidos hechos; la pérdida de F3Set (−5, lado lejano) se compara etapa a etapa en
   # la compilación de Dubai 2020 (sus 2 golpes lejanos fueron a los dudosos). ¿Siguen en el volumen las salidas de la
   # nube2 (14-11, Modal, salidas_nube2)? Antes de gastar GPU en rehacerla
