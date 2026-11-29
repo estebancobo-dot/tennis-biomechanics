@@ -393,6 +393,10 @@ trabajos:
   # 29-11 (B1, «Tomas de cámara» 24-53 min frente a ≤ 15): en qué se va el tiempo de la etapa de vistas (su línea
   # «tomas: … fotogramas clave …, <parte> N s») en los dos partidos más lentos
   - {id: leer_vistas_tiempos, accion: leer, rutas: [/output/zheng-qinwen-elena-rybakina/registro.log, /output/elena-rybakina-jessica-pegula-miami-2026-quarter-final/registro.log], filtro: "tomas:|views|vistas"}
+  # 29-11 12:00: ninguna GPU de Kaggle arranca desde el 27-11 21:35 (T4 y P100); la cuenta, según el usuario, con 30 h
+  # de 30 y sin avisos. La prueba de GPU más pequeña (solo el modelo de la raqueta, sin vídeo ni análisis) dice si es
+  # cualquier sesión de GPU o lo que hacen nuestros cuadernos
+  - {id: sonda_gpu_raqueta, accion: medir, prueba: raqueta, donde: kaggle, horas: 0.3}
   # 28-11 (B4, #312 punto 3): los 6 partidos hechos; la pérdida de F3Set (−5, lado lejano) se compara etapa a etapa en
   # la compilación de Dubai 2020 (sus 2 golpes lejanos fueron a los dudosos). ¿Siguen en el volumen las salidas de la
   # nube2 (14-11, Modal, salidas_nube2)? Antes de gastar GPU en rehacerla
