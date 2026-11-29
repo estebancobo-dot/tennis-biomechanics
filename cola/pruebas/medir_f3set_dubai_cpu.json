@@ -1,0 +1,30 @@
+{
+ "estado": "error",
+ "poc": {
+  "prueba": "f3set",
+  "codigo": -1,
+  "horas": 10.0,
+  "informe": "recall_validation_detector.json",
+  "regla": {
+   "pasa": false,
+   "motivo": "la validación no terminó (código -1) o falta un informe"
+  }
+ },
+ "kaggle": {
+  "python": "3.13.18",
+  "nucleos": 4,
+  "memoria_gib": {
+   "MemTotal": 31.3,
+   "MemAvailable": 30.2
+  },
+  "disco_libre_gib": {
+   "/tmp": 2513.0,
+   "/kaggle/working": 19.5
+  },
+  "gpu": "",
+  "ffmpeg": "/usr/bin/ffmpeg",
+  "clave_modal": true
+ },
+ "horas_kaggle": 10.08,
+ "nota": null
+}

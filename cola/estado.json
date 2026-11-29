@@ -2658,7 +2658,7 @@
   }
  },
  "medir_f3set_dubai_cpu": {
-  "estado": "en_marcha",
+  "estado": "error",
   "donde": "kaggle",
   "llamada": "kaggle",
   "intentos": 1,
@@ -2669,8 +2669,15 @@
   "ruta": "/runs/kaggle_medir_f3set_dubai_cpu/estado.json",
   "cpu": true,
   "cuaderno": "tennisbio-medir-f3set-dubai-cpu",
-  "kaggle": "running (06:35)",
+  "kaggle": "error (06:40)",
   "arranco": "2026-11-28 20:43",
-  "espera_min": 11
+  "espera_min": 11,
+  "fin": "2026-11-29 06:40",
+  "resultado": {
+   "estado": "error",
+   "horas_kaggle": 10.08,
+   "nota": "(de su registro) sin motivo en su registro"
+  },
+  "motivo_leido": true
  }
 }
