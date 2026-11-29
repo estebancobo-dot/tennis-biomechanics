@@ -1,0 +1,160 @@
+{
+ "probe": {
+  "fingerprint": "b73209596f63c9c7",
+  "version": "2",
+  "seconds": 0.9,
+  "finished": "2026-11-28 20:38:09",
+  "summary": {
+   "duration_min": 22.3,
+   "fps": 25.0,
+   "size": "1280x720",
+   "cleaned": false,
+   "vfr": false
+  },
+  "out_hash": "bfb1546ad8780118ac4d",
+  "scheme": 2,
+  "rewrote": {},
+  "faults": {}
+ },
+ "scenes": {
+  "fingerprint": "e489444632c60960",
+  "version": "3",
+  "seconds": 993.4,
+  "finished": "2026-11-28 20:54:42",
+  "summary": {
+   "shots": 268,
+   "main_camera_shots": 104,
+   "detector": "transnetv2",
+   "main_camera_min": 13.1,
+   "main_rule": "lines",
+   "main_camera_min_colour": 14.9,
+   "main_views": 56
+  },
+  "out_hash": "da796be42af4ee357245",
+  "scheme": 2,
+  "rewrote": {},
+  "faults": {}
+ },
+ "court": {
+  "fingerprint": "ef78dbb6b4878437",
+  "version": "6",
+  "seconds": 236.9,
+  "finished": "2026-11-28 20:58:39",
+  "summary": {
+   "detector": "tcd14",
+   "segments": 154,
+   "with_court": 136,
+   "known_court_reused": 442,
+   "searched": 23,
+   "filled_same_view": 23,
+   "samples": 524,
+   "court_presets": 24,
+   "main_camera_min": 13.1,
+   "court_min": 12.3,
+   "court_share": 0.942,
+   "pitch_deg_median": 17.3
+  },
+  "out_hash": "d303eafce3d171893da0",
+  "scheme": 2,
+  "rewrote": {},
+  "faults": {}
+ },
+ "players": {
+  "fingerprint": "69cab42606f42f83",
+  "version": "7",
+  "seconds": 13166.9,
+  "finished": "2026-11-29 00:38:06",
+  "summary": {
+   "frames": 7640,
+   "wall_min": 219.4,
+   "model_min": 219.4,
+   "read_min": 5.2,
+   "wait_min": 0.0,
+   "appearance_min": 0.1
+  },
+  "out_hash": "b18b36ba3c738634aa9c",
+  "scheme": 2,
+  "rewrote": {},
+  "faults": {}
+ },
+ "score": {
+  "fingerprint": "691aef7031564942",
+  "version": "16",
+  "seconds": 238.7,
+  "finished": "2026-11-29 00:42:05",
+  "summary": {
+   "readings": 194,
+   "pressure": 27,
+   "samples": 196,
+   "ocr_calls": 158,
+   "server_read": 194,
+   "server_source": "marker + alternancia"
+  },
+  "out_hash": "73707c21a58380caf158",
+  "scheme": 2,
+  "rewrote": {},
+  "faults": {}
+ },
+ "audio": {
+  "fingerprint": "bb0fef1f53743954",
+  "version": "2",
+  "seconds": 41.0,
+  "finished": "2026-11-29 00:42:46",
+  "summary": {
+   "onsets": 1539,
+   "tracks": 1
+  },
+  "out_hash": "0f14c081a1e8a7d7aab5",
+  "scheme": 2,
+  "rewrote": {},
+  "faults": {}
+ },
+ "identity": {
+  "fingerprint": "2f15daa7a834283f",
+  "version": "13",
+  "seconds": 154.9,
+  "finished": "2026-11-29 00:45:21",
+  "summary": {
+   "runs": 95,
+   "confidence": 0.72,
+   "votes": 95,
+   "agree": 68,
+   "ends_only": 0,
+   "clothes_only": 0,
+   "ends_won": 1,
+   "clothes_won": 0,
+   "doubtful": 26,
+   "none": 0,
+   "click_by": "clothes",
+   "by_end_changes": 69,
+   "by_clothes": 68,
+   "conflicts": 26,
+   "conflicts_resolved": 1,
+   "decided": 69,
+   "clothes": {
+    "source": "ropa (torso y pantalón o falda, sin la pista)",
+    "runs": 95,
+    "clear": 95,
+    "margin_median": 0.61,
+    "separation": 4.21,
+    "far_pairs": 0,
+    "far_opposite": null,
+    "same_game_pairs": 68,
+    "same_game_same": 0.99,
+    "check": {
+     "distinguishable": true,
+     "why": "dos personas (ropa distinta y de acuerdo con los cambios de lado)",
+     "parity_runs": 95,
+     "parity_agree": 0.72,
+     "centroid_dist": 0.685,
+     "vote_runs": 47,
+     "vote_agree": 0.98
+    }
+   }
+  },
+  "out_hash": "09533f2b091c7e9e6a8b",
+  "scheme": 2,
+  "rewrote": {},
+  "faults": {}
+ }
+}

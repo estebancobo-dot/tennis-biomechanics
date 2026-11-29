@@ -1,0 +1,44 @@
+{
+ "accion": "medir",
+ "partido": "",
+ "donde": "kaggle",
+ "estado": "error",
+ "inicio": "2026-11-28 20:33:12",
+ "kaggle": {
+  "python": "3.13.18",
+  "nucleos": 4,
+  "memoria_gib": {
+   "MemTotal": 31.3,
+   "MemAvailable": 30.2
+  },
+  "disco_libre_gib": {
+   "/tmp": 2513.0,
+   "/kaggle/working": 19.5
+  },
+  "gpu": "",
+  "ffmpeg": "/usr/bin/ffmpeg",
+  "clave_modal": true
+ },
+ "config": {},
+ "descarga_s": 47,
+ "entorno_s": 16,
+ "config_local": {
+  "registry": {
+   "source": "yaml"
+  },
+  "device": "auto"
+ },
+ "poc": {
+  "prueba": "f3set",
+  "codigo": -1,
+  "horas": 10.0,
+  "informe": "recall_validation_detector.json",
+  "regla": {
+   "pasa": false,
+   "motivo": "la validación no terminó (código -1) o falta un informe"
+  }
+ },
+ "salidas_subidas": 10,
+ "horas_kaggle": 10.08,
+ "fin": "2026-11-29 06:38:09"
+}
