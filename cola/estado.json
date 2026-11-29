@@ -2701,7 +2701,7 @@
   "partido": ""
  },
  "sonda_gpu_raqueta": {
-  "estado": "en_marcha",
+  "estado": "error",
   "donde": "kaggle",
   "llamada": "kaggle",
   "intentos": 1,
@@ -2712,6 +2712,9 @@
   "ruta": "/runs/kaggle_sonda_gpu_raqueta/estado.json",
   "cuaderno": "tennisbio-sonda-gpu-raqueta",
   "kaggle": "queued (12:45)",
-  "kaggle_detalle": "queued | estebancoboc/tennisbio-sonda-gpu-raqueta has status \"KernelWorkerStatus.QUEUED\""
+  "kaggle_detalle": "queued | estebancoboc/tennisbio-sonda-gpu-raqueta has status \"KernelWorkerStatus.QUEUED\"",
+  "resultado": {
+   "nota": "cancelado: 29-11 12:15: el usuario pide parar todo hasta nuevo aviso"
+  }
  }
 }

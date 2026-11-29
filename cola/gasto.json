@@ -267,7 +267,8 @@
      "horas": 0.0
     },
     "sonda_gpu_raqueta": {
-     "estimado_h": 0.3
+     "estimado_h": 0.3,
+     "horas": 0.0
     }
    }
   }
@@ -276,7 +277,7 @@
   "usadas_h": 0.0,
   "total_h": 30.0,
   "renueva": "2026-12-05 00:00:00",
-  "ts": 1795956345.8858516
+  "ts": 1795956549.9278362
  },
  "aviso_ocioso_ts": 1795953261.824061
 }
