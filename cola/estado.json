@@ -2711,7 +2711,7 @@
   "inicio": "2026-11-29 11:56",
   "ruta": "/runs/kaggle_sonda_gpu_raqueta/estado.json",
   "cuaderno": "tennisbio-sonda-gpu-raqueta",
-  "kaggle": "queued (12:40)",
+  "kaggle": "queued (12:45)",
   "kaggle_detalle": "queued | estebancoboc/tennisbio-sonda-gpu-raqueta has status \"KernelWorkerStatus.QUEUED\""
  }
 }
