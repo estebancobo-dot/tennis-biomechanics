@@ -1,6 +1,6 @@
 # Cola de la nube
 
-Última vuelta: 2026-11-30 23:55 UTC · Modal: quedan 0.44 $ de 30 $ este mes (tope de la cola 29.5 $) · Kaggle: quedan 27.9 h de GPU esta semana (tope 28 h; Kaggle dice 0.14 h usadas de 30.0, se renueva 2026-12-05 00:00)
+Última vuelta: 2026-12-01 00:26 UTC · Modal: quedan 29.50 $ de 30 $ este mes (tope de la cola 29.5 $) · Kaggle: quedan 27.4 h de GPU esta semana (tope 28 h; Kaggle dice 0.65 h usadas de 30.0, se renueva 2026-12-05 00:00)
 
 | Trabajo | Acción | Partido | Estado | Dónde | Nota |
 |---|---|---|---|---|---|
