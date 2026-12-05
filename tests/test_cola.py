@@ -955,3 +955,23 @@ def test_the_applications_review_may_run_on_modal():
     assert d["medir_bola"][0] == "" and "Kaggle" in d["medir_bola"][1]
     src = (ROOT / "cloud" / "modal_app.py").read_text(encoding="utf-8")
     assert "def revisar_app(" in src and "LocalStorage(DATA)" in src and "playwright install --with-deps chrome" in src
+
+
+def test_the_kaggle_inventory_lists_our_notebooks_and_deletes_the_stuck_ones(tmp_path):
+    """05-12 (#314): every notebook of ours with Kaggle's state; with borrar_atascados, the queued or running ones that no
+    running job owns are deleted (never tennisbio-cola, never a running job's own)."""
+    import types
+    calls = []
+    listing = "\n".join(json.dumps(x) for x in [
+        {"slug": "tennisbio-a", "estado": "queued"}, {"slug": "tennisbio-b", "estado": "complete"},
+        {"slug": "tennisbio-mine", "estado": "running"}, {"slug": "tennisbio-cola", "estado": "running"}])
+
+    def k(args):
+        calls.append(args)
+        return types.SimpleNamespace(returncode=0, stdout=listing if args == ["listar"] else "", stderr="")
+    state = {"j": {"estado": "en_marcha", "cuaderno": "tennisbio-mine"}}
+    st = cola.inventory_job({"id": "inv", "accion": "inventario", "borrar_atascados": True}, state, tmp_path, NOV, k)
+    assert st["estado"] == "hecho" and "4 cuadernos" in st["resultado"]["nota"]
+    assert [c for c in calls if c[0] == "borrar"] == [["borrar", "--slug", "tennisbio-a"]]
+    assert json.loads((tmp_path / "kaggle_cuadernos.json").read_text(encoding="utf-8"))["borrados"] == ["tennisbio-a (0)"]
+    assert cola.check_queue([{"id": "inv", "accion": "inventario"}]) == []

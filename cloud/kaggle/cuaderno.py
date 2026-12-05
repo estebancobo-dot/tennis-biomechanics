@@ -141,7 +141,7 @@ def _kaggle(*args) -> subprocess.CompletedProcess:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("orden", choices=("clave", "lanzar", "estado", "esperar", "salida", "sonda", "borrar"))
+    ap.add_argument("orden", choices=("clave", "lanzar", "estado", "esperar", "salida", "sonda", "borrar", "listar"))
     ap.add_argument("--accion", default="comprobar")
     ap.add_argument("--partido", default="")
     ap.add_argument("--prueba", default="", help="medir: la prueba de concepto (cloud/kaggle/correr.py POCS)")
@@ -187,6 +187,18 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             time.sleep(20)
         return 3
+    if a.orden == "listar":                   # 05-12 (#314): every notebook of ours in the account, with Kaggle's state
+        r = _kaggle("kernels", "list", "--mine", "--page-size", "100", "--csv")
+        rows = [ln.split(",")[0] for ln in r.stdout.splitlines()[1:] if ln.strip()]
+        for ref in rows:
+            slug = ref.split("/")[-1]
+            if slug.startswith("tennisbio-"):
+                st = _kaggle("kernels", "status", ref)
+                print(json.dumps({"slug": slug, "estado": status_of(st.stdout + st.stderr),
+                                  "texto": (st.stdout + st.stderr).strip()[-160:]}, ensure_ascii=False))
+        if r.returncode:
+            print(json.dumps({"error": (r.stdout + r.stderr).strip()[-300:]}, ensure_ascii=False))
+        return r.returncode
     if a.orden == "borrar":                   # 14-11 (#290, authorised by the user): a job's notebook stuck in Kaggle
         if not a.slug.startswith("tennisbio-") or a.slug == SLUG:
             raise SystemExit(f"solo se borran cuadernos de trabajo (tennisbio-<trabajo>), no {a.slug}")

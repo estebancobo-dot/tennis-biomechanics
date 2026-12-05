@@ -35,7 +35,7 @@ CAP_USD = 29.5
 USD_PER_VIDEO_MIN = 0.065
 USD = {"prueba": 0.8, "informe": 0.15, "medir": 0.5}
 DEFAULT_VIDEO_MIN = 210                     # the longest of the six, when a job does not say its length
-ACTIONS = ("prueba", "partido", "informe", "medir", "comparar", "leer", "investigar")
+ACTIONS = ("prueba", "partido", "informe", "medir", "comparar", "leer", "investigar", "inventario")
 # 15-11 (#304): «investigar» runs scripts/youtube_research.py on a Kaggle CPU session (YouTube lets Kaggle download;
 # it refuses this cloud): no GPU hours, none of the 2 GPU sessions; its texts and frames come to nube-logs
 # (cola/investigacion/<id>/), as the PC's come to pc-logs
@@ -378,6 +378,9 @@ def plan(jobs: list[dict], state: dict, spend: dict, sources: dict, now: float,
         if waiting:
             out.append((j["id"], "", "espera a " + ", ".join(f"{d} ({state.get(d, {}).get('estado', 'pendiente')})"
                                                              for d in waiting)))
+            continue
+        if j["accion"] == "inventario":                # 05-12 (#314): our Kaggle notebooks, read in this pass
+            out.append((j["id"], "github", "se mira en esta vuelta"))
             continue
         if j["accion"] == "leer":                      # R52: no GPU, no Modal credit: this pass reads the files
             out.append((j["id"], "github", "se lee en esta vuelta"))
@@ -919,7 +922,10 @@ def main(argv: list[str] | None = None) -> int:
         j = by_id[jid]
         if src == "github":                              # T9: a comparison, here and now (no GPU); R52: a reading
             try:
-                (read_job if j["accion"] == "leer" else compare_job)(vol, j, state, d, now)
+                if j["accion"] == "inventario":
+                    inventory_job(j, state, d, now)
+                else:
+                    (read_job if j["accion"] == "leer" else compare_job)(vol, j, state, d, now)
             except Exception as e:  # noqa: BLE001 — 21-11 23:01: one comparison's failure lost the whole pass's state
                 print(f"{jid}: falló en la cola ({type(e).__name__}: {e}); se intenta otra vez en la próxima vuelta")
                 state.setdefault(jid, {})["aviso"] = f"falló en la cola: {type(e).__name__}: {str(e)[:200]}"
@@ -1178,6 +1184,42 @@ def read_job(vol, job: dict, state: dict, logs: Path, now: float) -> dict:
     st = {"estado": "hecho" if got and not missing else "error", "accion": "leer", "donde": "github",
           "fin": time.strftime("%Y-%m-%d %H:%M", time.gmtime(now)),
           "resultado": {"nota": "; ".join(([f"leídos: {', '.join(got)}"] if got else []) + ([f"faltan: {'; '.join(missing)}"] if missing else []))}}
+    state[job["id"]] = st
+    return st
+
+
+def inventory_job(job: dict, state: dict, logs: Path, now: float, kaggle=None) -> dict:
+    """05-12 (#314, the user: «¿tienes algo pendiente que limpiar y por eso no va?»): job «inventario» — every notebook of
+    ours in the Kaggle account with Kaggle's own state (cloud/kaggle/cuaderno.py listar), to nube-logs
+    (cola/kaggle_cuadernos.json). With `borrar_atascados`, the ones Kaggle has queued or running that no running job of
+    the queue owns are deleted (#290: Claude may delete job notebooks, never tennisbio-cola)."""
+    kaggle = kaggle or _kaggle
+    r = kaggle(["listar"])
+    rows = []
+    for ln in (r.stdout or "").splitlines():
+        try:
+            rows.append(json.loads(ln))
+        except ValueError:  # esperado: a line of the CLI's own output, not one of ours
+            continue
+    owned = {st.get("cuaderno") for st in state.values() if isinstance(st, dict) and st.get("estado") == "en_marcha"}
+    gone = []
+    if job.get("borrar_atascados"):
+        for x in rows:
+            if x.get("slug") and x.get("estado") in ("queued", "running") and x["slug"] not in owned \
+                    and x["slug"] != "tennisbio-cola":
+                d = kaggle(["borrar", "--slug", x["slug"]])
+                gone.append(f"{x['slug']} ({d.returncode})")
+    (logs / "kaggle_cuadernos.json").write_text(json.dumps({"cuadernos": rows, "borrados": gone}, ensure_ascii=False,
+                                                           indent=1), encoding="utf-8")
+    by: dict[str, int] = {}
+    for x in rows:
+        by[str(x.get("estado"))] = by.get(str(x.get("estado")), 0) + 1
+    err = next((x["error"] for x in rows if x.get("error")), "")
+    st = {"estado": "error" if err else "hecho", "accion": "inventario", "donde": "github",
+          "fin": time.strftime("%Y-%m-%d %H:%M", time.gmtime(now)),
+          "resultado": {"nota": (f"{len([x for x in rows if x.get('slug')])} cuadernos: "
+                                 + ", ".join(f"{k} {v}" for k, v in sorted(by.items()) if k != "None")
+                                 + (f"; borrados: {', '.join(gone)}" if gone else "") + (f"; error: {err}" if err else ""))}}
     state[job["id"]] = st
     return st
 
