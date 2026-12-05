@@ -149,3 +149,4 @@
 | prueba_gauff_v39_a | prueba | tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5 | en_marcha | kaggle | Kaggle: queued (13:43), intento 1 |
 | prueba_gauff_v39_b | prueba | tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5 | pendiente |  | espera a prueba_gauff_v39_a (en_marcha) |
 | prueba_gauff_v39_c | prueba | tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5 | pendiente |  | espera a prueba_gauff_v39_b (pendiente) |
+| revisar_app | medir |  | en_marcha | kaggle |  |
