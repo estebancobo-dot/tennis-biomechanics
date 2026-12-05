@@ -2815,5 +2815,16 @@
    "nota": "83 cuadernos: complete 70, error 13"
   },
   "partido": ""
+ },
+ "revisar_app_modal_b": {
+  "estado": "en_marcha",
+  "donde": "modal",
+  "llamada": "fc-01M93MSHEBSDKFV4ETTVZB9QHE",
+  "intentos": 1,
+  "lanzado_ts": 1796492524.8901882,
+  "accion": "medir",
+  "partido": "",
+  "inicio": "2026-12-05 17:42",
+  "ruta": "/runs/kaggle_revisar_app_modal_b/estado.json"
  }
 }
