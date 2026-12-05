@@ -833,6 +833,7 @@ if (EMPTY) {                     // nothing analysed yet: one clear message inst
 }
 const REL_ES = { fiable: ["Fiables", "se dan como valor suyo"], dudosa: ["Dudosas", "se dan marcadas como «medida ruidosa»"],
   ruido: ["Ruido", "no se dan: cambian más entre fotogramas vecinos que entre sus golpes"], sesgo: ["Sesgadas", "no se dan: dos métodos independientes no coinciden, o demasiadas lecturas son físicamente imposibles"],
+  "cámara": ["Dependen de la cámara", "se dan marcadas: la cámara explica parte de su variación entre golpes; no se comparan"],
   "no comprobable": ["No comprobables así", "no dependen del instante de las fases; esta prueba no las valida"], "sin juzgar": ["Sin juzgar", "menos de 5 golpes con el dato"] };
 function renderReliability() {
   const R = DATA.reliability || {}, labels = {};
@@ -844,9 +845,10 @@ function renderReliability() {
     const d = isN(v.flip) ? `cambia en el ${Math.round(100 * v.flip)} % de los casos al mover las fases`
       : v.verdict === "sesgo" && isN(v.implausible) ? `imposible en ${v.implausible} de ${v.n_values} golpes (fuera de ${fmt(v.range[0])}…${fmt(v.range[1])}${u(un)})`
       : v.verdict === "sesgo" ? `2D ${fmt(v.med2d)}° · 3D ${fmt(v.med3d)}°${v.from ? " (sale del giro de hombros)" : ""}`
+      : v.verdict === "cámara" ? `la cámara explica el ${Math.round(100 * v.camera)} % de su variación entre golpes (azar ${Math.round(100 * v.chance)} %)`
       : isN(v.noise) ? `±${fmt(v.noise, dec)}${u(un)} entre fotogramas${isN(v.spread) ? ` · ±${fmt(v.spread, dec)}${u(un)} entre golpes` : ""}` : "";
     return `<li><b>${l}</b> <span class="dim3">${ph}</span> · ${d} <span class="dim3">(${v.n || 0} golpes)</span></li>`; };
-  const order = ["fiable", "dudosa", "ruido", "sesgo", "no comprobable", "sin juzgar"];
+  const order = ["fiable", "dudosa", "cámara", "ruido", "sesgo", "no comprobable", "sin juzgar"];
   document.getElementById("rel-body").innerHTML = Object.keys(R).length
     ? `<p style="margin:0 0 10px">${order.filter(o => by[o]).map(o => `<b>${by[o].length}</b> ${REL_ES[o][0].toLowerCase()}`).join(" · ")}</p>`
       + order.filter(o => by[o]).map(o => `<details class="extra" ${o === "fiable" ? "" : "open"}><summary><b>${REL_ES[o][0]}</b> (${by[o].length}): ${REL_ES[o][1]}</summary><ul class="say">${by[o].map(row).join("")}</ul></details>`).join("")
@@ -1646,7 +1648,7 @@ const ALARMS = [
 const _alarmRef = {};
 function techAlarms(s) {
   if (!s || !s.lv || s.side === "far") return [];
-  const ok = k => { const r = (DATA.reliability || {})[k]; return !r || !["ruido", "sesgo"].includes(r.verdict); };
+  const ok = k => { const r = (DATA.reliability || {})[k]; return !r || !["ruido", "sesgo", "cámara"].includes(r.verdict); };
   return ALARMS.filter(([k]) => ok(k) && isN(s.lv[k])).map(([k, dir, margin, txt]) => {
     const ref = _alarmRef[k] || (_alarmRef[k] = (vs => vs.length >= 8 ? { lo: quant(vs, .1), hi: quant(vs, .9) } : null)(STROKES.filter(x => x.side !== "far" && x.lv && isN(x.lv[k])).map(x => x.lv[k])));
     if (!ref) return null; const v = s.lv[k];
@@ -1873,7 +1875,7 @@ function exRows() {
 function sName(s) { if (!s) return "—"; const sc = s.score ? `${s.set}.º set ${String(s.score).split(" · ")[0]}` : `min ${clock(s.vt)}`;
   return [sc, sitTxt(s), s.stance].filter(x => x && x !== "—").join(" · "); }
 // a metric whose measure is noise or bias (Fiabilidad) is never shown as a value on any screen
-function mUnrel(k) { const rk = (DATA.metric_rel || {})[k], r = rk && (DATA.reliability || {})[rk]; return !!(r && (r.verdict === "ruido" || r.verdict === "sesgo")); }
+function mUnrel(k) { const rk = (DATA.metric_rel || {})[k], r = rk && (DATA.reliability || {})[rk]; return !!(r && ["ruido", "sesgo", "cámara"].includes(r.verdict)); }
 const UNREL = `<span class="dim3" title="Más › Fiabilidad de las medidas">no fiable desde la tele</span>`;
 function devCell(k, v) { if (mUnrel(k)) return UNREL; const d = DIST[k]; if (!d || !isN(v)) return `<span class="dim3">—</span>`; const z = clamp((v - d.p50) / (d.sd * 2), -1, 1); return `<span class="dev"><span class="num">${fmtM(k, v)}</span><span class="t"><i style="left:calc(${50 + z * 50}% - 1.5px)"></i></span></span>`; }
 function renderTable() {
@@ -2444,7 +2446,8 @@ function aStat(set, c) {
   if (typeof v[0] === "number" && rel && rel.verdict === "ruido")
     return { n: 0, txt: null, why: `no fiable desde la tele: en un mismo golpe cambia ±${fmt(rel.noise, c.dec)}${ru} entre fotogramas vecinos, más que entre sus golpes (±${fmt(rel.spread, c.dec)}${ru}); no se da como valor suyo` };
   if (typeof v[0] === "number") {
-    const warn = rel && rel.verdict === "dudosa" ? ` <span class="badge prov" title="cambia ±${fmt(rel.noise, c.dec)}${ru} entre fotogramas vecinos; entre sus golpes ±${fmt(rel.spread, c.dec)}${ru}">medida ruidosa ±${fmt(rel.noise, c.dec)}${ru}</span>` : "";
+    const warn = rel && rel.verdict === "cámara" ? ` <span class="badge prov" title="la cámara explica el ${Math.round(100 * rel.camera)} % de su variación entre golpes: el valor es orientativo y no se compara">depende de la cámara</span>`
+      : rel && rel.verdict === "dudosa" ? ` <span class="badge prov" title="cambia ±${fmt(rel.noise, c.dec)}${ru} entre fotogramas vecinos; entre sus golpes ±${fmt(rel.spread, c.dec)}${ru}">medida ruidosa ±${fmt(rel.noise, c.dec)}${ru}</span>` : "";
     return { n: v.length, med: quant(v, .5), txt: `${fmt(quant(v, .5), c.dec)}${ru}` + (v.length >= 4 ? ` <span class="dim3">(${fmt(quant(v, .25), c.dec)}–${fmt(quant(v, .75), c.dec)})</span>` : ""), warn };
   }
   if (rel && rel.verdict === "ruido")
@@ -2504,7 +2507,7 @@ function aHerChange(d, l) {
     const a = aValues(own, c.key), b = aValues(all, c.key);
     if (a.length < 2 || b.length < 4 || typeof a[0] !== "number") return;
     const rel = (DATA.reliability || {})[c.key];
-    if (rel && (rel.verdict === "ruido" || rel.verdict === "sesgo")) return;   // noise or bias is never a difference
+    if (rel && ["ruido", "sesgo", "cámara"].includes(rel.verdict)) return;   // noise, bias or the camera is never a difference
     const spread = (quant(b, .75) - quant(b, .25)) || sd(b) || 1, dm = quant(a, .5) - quant(b, .5);
     if (rel && Math.abs(dm) <= 2 * rel.noise) return;            // only differences beyond the measuring error
     diffs.push({ c, dm, z: Math.abs(dm) / spread, n: a.length, ma: quant(a, .5), mb: quant(b, .5) });

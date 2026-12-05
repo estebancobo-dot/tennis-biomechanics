@@ -455,3 +455,6 @@ trabajos:
   # 05-12 (M1-M4): la auditoría con una comprobación por medida (fiabilidad y cámara) y las peticiones de las medidas
   # apuntando a ellas: el informe de los 6 partidos otra vez, en Modal (Kaggle no arranca sesiones)
   - {id: informe_7, accion: informe, donde: modal}
+  # 05-12 (M1-M4): el informe marca «depende de la cámara» las medidas que la cámara explica (altura de la cadera en la
+  # espera y en el armado, 52-63 % en informe_7): ni objetivo ni diferencias; comprobarlo con los 6 partidos
+  - {id: informe_8, accion: informe, donde: modal, tras: informe_7}

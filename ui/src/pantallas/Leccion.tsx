@@ -56,7 +56,7 @@ function Fiabilidad({ d, k }: { d: Datos; k: string }) {
 function Veredicto({ v }: { v?: string }) {
   if (!v) return null;
   const cls = /fiable/.test(v) ? "good" : /ruid|sesgo|no fiable/.test(v) ? "crit" : "warn";
-  return <span className={`pill ${cls}`}>{v}</span>;
+  return <span className={`pill ${cls}`}>{v === "cámara" ? "depende de la cámara" : v}</span>;
 }
 
 function Clave({ d, c, sit }: { d: Datos; c: PuntoDeControl; sit: string }) {

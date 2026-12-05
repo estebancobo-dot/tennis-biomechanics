@@ -443,6 +443,28 @@ def measure_notes(flags) -> list:
     return [f for f in (flags or []) if f.startswith(_MEASURE_NOTES)]
 
 
+def camera_gate(rel: dict, rows: list[tuple], keys: set[str]) -> list[str]:
+    """05-12 (M1-M4: «sin depender de la cámara»): a measure whose stroke-to-stroke spread the camera explains (10 % or
+    more, above chance; tennisbio.camera_share, the audit's own test) is marked «cámara» in `rel` (in place): shown with
+    the warning, never a target nor a difference (requirement 3). rows: (match, homography, raw stroke). Returns the
+    measures marked."""
+    from .audit import stroke_values
+    from .camera_share import camera_of, shares
+    cams = []
+    for m, H, s in rows:
+        cam = camera_of(H, (s.get("height_scale") or {}).get("px"), s.get("camera_pitch_deg")) if H is not None else None
+        if cam:
+            v = stroke_values(s)
+            cams.append((m, cam, {k: v[k] for k in keys if k in v}))
+    marked = []
+    for e in shares(cams):
+        r = rel.get(e["measure"])
+        if e["camera_dependent"] and r and r.get("verdict") in ("fiable", "dudosa", "no comprobable"):
+            r.update(verdict="cámara", camera=round(e["share"], 2), chance=round(e["chance"], 2))
+            marked.append(e["measure"])
+    return marked
+
+
 def collect(matches: list[Match], out_root: Path, stroke="forehand", player_id: str | None = None) -> dict:
     """player_id: the match's player (strokes.json) or its opponent (strokes_opponent.json, when
     matches.yaml gives opponent_id); default: each match's player."""
@@ -638,6 +660,7 @@ def build(matches: list[Match], out_root: Path, dest: Path | None = None, stroke
     (dest / "series").mkdir(parents=True, exist_ok=True)
     data = prepare(matches, out_root, stroke, player_id)
     shown_views: dict[str, tuple] = {}
+    cam_h: dict = {}                                 # each stroke's court homography (its camera), for camera_gate
     for r in data["strokes"]:
         r.pop("_phases", None)
         d = Path(r["_dir"])
@@ -653,6 +676,7 @@ def build(matches: list[Match], out_root: Path, dest: Path | None = None, stroke
             js.write_text(f"window.SERIES[{json.dumps(r['id'])}]={txt};", encoding="utf-8")
             r["series"] = f"series/{r['id']}.js"
             sj = json.loads(txt)
+            cam_h[r["id"]] = sj.get("H")
             k = sj["impact"] - sj["first"]
             box = next((sj["box"][j] for j in (k, k - 1, k + 1, k - 2, k + 2) if 0 <= j < len(sj["box"]) and sj["box"][j]), None)
         if win and (_mf.at(d, "windows") / win).exists():
@@ -683,6 +707,8 @@ def build(matches: list[Match], out_root: Path, dest: Path | None = None, stroke
         if (data["reliability"].get(k) or {}).get("verdict") in ("ruido", "sesgo"):
             for r in data["strokes"]:
                 (r.get("cl") or {}).pop(k.split(".", 1)[1], None)
+    camera_gate(data["reliability"], [(r.get("match"), cam_h.get(r["id"]), s) for r, s in zip(data["strokes"], raw)
+                                      if s.get("side") != "far"], set(units))
     data["metric_rel"] = REL_KEY
     from . import findings as F
     from .explain import model_view

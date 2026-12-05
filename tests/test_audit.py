@@ -134,3 +134,34 @@ def test_each_measure_has_its_own_item_and_the_measure_requests_point_at_real_me
     assert named and named <= taught, named - taught
     rx = re.compile(audit.PETITIONS[166])
     assert rx.search("Medida · loaded.x_factor · cámara") and not rx.search("Medida · loaded.x_factor_b · cámara")
+
+
+def test_the_report_marks_the_measures_the_camera_explains():
+    """05-12 (M1-M4): a measure whose spread follows the camera (here the zoom, within each match) is marked «cámara»
+    (never a target nor a difference); one that does not follow it keeps its verdict; noise stays noise."""
+    import numpy as np
+
+    from tennisbio.report import camera_gate
+    rng = np.random.default_rng(1)
+    rows = []
+    for i in range(120):
+        z = 1.0 + 0.3 * rng.standard_normal()
+        H = [[100 * z, 0, 640], [0, -20 * z, 600 + 30 * rng.standard_normal()], [0, 0.02 * rng.random(), 1]]
+        s = {"stroke": "forehand", "side": "near", "height_scale": {"px": 300 * z}, "camera_pitch_deg": 20 + rng.random(),
+             "metrics": {}, "technique": {}}
+        rows.append((i % 3, H, s))
+    from tennisbio import audit
+    vals = {id(s): {"loaded.hip_height": 50 + 20 * (H[0][0] / 100 - 1) + 0.5 * rng.standard_normal(),
+                    "loaded.x_factor": 10 + 5 * rng.standard_normal()} for _, H, s in rows}
+    orig = audit.stroke_values
+    audit.stroke_values = lambda s: vals[id(s)]
+    try:
+        rel = {"loaded.hip_height": {"n": 120, "noise": 0.5, "spread": 6.0, "verdict": "fiable"},
+               "loaded.x_factor": {"n": 120, "noise": 1.0, "spread": 5.0, "verdict": "fiable"},
+               "stroke.wrist_drop": {"n": 120, "noise": 9.0, "spread": 1.0, "verdict": "ruido"}}
+        marked = camera_gate(rel, rows, {"loaded.hip_height", "loaded.x_factor", "stroke.wrist_drop"})
+    finally:
+        audit.stroke_values = orig
+    assert marked == ["loaded.hip_height"] and rel["loaded.hip_height"]["verdict"] == "cámara"
+    assert rel["loaded.hip_height"]["camera"] >= 0.1
+    assert rel["loaded.x_factor"]["verdict"] == "fiable" and rel["stroke.wrist_drop"]["verdict"] == "ruido"

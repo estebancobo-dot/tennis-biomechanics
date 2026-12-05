@@ -327,7 +327,8 @@ function Fiabilidad({ d }: { d: Datos }) {
   const conDatos = R.filter(([, v]) => esN(v.n) || esN(v.noise) || esN(v.spread) || v.verdict);
   // 05-12 (#314, second review: 47 «—» left): a class (apoyo, terminación…) has how often it flips, not a noise and a
   // spread; a measure with few strokes has no spread: each row says in words what was checked, never an empty cell
-  const estable = (v: AnyRec) => esN(v.flip) ? `cambia en el ${fmt(100 * (v.flip as number))} % de las lecturas repetidas`
+  const estable = (v: AnyRec) => v.verdict === "cámara" && esN(v.camera) ? `la cámara explica el ${fmt(100 * (v.camera as number))} % de su variación entre golpes`
+    : esN(v.flip) ? `cambia en el ${fmt(100 * (v.flip as number))} % de las lecturas repetidas`
     : esN(v.noise) && esN(v.spread) ? `ruido ${fmt(v.noise as number, 2)} frente a ${fmt(v.spread as number, 2)} de variación entre golpes`
     : esN(v.noise) ? `ruido ${fmt(v.noise as number, 2)}; pocos golpes para saber su variación` : "sin lecturas repetidas";
   return (

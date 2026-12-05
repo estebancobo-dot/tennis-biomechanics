@@ -1066,7 +1066,7 @@ def _board_drops(dropped: list[dict] | None) -> dict:
 # depend on the phases' instant) is not validated by this test: a warning, never «ok»
 MEASURE = "Medida · {key} · {what}"
 RELIABILITY_STATUS = {"fiable": "ok", "dudosa": "aviso", "ruido": "falta", "sesgo": "falta", "sin juzgar": "pocos datos",
-                      "no comprobable": "aviso"}
+                      "no comprobable": "aviso", "cámara": "aviso"}
 
 
 def measure_items(rel: dict) -> list[dict]:

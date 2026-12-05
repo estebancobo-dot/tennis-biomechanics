@@ -210,7 +210,7 @@ def discover(data: dict, top=10) -> list[Finding]:
     from .model import MIN_N
     strokes = data["strokes"]
     rel, rk = data.get("reliability") or {}, data.get("metric_rel") or {}
-    unreliable = {k for k, key in rk.items() if (rel.get(key) or {}).get("verdict") in ("ruido", "sesgo")}
+    unreliable = {k for k, key in rk.items() if (rel.get(key) or {}).get("verdict") in ("ruido", "sesgo", "cámara")}
     tests = []
     for p in _pairs(strokes):
         for m in data["metrics"]:
