@@ -2909,7 +2909,7 @@
   }
  },
  "informe_9": {
-  "estado": "en_marcha",
+  "estado": "hecho",
   "donde": "modal",
   "llamada": "fc-01M9400WYD0QJ1JFHBFQM6JQCQ",
   "intentos": 1,
@@ -2918,6 +2918,16 @@
   "partido": "",
   "inicio": "2026-12-05 20:58",
   "ruta": "/runs/informe_9/estado.json",
-  "cpu": true
+  "cpu": true,
+  "fin": "2026-12-05 21:15",
+  "resultado": {
+   "estado": "hecho",
+   "coste_usd": 0.05,
+   "segundos": 568,
+   "codigos": {
+    "informe": 0,
+    "auditoria": 0
+   }
+  }
  }
 }
