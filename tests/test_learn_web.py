@@ -177,6 +177,10 @@ def test_target_with_her_number_guide_and_glossary(tmp_path):
         pg.fill("#a-uh", "1.70")
         pg.dispatch_event("#a-uh", "change")
         after = mine("stroke.hip_drop_cm")
+        # 05-12: a measure the camera explains keeps its value with the warning, never a target
+        pg.evaluate("DATA.reliability['stroke.hip_drop_cm'] = {verdict: 'cámara', camera: 0.5, chance: 0.03, n: 40}; renderLearn()")
+        camera = mine("stroke.hip_drop_cm")
+        badge = pg.evaluate("(document.querySelector('.cpk[data-key=\"stroke.hip_drop_cm\"]') || {}).textContent || ''")
         guide = pg.evaluate("document.getElementById('a-guide').hidden")
         pg.evaluate("document.getElementById('a-more').open = true")          # the guide lives in the extras
         pg.click("#a-guide-x")
@@ -187,6 +191,7 @@ def test_target_with_her_number_guide_and_glossary(tmp_path):
     assert "Baja la cadera unos 14 cm desde la espera" in before and "como ella" in before
     assert noisy == ""                            # noise never becomes a target
     assert "unos 13 cm (a tu altura)" in after    # 14 × 1.70 / 1.84
+    assert camera == "" and "depende de la cámara" in badge
     assert guide is False and hidden == [True, False]
     assert terms[0] >= 20 and terms[1] > 0
 

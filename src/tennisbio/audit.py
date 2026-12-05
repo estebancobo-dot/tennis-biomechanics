@@ -435,6 +435,11 @@ def audit(match_dirs: list[Path], report_dir: Path | None, stroke: str = "foreha
         items.append(_item(3, "Valores posibles", name, "ok" if near and n >= 0.5 * len(near) else "pocos datos",
                            f"medido en {n} de {len(near)} golpes; en «Aprende»" + (f"; fiabilidad: {rel[k]['verdict']}" if rel.get(k) else "")))
     if data:
+        # 05-12 (M1-M4): what the report itself marked «depende de la cámara» (report.camera_gate)
+        cam = sorted(k for k, v in (data.get("reliability") or {}).items() if (v or {}).get("verdict") == "cámara")
+        items.append(_item(3, "Fiabilidad", "Medidas que el informe marca «depende de la cámara» (sin objetivo ni diferencias)",
+                           "ok", (f"{len(cam)}: " + ", ".join(f"{k} {data['reliability'][k].get('camera', 0):.0%}" for k in cam))
+                           if cam else "ninguna (o el informe es anterior a esta marca)"))
         lines = [ln for c in (model.get("cards") or []) for ln in c.get("lines") or []]
         weak = [ln["key"] for ln in lines if (ln.get("n") or 0) < MIN_N or ln.get("rel") is None]
         items.append(_item(3, "Valores posibles", "Cada frase lleva cuántos golpes la respaldan y su fiabilidad",

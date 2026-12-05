@@ -458,3 +458,5 @@ trabajos:
   # 05-12 (M1-M4): el informe marca «depende de la cámara» las medidas que la cámara explica (altura de la cadera en la
   # espera y en el armado, 52-63 % en informe_7): ni objetivo ni diferencias; comprobarlo con los 6 partidos
   - {id: informe_8, accion: informe, donde: modal, tras: informe_7}
+  # 05-12: informe_8 no dice qué medidas marcó; la auditoría ahora lo lista y «Tu objetivo» ya no sale en ellas
+  - {id: informe_9, accion: informe, donde: modal, tras: informe_8}

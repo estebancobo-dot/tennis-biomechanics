@@ -2579,13 +2579,14 @@ function aSignature(set) {
     + `<p class="dim3" style="margin:8px 0 0">Es lo que ella hace casi siempre igual en estos golpes: lo primero que hay que copiar. No se compara con otras jugadoras (sin fuentes externas).</p>`;
 }
 // «Tu objetivo»: the cue with her number (learn.TARGETS), only from a value of hers that can be trusted
-// (noise and bias never reach here: aStat gives no median for them). Lengths in the user's centimetres
+// (noise and bias never reach here: aStat gives no median for them; a measure the camera explains has none). Lengths in the user's centimetres
 // when they gave their height (stored only in this browser).
 let A_UH = null;
 try { const h = parseFloat(localStorage.getItem("tb-user-h")); if (h >= 1.2 && h <= 2.2) A_UH = h; } catch (e) { }
 function aTarget(st, c) {
-  const tp = ((LEARN || {}).targets || {})[c.key];
+  const tp = ((LEARN || {}).targets || {})[c.key], rl = (DATA.reliability || {})[c.key];
   if (!tp || !isN(st.med)) return "";
+  if (rl && rl.verdict === "cámara") return "";   // 05-12: a value the camera explains is shown, never a target
   const t = Array.isArray(tp) ? (st.med >= 0 ? tp[0] : tp[1]) : tp, a = Math.abs(st.med), herH = PL.height_m || 1.8;
   const k = A_UH ? A_UH / herH : 1, mine = A_UH ? " (a tu altura)" : "";
   const v = c.unit === "cm" ? `unos ${fmt(a * k, 0)} cm${mine}` : c.unit === "m" ? `unos ${fmt(a * k, 2)} m${mine}`
