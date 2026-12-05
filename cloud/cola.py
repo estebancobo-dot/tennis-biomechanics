@@ -992,8 +992,9 @@ def idle_notice(state: dict, spend: dict, sources: dict, now: float, paused: boo
             spend.pop("aviso_ocioso_ts", None)
         return ""
     room = kaggle_room(spend, now, state)
-    if paused or room < IDLE_MIN_H or now - float(spend.get("aviso_ocioso_ts") or 0) < IDLE_REMIND_S \
-            or _gpu_job_coming(jobs or [], state):
+    # 05-12 (#313, the user: the fewest tokens): said once per free stretch, not every IDLE_REMIND_S (each line woke the
+    # session every 2 h with nothing to do, 22-11 to 29-11); cleared when both sessions are busy, as before
+    if paused or room < IDLE_MIN_H or spend.get("aviso_ocioso_ts") or _gpu_job_coming(jobs or [], state):
         return ""
     spend["aviso_ocioso_ts"] = now
     n = k.get("libres", KAGGLE_SESSIONS)

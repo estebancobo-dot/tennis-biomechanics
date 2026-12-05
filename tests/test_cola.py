@@ -399,7 +399,7 @@ def test_a_free_kaggle_session_with_quota_left_wakes_claude(monkeypatch):
     line = cola.idle_notice({}, spend, free, NOV)
     assert "2 de 2 sesiones de GPU libres" in line and "26.2 h" in line and spend["aviso_ocioso_ts"] == NOV
     assert cola.idle_notice({}, spend, free, NOV + 3600) == ""                    # said an hour ago
-    assert cola.idle_notice({}, spend, free, NOV + 2 * 3600 + 1) != ""            # still idle: said again
+    assert cola.idle_notice({}, spend, free, NOV + 2 * 3600 + 1) == ""            # 05-12: said once per free stretch
     busy = {"kaggle": {"ok": False, "motivo": "ocupado con a, b"}}
     assert cola.idle_notice({}, spend, busy, NOV + 2 * 3600 + 60) == "" and "aviso_ocioso_ts" not in spend
     assert cola.idle_notice({}, spend, {"kaggle": {"ok": True, "libres": 1}}, NOV + 2 * 3600 + 120).startswith(
