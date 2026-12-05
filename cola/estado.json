@@ -2718,7 +2718,7 @@
   }
  },
  "prueba_gauff_v39_a": {
-  "estado": "en_marcha",
+  "estado": "error",
   "donde": "kaggle",
   "llamada": "kaggle",
   "intentos": 2,
@@ -2732,7 +2732,10 @@
   "cuaderno": "tennisbio-prueba-gauff-v39-a-2",
   "nota": "en cola de Kaggle más de 180 min sin arrancar",
   "kaggle": "queued (17:11)",
-  "kaggle_detalle": "queued | estebancoboc/tennisbio-prueba-gauff-v39-a-2 has status \"KernelWorkerStatus.QUEUED\""
+  "kaggle_detalle": "queued | estebancoboc/tennisbio-prueba-gauff-v39-a-2 has status \"KernelWorkerStatus.QUEUED\"",
+  "resultado": {
+   "nota": "cancelado: 05-12: Kaggle no arranca ninguna sesión (tampoco de CPU); la misma prueba, entera en Modal (prueba_gauff_v40_modal)"
+  }
  },
  "revisar_app": {
   "estado": "en_marcha",
@@ -2747,7 +2750,33 @@
   "cpu": true,
   "cuaderno": "tennisbio-revisar-app-2",
   "nota": "en cola de Kaggle más de 180 min sin arrancar",
-  "kaggle": "queued (17:11)",
+  "kaggle": "queued (17:13)",
   "kaggle_detalle": "queued | estebancoboc/tennisbio-revisar-app-2 has status \"KernelWorkerStatus.QUEUED\""
+ },
+ "prueba_gauff_v39_b": {
+  "estado": "error",
+  "resultado": {
+   "nota": "cancelado: 05-12: Kaggle no arranca ninguna sesión (tampoco de CPU); la misma prueba, entera en Modal (prueba_gauff_v40_modal)"
+  },
+  "partido": "tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5"
+ },
+ "prueba_gauff_v39_c": {
+  "estado": "error",
+  "resultado": {
+   "nota": "cancelado: 05-12: Kaggle no arranca ninguna sesión (tampoco de CPU); la misma prueba, entera en Modal (prueba_gauff_v40_modal)"
+  },
+  "partido": "tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5"
+ },
+ "prueba_gauff_v40_modal": {
+  "estado": "en_marcha",
+  "donde": "modal",
+  "llamada": "fc-01M93K76DWC70CXJNZ3ZBMCVP9",
+  "intentos": 1,
+  "lanzado_ts": 1796490831.4827995,
+  "accion": "prueba",
+  "partido": "tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5",
+  "inicio": "2026-12-05 17:13",
+  "ruta": "/runs/partido__prueba_tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5/estado.json",
+  "salida": "/output/_prueba_tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5"
  }
 }

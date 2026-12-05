@@ -19,6 +19,15 @@
     }
    },
    "base_usd": 28.08
+  },
+  "2026-12": {
+   "base_usd": 0.0,
+   "trabajos": {
+    "prueba_gauff_v40_modal": {
+     "estimado_usd": 0.8,
+     "llamada": "fc-01M93K76DWC70CXJNZ3ZBMCVP9"
+    }
+   }
   }
  },
  "kaggle": {
@@ -277,7 +286,7 @@
   "usadas_h": 0.0,
   "total_h": 30.0,
   "renueva": "2026-12-12 00:00:00",
-  "ts": 1796490677.1064632
+  "ts": 1796490831.4827995
  },
  "aviso_ocioso_ts": 1796466844.7595596
 }
