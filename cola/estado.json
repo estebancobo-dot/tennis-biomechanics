@@ -2716,5 +2716,19 @@
   "resultado": {
    "nota": "cancelado: 29-11 12:15: el usuario pide parar todo hasta nuevo aviso"
   }
+ },
+ "prueba_gauff_v39_a": {
+  "estado": "en_marcha",
+  "donde": "kaggle",
+  "llamada": "kaggle",
+  "intentos": 1,
+  "lanzado_ts": 1796471269.57685,
+  "accion": "prueba",
+  "partido": "tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5",
+  "inicio": "2026-12-05 11:47",
+  "ruta": "/runs/kaggle_prueba_gauff_v39_a/estado.json",
+  "salida": "/kaggle_pruebas/prueba_gauff_v39_a/output/_prueba_tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5",
+  "cpu": true,
+  "cuaderno": "tennisbio-prueba-gauff-v39-a"
  }
 }
