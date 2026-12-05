@@ -41,7 +41,10 @@ _JS_CHECK = r"""([sel, expect]) => {
         if (!m || m.trim().length < 3) bad.push(`${r.dataset.key}: «${lab}» vacío`);
       }
       if (r.querySelector('.v') && !/Ella:/.test(how)) bad.push(`${r.dataset.key}: con valor pero sin su patrón`);
-      if (r.querySelector('.v') && (LEARN.targets || {})[r.dataset.key]) {
+      // 05-12: a measure the report marks «depende de la cámara» shows its value with the warning and never a target
+      const camera = ((DATA.reliability || {})[r.dataset.key] || {}).verdict === 'cámara';
+      if (camera && r.querySelector('.mine')) bad.push(`${r.dataset.key}: depende de la cámara y lleva «Tu objetivo»`);
+      if (r.querySelector('.v') && (LEARN.targets || {})[r.dataset.key] && !camera) {
         targeted++;
         const mine = r.querySelector('.mine');
         if (!mine) bad.push(`${r.dataset.key}: con valor pero sin «Tu objetivo» con su número`);

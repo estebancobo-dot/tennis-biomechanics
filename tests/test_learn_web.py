@@ -92,6 +92,31 @@ def test_every_combination_of_learn_screen(tmp_path, part):
         assert r["example"]["rows"] > 40 and r["rows_all"] >= r["valued_all"] > 0
 
 
+@pytest.mark.skipif(not CHROMIUM.exists(), reason="sin navegador para la prueba de la web")
+def test_the_learn_check_expects_no_target_on_a_measure_the_camera_explains(tmp_path):
+    """05-12 (informe_9): the report drops «Tu objetivo» on a measure marked «depende de la cámara»; the check of every
+    combination must expect that, and fail if a target came back."""
+    from playwright.sync_api import sync_playwright
+
+    from tennisbio.learn_check import check_page
+
+    d = tmp_path / "m1"
+    d.mkdir()
+    (d / "strokes.json").write_text(json.dumps(synthetic()), encoding="utf-8")
+    (d / "probe.json").write_text(json.dumps({"duration": 3600}))
+    html = build([Match("m1", None, Player("p", "P"))], tmp_path)
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=str(CHROMIUM), args=["--allow-file-access-from-files"])
+        pg = b.new_page()
+        pg.goto(html.resolve().as_uri())
+        pg.wait_for_timeout(500)
+        key = pg.evaluate("Object.keys(LEARN.targets).find(k => document.querySelector(`.cpk[data-key='${k}'] .mine`))")
+        pg.evaluate(f"DATA.reliability['{key}'] = {{verdict: 'cámara', camera: 0.5, chance: 0.03, n: 40}}; renderLearn()")
+        r = check_page(pg, part=0, parts=PARTS)
+        b.close()
+    assert key and not r["failures"], r["failures"][:5]
+
+
 def test_the_parts_cover_every_combination_once():
     from tennisbio.learn import content
     from tennisbio.learn_check import USER_EXAMPLE, combos
