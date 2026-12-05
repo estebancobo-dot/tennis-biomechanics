@@ -40,6 +40,7 @@ areas:
   "Cuerdas": [taxonomia, funcional, pc]
   "Valores posibles": [taxonomia, exactitud, pc]
   "Fiabilidad": [taxonomia, exactitud, pc]
+  "Medidas": [taxonomia, exactitud, pc]                  # 05-12 (M1-M4): una comprobación por medida (fiabilidad y cámara)
   "Vista lateral (entrenamiento)": [taxonomia, funcional, pc]
   "Golpes": [golpes, funcional, pc]
   "Validación": [golpes, exactitud, verdad]

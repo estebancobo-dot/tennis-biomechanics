@@ -427,6 +427,7 @@ def audit(match_dirs: list[Path], report_dir: Path | None, stroke: str = "foreha
                            + (". Fuera de lo físicamente posible en demasiados golpes, no se dan: " + ", ".join(
                                f"{k} {rel[k]['implausible']} de {rel[k]['n_values']}" for k in impossible) if impossible else "")
                            + ". «no comprobable»: no depende del instante de las fases (esta prueba no la valida). Con menos de 5 golpes no se juzga"))
+        items += measure_items(rel)
     vals_n = [stroke_values(s) for s in near]
     for k, name in (("loaded.racket_tip_vs_head", "Punta de la raqueta respecto a la cabeza en el armado"),
                     ("stroke.shoulder_brake", "Frenado de los hombros antes del contacto")):
@@ -1060,6 +1061,29 @@ def _board_drops(dropped: list[dict] | None) -> dict:
     return out
 
 
+# 05-12 (M1-M4, «cada medida fiable en la auditoría y sin depender de la cámara»): one item per measure, so a package
+# and its requests are judged on their own measures, not on the whole set. «no comprobable» (the measure does not
+# depend on the phases' instant) is not validated by this test: a warning, never «ok»
+MEASURE = "Medida · {key} · {what}"
+RELIABILITY_STATUS = {"fiable": "ok", "dudosa": "aviso", "ruido": "falta", "sesgo": "falta", "sin juzgar": "pocos datos",
+                      "no comprobable": "aviso"}
+
+
+def measure_items(rel: dict) -> list[dict]:
+    """Each judged measure (reliability.assess) as its own item: its verdict and what it was judged on."""
+    out = []
+    for k, v in sorted(rel.items()):
+        if "flip" in v:
+            det = f"cambia en el {v['flip']:.0%} de las lecturas repetidas"
+        elif v.get("spread") is not None:
+            det = f"ruido {v['noise']} frente a {v['spread']} de variación entre golpes"
+        else:
+            det = f"ruido {v.get('noise')}; pocos golpes para saber su variación"
+        out.append(_item(3, "Medidas", MEASURE.format(key=k, what="fiabilidad"),
+                         RELIABILITY_STATUS.get(v.get("verdict"), "aviso"), f"{v.get('verdict')}: {det} ({v.get('n')} golpes)"))
+    return out
+
+
 def camera_items(match_dirs: list[Path], stroke: str = "forehand", weak_below: int = 6) -> list[dict]:
     """B-15a (docs/analisis_referencias.md §2): how much of each measure the camera explains, from her near strokes
     and the homography of their series; a measure at 10 % or more and above chance is the picture, not her."""
@@ -1098,8 +1122,14 @@ def camera_items(match_dirs: list[Path], stroke: str = "forehand", weak_below: i
     det = (f"{len(res)} medidas en {len(rows)} golpes de {nm} partidos; dependen de la cámara: "
            + (", ".join(f"{e['measure']} {e['share']:.0%} (azar {e['chance']:.0%})" for e in bad[:12]) or "ninguna")
            + weak)
+    from .learn import content
+    taught = {c["key"] for ph in content()["phases"] for c in ph["checkpoints"]}
+    each = [_item(3, "Medidas", MEASURE.format(key=e["measure"], what="cámara"),
+                  "aviso" if e["camera_dependent"] else ("pocos datos" if weak else "ok"),
+                  f"la cámara explica el {e['share']:.0%} de su variación (azar {e['chance']:.0%})" + weak)
+            for e in res if e["measure"] in taught]
     return [_item(3, "Fiabilidad", name, "aviso" if bad else ("pocos datos" if weak else "ok"), det,
-                  measures=res)]
+                  measures=res)] + each
 
 
 def views_items(match_dirs: list[Path], min_strokes: int = 20) -> list[dict]:
@@ -1605,6 +1635,41 @@ PETITIONS = {
     132: r"Golpe angulado", 157: r"Bola corta baja cerca de la red", 158: r"Bola corta alta cerca de la red",
     159: r"Volea a media pista con golpe de fondo|Volea fuera de la línea de saque",
 }
+
+
+def _measures(title: str, *keys: str) -> str:
+    """A request of the measure packages (M1-M4): the taxonomy item of its name and its measures' own items."""
+    return "|".join([title] + [rf"^Medida · {re.escape(k)} · " for k in keys])
+
+
+# 05-12 (M1-M4 closed by calculation: «fiable en la auditoría y sin depender de la cámara»)
+PETITIONS.update({
+    163: _measures(r"Fases · Final del armado", "loaded.shoulder_turn", "loaded.racket_head_vs_wrist"),
+    164: _measures(r"Fases · Final de la extensión", "extension.arm_extension"),
+    165: _measures(r"Giro de cadera y de hombros al final del armado", "loaded.shoulder_turn", "loaded.x_factor"),
+    166: _measures(r"Separación cadera–hombros \(X-factor\)", "loaded.x_factor"),
+    168: _measures(r"Hombros más girados que la cadera en el impacto", "stroke.shoulders_open_first"),
+    180: _measures(r"Retraso de la muñeca \(lag\)", "stroke.racket_lag_deg", "acceleration.racket_forearm"),
+    235: _measures(r"Cadena cinética \(orden", "chain.proximal_to_distal", "footwork.split_landing_vs_opp_s",
+                  "footwork.first_step_s"),
+    169: _measures(r"Transferencia de peso del armado al impacto", "stroke.weight_shift"),
+    170: _measures(r"Empuje de piernas", "stroke.hip_drop_cm", "stroke.hip_rise"),
+    171: _measures(r"Primer paso: tipo", "footwork.first_step_s"),
+    172: _measures(r"Cada paso nombrado", "footwork.crossover_steps", "footwork.adjustment_steps"),
+    173: _measures(r"Frenado: último paso largo", "footwork.braking_step"),
+    174: _measures(r"Patada atrás \(tijera\)", "footwork.rear_leg_step_after"),
+    175: _measures(r"Recuperación: tipo de cada paso", "class.recovery_first_step", "footwork.recovery_start_s"),
+    177: _measures(r"Orientación del pie", "loaded.back_foot_angle_deg", "impact.front_foot_angle_deg",
+                  "impact.back_foot_angle_deg"),
+    178: _measures(r"Pivote sobre la punta del pie de atrás", "footwork.back_heel_lift", "footwork.back_heel_lift_s"),
+    236: _measures(r"Número de pasos hasta la bola|Cada paso nombrado", "footwork.adjustment_steps"),
+    167: _measures(r"Cabeza quieta", "stroke.head_still_after_cm", "stroke.head_motion_cm"),
+    192: _measures(r"Terminación sobre el hombro", "class.finish", "class.catch_racket"),
+    179: _measures(r"Raqueta al lado del cuerpo o por detrás", "loaded.racket_head_lateral"),
+    181: _measures(r"Cara de la raqueta en el impacto|Cara en el impacto", "impact.face_tilt"),
+    190: _measures(r"Forma del armado", "class.takeback_loop"),
+    212: _measures(r"Cara de la raqueta en el impacto|Cara en el impacto", "impact.face_tilt", "acceleration.face_tilt"),
+})
 # requests checked by their own tests run on the PC (module_tests_items), 03-11: they replace the notes above
 _T = "Pruebas en este PC: "
 PETITIONS.update({

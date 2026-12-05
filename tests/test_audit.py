@@ -105,3 +105,32 @@ def test_an_impossible_base_width_is_not_shown_nor_counted(tmp_path):
     it = by["Valores dentro de límites físicos"]
     assert it["status"] == "ok" and "quitados al leer, no se enseñan: stance_width_m 1" in it["detail"]
     assert json.loads((d / "strokes.json").read_text(encoding="utf-8"))[1]["stance_width_m"] == 3.1   # never rewritten
+
+
+def test_each_measure_has_its_own_item_and_the_measure_requests_point_at_real_measures():
+    """05-12 (M1-M4: «each measure reliable in the audit and not depending on the camera»): one item per judged measure,
+    its verdict as the status («no comprobable» is not validated: a warning); the requests of those packages name only
+    measures the report teaches, so a typo cannot leave a request without its check."""
+    import re
+
+    from tennisbio import audit
+    from tennisbio.learn import content
+    rel = {"loaded.x_factor": {"n": 40, "noise": 2.0, "spread": 9.0, "verdict": "fiable"},
+           "class.finish": {"n": 40, "flip": 0.4, "verdict": "ruido"},
+           "stroke.hip_rise": {"n": 3, "noise": 1.0, "spread": None, "verdict": "sin juzgar"},
+           "impact.trunk_tilt": {"n": 40, "noise": 0.0, "spread": None, "verdict": "no comprobable"}}
+    by = {i["name"]: i for i in audit.measure_items(rel)}
+    assert by["Medida · loaded.x_factor · fiabilidad"]["status"] == "ok"
+    assert "ruido 2.0 frente a 9.0" in by["Medida · loaded.x_factor · fiabilidad"]["detail"]
+    assert by["Medida · class.finish · fiabilidad"]["status"] == "falta"
+    assert "40 %" in by["Medida · class.finish · fiabilidad"]["detail"] or "40%" in by["Medida · class.finish · fiabilidad"]["detail"]
+    assert by["Medida · stroke.hip_rise · fiabilidad"]["status"] == "pocos datos"
+    assert by["Medida · impact.trunk_tilt · fiabilidad"]["status"] == "aviso"
+    taught = {c["key"] for ph in content()["phases"] for c in ph["checkpoints"]}
+    named = {k for n in (163, 164, 165, 166, 168, 180, 235, 169, 170, 171, 172, 173, 174, 175, 177, 178, 236, 167, 192,
+                         179, 181, 190, 212)
+             for k in re.findall(r"\^Medida · ([\w.\\]+) · ", audit.PETITIONS[n])}
+    named = {k.replace("\\", "") for k in named}
+    assert named and named <= taught, named - taught
+    rx = re.compile(audit.PETITIONS[166])
+    assert rx.search("Medida · loaded.x_factor · cámara") and not rx.search("Medida · loaded.x_factor_b · cámara")
