@@ -41,6 +41,7 @@ reiniciar: ["final#1"]
 # resultados se quedan. Apagado hasta cerrar los 6 partidos (hasta entonces se pueden rehacer)
 borrar_videos_aceptados: false
 cancelar:
+  revisar_app: "05-12: Kaggle no arranca ninguna sesión (> 3 h en cola, 2 cuadernos); la misma revisión en Modal (revisar_app_modal)"
   prueba_gauff_v39_a: "05-12: Kaggle no arranca ninguna sesión (tampoco de CPU); la misma prueba, entera en Modal (prueba_gauff_v40_modal)"
   prueba_gauff_v39_b: "05-12: Kaggle no arranca ninguna sesión (tampoco de CPU); la misma prueba, entera en Modal (prueba_gauff_v40_modal)"
   prueba_gauff_v39_c: "05-12: Kaggle no arranca ninguna sesión (tampoco de CPU); la misma prueba, entera en Modal (prueba_gauff_v40_modal)"
@@ -437,3 +438,6 @@ trabajos:
   # mismo que Kaggle (MeTRAbs en su imagen, nube.METRABS_TF) y su crédito gratuito del mes: la prueba de 10 min desde cero
   # entera en Modal (todas las etapas en su GPU) mide el tiempo por minuto de vídeo para B1
   - {id: prueba_gauff_v40_modal, accion: prueba, partido: tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5, donde: modal}
+  # 05-12 (#314): la revisión de la aplicación con los resultados reales, en Modal (Kaggle no arranca ninguna sesión): un
+  # contenedor de CPU, los resultados por el volumen montado, Chrome como el WebView2 del PC
+  - {id: revisar_app_modal, accion: medir, prueba: app, donde: modal}

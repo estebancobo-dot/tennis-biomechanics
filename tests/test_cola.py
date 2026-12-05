@@ -939,3 +939,19 @@ def test_a_measure_of_some_f3set_compilations_says_which(monkeypatch):
     assert launch[launch.index("--compilaciones") + 1] == "Dubai"
     assert cola.kaggle_launch({"id": "medir_f3set", "accion": "medir", "prueba": "f3set"})
     assert "--compilaciones" not in calls[-1]
+
+
+def test_the_applications_review_may_run_on_modal():
+    """05-12 (#314): with no Kaggle session starting, the application's review («medir» «app») goes to Modal
+    (cloud/modal_app.py revisar_app); the other proofs of concept stay on Kaggle."""
+    on = {"modal": {"ok": True}, "kaggle": {"ok": False, "motivo": "sin sesiones"}}
+    spend: dict = {}
+    cola.set_base(spend, {"2026-12": 0.0})
+    app = {"id": "revisar_app_modal", "accion": "medir", "prueba": "app", "donde": "modal"}
+    other = {"id": "medir_bola", "accion": "medir", "prueba": "bola", "donde": "modal"}
+    now = time.mktime((2026, 12, 5, 12, 0, 0, 0, 0, 0))
+    d = {i: (src, why) for i, src, why in cola.plan([app, other], {}, spend, on, now)}
+    assert d["revisar_app_modal"][0] == "modal"
+    assert d["medir_bola"][0] == "" and "Kaggle" in d["medir_bola"][1]
+    src = (ROOT / "cloud" / "modal_app.py").read_text(encoding="utf-8")
+    assert "def revisar_app(" in src and "LocalStorage(DATA)" in src and "playwright install --with-deps chrome" in src

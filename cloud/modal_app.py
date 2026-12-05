@@ -56,6 +56,9 @@ image = (
     # 05-12 (#314): MeTRAbs (the default trunk 3D since 22-11) on Modal as on Kaggle: TensorFlow in the analysis's Python,
     # the same packages (nube.METRABS_TF); a layer of its own, so the ones above stay cached
     .run_commands("uv pip install --system " + " ".join(f"'{x}'" for x in nube.METRABS_TF))
+    # 05-12 (#314): the application's own review with the real results (tennisbio.infra.poc_app): Chrome (H.264, as the
+    # PC's WebView2) and pywebview, whose HTTP server serves the page as on the PC — what Kaggle installs per session
+    .run_commands("python -m playwright install --with-deps chrome", "uv pip install --system pywebview==6.2.1")
     # 13-11: no HOME on the volume (it does not exist yet while Modal starts the container: «Failed (runtime
     # initialization)» in a loop); _prepare sets it for the analysis's own processes
     # 13-11: PYTHONFAULTHANDLER: a native crash (Osaka's fine pass ended with -11) prints the Python stack of every
@@ -96,6 +99,47 @@ def _save(run: Path, est: dict) -> None:
     run.mkdir(parents=True, exist_ok=True)
     # a copy: the sampler thread changes est while the match's loop saves it
     (run / "estado.json").write_text(json.dumps(est.copy(), ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+APP_CORES, APP_GIB = 2.0, 4
+
+
+@app.function(image=image, cpu=APP_CORES, memory=APP_GIB * 1024, volumes={str(DATA): vol}, timeout=3600)
+def revisar_app(salida: str = "/runs/kaggle_revisar_app") -> dict:
+    """05-12 (#314): the PC's application with the real results, every screen read in text and numbers
+    (tennisbio.infra.poc_app: drawings where a real frame should be, names like file names, empty values...), on a CPU
+    container: the same as the Kaggle measure «app», which no Kaggle session would start. The results come with the
+    application's own code (p0_nube.pull) through the mounted volume (the core's LocalStorage)."""
+    import json
+    import tempfile
+    import time
+
+    from tennisbio.app import p0_nube
+    from tennisbio.infra import poc_app
+    from tennisbio.infra.storage import LocalStorage
+
+    _prepare()
+    run = DATA / salida.strip("/")
+    est = {"accion": "medir", "prueba": "app", "donde": "modal", "estado": "en curso",
+           "inicio": time.strftime("%Y-%m-%d %H:%M:%S")}
+    _save(run, est)
+    vol.commit()
+    t0 = time.time()
+    try:
+        root = Path(tempfile.mkdtemp())
+        est["descarga_app"] = p0_nube.pull(LocalStorage(DATA), root / "nube", print)
+        out = run / "poc.json"
+        rc = poc_app.main(["--raiz", str(root), "--salida", str(out), "--canal", "chrome"])
+        est["poc"] = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
+        est["estado"] = "hecho" if rc == 0 and out.exists() else "error"
+    except Exception as e:  # esperado: written down in its state, never silent  # noqa: BLE001
+        est.update(estado="error", nota=f"{type(e).__name__}: {e}"[-600:])
+    secs = time.time() - t0
+    est.update(segundos=round(secs), coste_usd=nube.cost(secs, "", APP_CORES, APP_GIB),
+               fin=time.strftime("%Y-%m-%d %H:%M:%S"))
+    _save(run, est)
+    vol.commit()
+    return est
 
 
 @app.function(image=image, cpu=0.25, memory=512, volumes={str(DATA): vol}, timeout=120)

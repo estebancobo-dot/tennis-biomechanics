@@ -403,7 +403,8 @@ def plan(jobs: list[dict], state: dict, spend: dict, sources: dict, now: float,
         for src in SOURCES:
             if where not in ("cualquiera", src):
                 continue
-            if src == "modal" and (j["accion"] == "medir" or j.get("config") or j.get("etapas")):
+            # 05-12 (#314): the application's review («medir» «app») also runs on Modal (cloud/modal_app.py revisar_app)
+            if src == "modal" and ((j["accion"] == "medir" and j.get("prueba") != "app") or j.get("config") or j.get("etapas")):
                 why.append("Modal: las partes de un trabajo (etapas) van en Kaggle" if j.get("etapas") else
                            "Modal: las pruebas de concepto van en Kaggle por ahora")
                 continue
@@ -936,6 +937,8 @@ def main(argv: list[str] | None = None) -> int:
             subprocess.run(["modal", "deploy", "cloud/modal_app.py"], check=True)
         if j["accion"] == "informe":
             call = modal.Function.from_name(APP, "informe").spawn(tag=j.get("tag") or j["id"])
+        elif j["accion"] == "medir":             # 05-12 (#314): the application's review, in the run folder Kaggle's uses
+            call = modal.Function.from_name(APP, "revisar_app").spawn(run_path(j, "modal").rsplit("/", 1)[0])
         else:
             call = modal.Function.from_name(APP, j["accion"]).spawn(j["partido"])
         record_launch(state, spend, j, "modal", call.object_id, now)
