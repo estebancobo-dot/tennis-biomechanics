@@ -2832,5 +2832,16 @@
    "coste_usd": 0.01,
    "segundos": 200
   }
+ },
+ "revisar_app_modal_c": {
+  "estado": "en_marcha",
+  "donde": "modal",
+  "llamada": "fc-01M93P13QVZXEHQ8GKWT6KRJJR",
+  "intentos": 1,
+  "lanzado_ts": 1796493824.3249397,
+  "accion": "medir",
+  "partido": "",
+  "inicio": "2026-12-05 18:03",
+  "ruta": "/runs/kaggle_revisar_app_modal_c/estado.json"
  }
 }
