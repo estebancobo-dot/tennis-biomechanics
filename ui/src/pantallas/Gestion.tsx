@@ -9,7 +9,9 @@ import type { FichaAlta, FotoClic, Respuesta } from "../api";
 import type { Datos, Partido, Trabajo } from "../contrato";
 import { GOLPE_ES, fmt, iniciales } from "../datos";
 
-const etiqueta = (m: Partido) => [m.torneo, m.ronda].filter(Boolean).join(" · ") || "Torneo sin leer del nombre";
+// 05-12 (#314, the real-data review: rows showed the raw file name): the tournament and round when the file name says
+// them, else who she played; the file name only in the match card, labelled as such
+const etiqueta = (m: Partido) => [m.torneo, m.ronda].filter(Boolean).join(" · ") || (m.rival ? `Partido contra ${m.rival}` : "Partido sin torneo en el nombre");
 const ACCION: Record<string, string> = {
   partido: "Análisis del partido", prueba: "Prueba de 10 min", informe: "Informe", comparar: "Comparación",
   medir: "Prueba de concepto", leer: "Lectura de diagnóstico", investigar: "Vídeos de entrenadores",
@@ -158,7 +160,7 @@ export function Analisis() {
 function FichaPartido({ m }: { m: Partido }) {
   const { d, ir } = useApp();
   return (
-    <Panel titulo={etiqueta(m)} sub={m.id}>
+    <Panel titulo={etiqueta(m)} sub={[m.personas.join(" – "), m.fecha].filter(Boolean).join(" · ")}>
       <div className="grid2">
         {m.personas.map((n) => (
           <div className="card avatars" key={n}>
@@ -173,6 +175,7 @@ function FichaPartido({ m }: { m: Partido }) {
           <tr><td>Torneo</td><td>{m.torneo || "—"}</td><td className="sub">nombre del fichero</td></tr>
           <tr><td>Ronda</td><td>{m.ronda || "—"}</td><td className="sub">nombre del fichero</td></tr>
           <tr><td>Fecha</td><td>{m.fecha || "—"}</td><td className="sub">nombre del fichero</td></tr>
+          <tr><td>Fichero del vídeo</td><td className="sub">{m.id}</td><td className="sub">tal como se subió</td></tr>
           <tr><td>Superficie</td><td>{m.surf && m.surf !== "—" ? m.surf : "—"}</td><td className="sub">catálogo</td></tr>
         </tbody></table>
       </div>
@@ -313,7 +316,7 @@ export function Partidos() {
             <tbody>
               {d.matches.map((m, i) => (
                 <tr className="clickable" key={m.id} data-match={i} onClick={() => abrir(<FichaPartido m={m} />)}>
-                  <td><b>{etiqueta(m)}</b><div className="sub">{m.id}</div></td>
+                  <td title={`Fichero: ${m.id}`}><b>{etiqueta(m)}</b></td>
                   <td><div className="avatars">{m.personas.map((n) => <div className="avatar" title={n} key={n}>{iniciales(n)}</div>)}<span className="sub">{m.personas.join(" – ")}</span></div></td>
                   <td className="num">{m.fecha || "—"}</td>
                   <td>{m.surf && m.surf !== "—" ? m.surf : "—"}</td>

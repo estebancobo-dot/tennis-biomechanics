@@ -325,13 +325,18 @@ function Fiabilidad({ d }: { d: Datos }) {
   // algo medido, con un nombre legible; las que aún no tienen datos, contadas en una línea
   const legible = (k: string) => nombre[k] || k.split(".").pop()!.replace(/_/g, " ");
   const conDatos = R.filter(([, v]) => esN(v.n) || esN(v.noise) || esN(v.spread) || v.verdict);
+  // 05-12 (#314, second review: 47 «—» left): a class (apoyo, terminación…) has how often it flips, not a noise and a
+  // spread; a measure with few strokes has no spread: each row says in words what was checked, never an empty cell
+  const estable = (v: AnyRec) => esN(v.flip) ? `cambia en el ${fmt(100 * (v.flip as number))} % de las lecturas repetidas`
+    : esN(v.noise) && esN(v.spread) ? `ruido ${fmt(v.noise as number, 2)} frente a ${fmt(v.spread as number, 2)} de variación entre golpes`
+    : esN(v.noise) ? `ruido ${fmt(v.noise as number, 2)}; pocos golpes para saber su variación` : "sin lecturas repetidas";
   return (
     <div className="card scroll" style={{ marginTop: 12 }}><h3>Fiabilidad de cada medida</h3>
       <p className="sub">Ruido de medida frente a la dispersión de sus golpes; una diferencia solo se enseña si supera el ruido.
         {R.length > conDatos.length ? ` ${R.length - conDatos.length} medidas aún sin datos de fiabilidad no se listan.` : ""}</p>
-      <table className="t"><tbody><tr><th>Medida</th><th>Golpes</th><th>Ruido</th><th>Dispersión</th><th>Veredicto</th></tr>
-        {conDatos.map(([k, v]) => <tr key={k}><td>{legible(k)}</td><td className="num">{v.n ?? "—"}</td><td className="num">{esN(v.noise) ? fmt(v.noise, 2) : "—"}</td>
-          <td className="num">{esN(v.spread) ? fmt(v.spread, 2) : "—"}</td><td>{v.verdict ? <span className={`pill ${cls(v.verdict)}`}>{v.verdict}</span> : "—"}</td></tr>)}
+      <table className="t"><tbody><tr><th>Medida</th><th>Golpes</th><th>Qué se comprobó</th><th>Veredicto</th></tr>
+        {conDatos.map(([k, v]) => <tr key={k}><td>{legible(k)}</td><td className="num">{esN(v.n) ? v.n : 0}</td><td>{estable(v)}</td>
+          <td>{v.verdict ? <span className={`pill ${cls(v.verdict)}`}>{v.verdict}</span> : <span className="sub">sin veredicto</span>}</td></tr>)}
       </tbody></table></div>
   );
 }

@@ -447,3 +447,6 @@ trabajos:
   # 05-12 (#314): arreglado lo que vio la revisión (muñecos en 6 fases, «0 partidos», «1 · 1 ·», jerga en Calidad y
   # Fiabilidad, «Datos de el»): la misma revisión con los datos reales, para comprobarlo
   - {id: revisar_app_modal_b, accion: medir, prueba: app, donde: modal, tras: revisar_app_modal}
+  # 05-12 (#314): lo que quedaba de la segunda revisión (nombres de fichero en «Partidos», 47 «—» en «Fiabilidad»):
+  # la misma revisión con los datos reales, para comprobarlo
+  - {id: revisar_app_modal_c, accion: medir, prueba: app, donde: modal, tras: revisar_app_modal_b}

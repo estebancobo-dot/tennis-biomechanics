@@ -383,3 +383,39 @@ def test_the_application_meets_its_acceptance_budgets():
     r = acc.medir(p0_app.pagina(p0_app.ejemplo()))
     assert r["fallos"] == [], r["fallos"]
     assert set(r["tareas"]) == set(acc.TASKS) and all(v["hechos"] == v["clics"] for v in r["tareas"].values())
+
+
+def test_matches_and_reliability_read_in_words_not_file_names_or_dashes():
+    """#314 (05-12, the review with the real data): the matches screen showed the raw file names and «Fiabilidad» 47
+    «—» (a class has how often it flips, not a noise and a spread; few strokes give no spread). A match is named by its
+    tournament and round, else by who she played; the file name only in its card; no empty cell in the reliability."""
+    pytest.importorskip("playwright")
+    from playwright.sync_api import sync_playwright
+    d = p0_app.ejemplo()
+    d["matches"][0].update(torneo=None, ronda=None)
+    key = d["phases"][0]["checks"][0]["key"]
+    d["reliability"] = {key: {"n": 30, "noise": 1.0, "spread": 4.0, "verdict": "fiable"},
+                        "class.stance": {"n": 25, "flip": 0.12, "verdict": "fiable"},
+                        "x.pocos": {"n": 4, "noise": 0.5, "spread": None, "verdict": "sin juzgar"}}
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        p = b.new_page(viewport={"width": 1280, "height": 800})
+        p.set_content('<!doctype html><html><head><meta charset="utf-8"></head><body>' + p0_app.pagina(d) + "</body></html>")
+        p.evaluate("() => location.hash = 'partidos'")
+        p.wait_for_timeout(200)
+        table = p.inner_text("table.t")
+        p.click('tr[data-match="0"]')
+        p.wait_for_timeout(150)
+        card = p.inner_text("body")
+        p.evaluate("() => location.hash = 'visor'")
+        p.wait_for_timeout(200)
+        p.click('[data-tab="mas"]')
+        p.click('[data-sub="fiabilidad"]')
+        p.wait_for_timeout(150)
+        rel = p.inner_text("table.t")
+        b.close()
+    assert not any(m["id"] in table for m in d["matches"])
+    assert f"Partido contra {d['matches'][0]['rival']}" in table
+    assert d["matches"][0]["id"] in card and "Fichero del vídeo" in card
+    assert "—" not in rel and "cambia en el 12 % de las lecturas repetidas" in rel
+    assert "pocos golpes para saber su variación" in rel
