@@ -192,3 +192,5 @@ def test_equivalent_strokes_judge_what_the_phase_instants_cannot():
     from tennisbio import audit
     item = audit.measure_items({"footwork.path_m": rel["footwork.path_m"]})[0]
     assert item["status"] == "ok" and "golpes equivalentes" in item["detail"]
+    left = audit.measure_items({"footwork.crossover_steps": rel["footwork.crossover_steps"]})[0]
+    assert left["status"] == "aviso" and "en golpes equivalentes cambia" in left["detail"]

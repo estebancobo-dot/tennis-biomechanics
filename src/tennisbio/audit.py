@@ -1090,6 +1090,9 @@ def measure_items(rel: dict) -> list[dict]:
             det = f"ruido {v['noise']} frente a {v['spread']} de variación entre golpes"
         else:
             det = f"ruido {v.get('noise')}; pocos golpes para saber su variación"
+        if "pairs_noise" in v and v.get("method") != "golpes equivalentes":   # the second test ran and did not pass
+            det += (f"; en golpes equivalentes cambia {v['pairs_noise']} frente a {v['pairs_spread']} entre todos sus golpes "
+                    f"({v['pairs_n']} parejas): más de la mitad, no se separa del cambio real")
         out.append(_item(3, "Medidas", MEASURE.format(key=k, what="fiabilidad"),
                          RELIABILITY_STATUS.get(v.get("verdict"), "aviso"), f"{v.get('verdict')}: {det} ({v.get('n')} golpes)"))
     return out
