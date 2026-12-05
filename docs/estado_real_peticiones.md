@@ -1,13 +1,13 @@
 # Estado real de las peticiones (generado por `scripts/real_status.py`; no editar a mano)
 
-303 peticiones (sin las que no aplican). «HECHO» en el registro es la etiqueta de Claude; aquí cuenta solo lo que se comprueba. «Comprobado en salidas» = existe y es coherente con los datos reales, no que sea correcto; eso es «validado con verdad».
+304 peticiones (sin las que no aplican). «HECHO» en el registro es la etiqueta de Claude; aquí cuenta solo lo que se comprueba. «Comprobado en salidas» = existe y es coherente con los datos reales, no que sea correcto; eso es «validado con verdad».
 
 | Nivel | Peticiones |
 |---|---|
-| 0 sin construir | 23 |
-| 1 construido, sin comprobar | 118 |
-| 2 comprobación que falla | 116 |
-| 3 comprobado en salidas | 46 |
+| 0 sin construir | 21 |
+| 1 construido, sin comprobar | 98 |
+| 2 comprobación que falla | 127 |
+| 3 comprobado en salidas | 58 |
 | 4 validado con verdad | 0 |
 
 ## Por paquete del plan (en el orden de ejecución)
@@ -22,19 +22,19 @@
 | B4 Base · no perder golpes | 7 | 0 | 0 | 6 | 1 | 0 | Recall F3Set y RacketVision por lado y tipo, sin bajar la precisión | falla | no |
 | B5 Base · exportación | 1 | 0 | 0 | 1 | 0 | 0 | Vídeos por golpe en ≤ 20 min sin cuelgues | ok | no |
 | B6 Base · referencia definitiva de los 4 partidos | 4 | 0 | 0 | 1 | 3 | 0 | 4 partidos sin errores de etapa; auditoría generada | ok | no |
-| B7 Base · aplicación autónoma en la nube | 36 | 0 | 0 | 27 | 9 | 0 | Un partido nuevo de principio a fin sin el chat ni el PC (subir el vídeo, el clic de identidad y aprobar; la cola de la nube hace el resto); capturas de cada pantalla sin fallos | ok | no |
+| B7 Base · aplicación autónoma en la nube | 36 | 0 | 0 | 28 | 8 | 0 | Un partido nuevo de principio a fin sin el chat ni el PC (subir el vídeo, el clic de identidad y aprobar; la cola de la nube hace el resto); capturas de cada pantalla sin fallos | falla | no |
 | B8 Base · orquestador único: la cola de la nube | 15 | 0 | 12 | 3 | 0 | 0 | La cola de la nube como única entrada: el chat y la web envían, paran y reanudan trabajos con el mismo código; estado y gasto a la vista (nube-logs) | ok | no |
 | N Nube · toda la aplicación en la nube (el usuario solo sube los partidos), 0 € al mes | 19 | 0 | 19 | 0 | 0 | 0 | La nube da lo mismo que el PC en F3Set y en los 6 partidos (N0-N1); un partido nuevo de principio a fin desde la aplicación del PC (subir, clic, aprobar; #301); gasto del mes 0 € con el tope de la cuenta | — | — |
 | NN Nube nativa e híbrida · N infraestructuras por adaptadores y descubrimiento; cada pieza con su prueba de concepto | 14 | 0 | 14 | 0 | 0 | 0 | La prueba de 10 min da lo mismo en el PC, Modal, Kaggle y la nube de Claude (CPU) con el mismo código; vídeo, ejecución de modelos y cada modelo decididos con su prueba de concepto medida (docs/nube_nativa.md) | falla | no |
-| P0 Producto · rediseño completo de la aplicación (comparativa profesional, UX, aprendizaje, gestión, gráficos) | 12 | 3 | 9 | 0 | 0 | 0 | Diseño desde la comparativa con las apps profesionales; capturas de cada pantalla comparadas con las de referencia, sin restos inútiles ni nada fijo en el código | sin medir | no |
-| M1 Medidas · fases, cadena cinética y ritmo | 12 | 0 | 7 | 3 | 2 | 0 | Cada medida: fiable en la auditoría (ruido < variación) y sin depender de la cámara | — | — |
-| M2 Medidas · pies y apoyos | 20 | 2 | 10 | 3 | 5 | 0 | Pasos y apoyos medidos en la mayoría de golpes; fiables en la auditoría | — | — |
-| M3 Medidas · cuerpo | 15 | 2 | 2 | 4 | 7 | 0 | Fiables en la auditoría y sin depender de la cámara | — | — |
-| M4 Medidas · raqueta, mano y empuñadura | 19 | 3 | 8 | 6 | 2 | 0 | Fiables o «no medible desde la tele» dicho; cara del impacto marcada como estimación | — | — |
-| M5 Medidas · bola y situación del golpe | 18 | 0 | 4 | 11 | 3 | 0 | Cada situación con golpes suficientes o «pocos datos» dicho; diferencias solo por encima del ruido | — | — |
+| P0 Producto · rediseño completo de la aplicación (comparativa profesional, UX, aprendizaje, gestión, gráficos) | 13 | 1 | 12 | 0 | 0 | 0 | Diseño desde la comparativa con las apps profesionales; capturas de cada pantalla comparadas con las de referencia, sin restos inútiles ni nada fijo en el código | sin medir | no |
+| M1 Medidas · fases, cadena cinética y ritmo | 12 | 0 | 0 | 5 | 7 | 0 | Cada medida: fiable en la auditoría (ruido < variación) y sin depender de la cámara | — | — |
+| M2 Medidas · pies y apoyos | 20 | 2 | 0 | 8 | 10 | 0 | Pasos y apoyos medidos en la mayoría de golpes; fiables en la auditoría | — | — |
+| M3 Medidas · cuerpo | 15 | 2 | 0 | 6 | 7 | 0 | Fiables en la auditoría y sin depender de la cámara | — | — |
+| M4 Medidas · raqueta, mano y empuñadura | 19 | 3 | 4 | 9 | 3 | 0 | Fiables o «no medible desde la tele» dicho; cara del impacto marcada como estimación | — | — |
+| M5 Medidas · bola y situación del golpe | 18 | 0 | 4 | 10 | 4 | 0 | Cada situación con golpes suficientes o «pocos datos» dicho; diferencias solo por encima del ruido | — | — |
 | M6 Medidas · tipos de golpe | 11 | 4 | 3 | 4 | 0 | 0 | Recall por tipo con datos anotados | — | — |
 | M7 Medidas · contexto del punto | 7 | 3 | 2 | 0 | 2 | 0 | Resultado del punto coherente con el marcador; nombres y fechas correctos | — | — |
-| P1 Producto · contenido para copiar su golpe (Cópiala / Aprende) | 32 | 2 | 11 | 13 | 6 | 0 | Cada consigna con su medida, su fuente y su vídeo; examen interno R1-R25 pasado | — | — |
+| P1 Producto · contenido para copiar su golpe (Cópiala / Aprende) | 32 | 2 | 11 | 12 | 7 | 0 | Cada consigna con su medida, su fuente y su vídeo; examen interno R1-R25 pasado | — | — |
 | P2 Producto · pantallas e informe | 18 | 0 | 5 | 7 | 6 | 0 | Capturas automáticas de todas las pantallas sin fallos; nada borrado de lo anterior | — | — |
 | P3 Producto · validación automática | 6 | 0 | 2 | 4 | 0 | 0 | Cada medida y cada petición con una prueba automática y su umbral | — | — |
 | P4 Producto · comparación con las apps profesionales | 5 | 3 | 2 | 0 | 0 | 0 | Cada diferencia con su decisión y su prueba | — | — |
@@ -50,18 +50,18 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 - **B4**: prueba principal: Golpes encontrados frente a F3Set (detector del análisis): aviso, Tipo de golpe frente a F3Set (anotado): aviso, Golpes inventados: precisión en F3Set ≥ 0.94: aviso, Cobertura del saque dicha en el informe: aviso; peticiones sin comprobar o que fallan: #23, #151, #155, #218, #219, #274
 - **B5**: peticiones sin comprobar o que fallan: #41
 - **B6**: peticiones sin comprobar o que fallan: #234
-- **B7**: peticiones sin comprobar o que fallan: #20, #31, #32, #40, #43, #49, #50, #51, #66, #80, #81, #82, #119, #136, #139, #144, #145, #152, #160, #161, #220, #222, #226, #227, #229, #241, #242
+- **B7**: prueba principal: Nada pide revisión manual: aviso; peticiones sin comprobar o que fallan: #20, #31, #32, #40, #43, #45, #49, #50, #51, #66, #80, #81, #82, #119, #136, #139, #144, #145, #152, #160, #161, #220, #222, #226, #227, #229, #241, #242
 - **B8**: peticiones sin comprobar o que fallan: #246, #247, #248, #249, #250, #251, #259, #260, #261, #262, #263, #264, #266, #269, #270
-- **NN**: prueba principal: Equivalencia entre infraestructuras: falta; peticiones sin comprobar o que fallan: #287, #288, #289, #292, #293, #294, #295, #307, #308, #309, #310, #311, #312, #313
-- **P0**: prueba principal: Aplicación: rediseño : sin medir; peticiones sin comprobar o que fallan: #256, #257, #252, #258, #296, #298, #301, #302, #303, #304, #305, #306
+- **NN**: prueba principal: Equivalencia entre infraestructuras: aviso; peticiones sin comprobar o que fallan: #287, #288, #289, #292, #293, #294, #295, #307, #308, #309, #310, #311, #312, #313
+- **P0**: prueba principal: Aplicación: rediseño : sin medir; peticiones sin comprobar o que fallan: #256, #257, #252, #258, #296, #298, #301, #302, #303, #304, #305, #306, #314
 
 ## Cada petición
 
 | # | Petición | Paquete | Registro | Nivel | Lo que comprueba la auditoría |
 |---|---|---|---|---|---|
 | 1 | Derecha de Rybakina en sus 4 partidos completos, una vez y al final (10-10 17:27; 11-10 19 | B6 | HECHO | 3 comprobado en salidas | 26 comprobaciones: 26 ok |
-| 4 | Responder de forma profesional a «¿qué hay que hacer para pegar como X?», con todas las po | P1 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 201 comprobaciones: 1 falta, 6 aviso, 17 pocos datos, 177 ok; la peor: «La lecc |
-| 5 | Taxonomía completa con todas las variantes (bola rápida/lenta, alta/baja, corta/profunda,  | M5 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 32 comprobaciones: 1 falta, 7 pocos datos, 24 ok; la peor: «La lección: como mu |
+| 4 | Responder de forma profesional a «¿qué hay que hacer para pegar como X?», con todas las po | P1 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 201 comprobaciones: 6 aviso, 17 pocos datos, 178 ok; la peor: «6. Matriz del us |
+| 5 | Taxonomía completa con todas las variantes (bola rápida/lenta, alta/baja, corta/profunda,  | M5 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 32 comprobaciones: 7 pocos datos, 25 ok; la peor: «Golpe angulado (#132)» (2 go |
 | 6 | Juego de pies: split step, primer paso, ajuste, reacción, recuperación (11-10 08:22, 19:23 | M2 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 35 comprobaciones: 1 pocos datos, 34 ok; la peor: «3. Pies y desplazamiento · P |
 | 7 | Empuñadura en la espera y al golpear (11-10 19:23) | M4 | PARCIAL | 2 comprobación que falla | sus comprobaciones se cumplen, pero sigue a medias (ver docs/peticiones_usuario.md); 5 comprobaciones: 5 ok |
 | 8 | Cuerdas y cara (suelo, valla lateral o trasera, ángulos, cierre muñeca–raqueta) en todas l | M4 | HECHO | 3 comprobado en salidas | 7 comprobaciones: 7 ok |
@@ -73,7 +73,7 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 14 | Rendimiento: un partido en horas, no días (12-10 13:09) | B1 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 12 comprobaciones: 9 aviso, 3 ok; la peor: «Tiempo: elena-rybakina-jessica-pegu |
 | 15 | Bajar y analizar vídeos de entrenadores de YouTube para aprender y encontrar huecos (12-10 | P1 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 1 comprobaciones: 1 aviso; la peor: «Vídeos de análisis de entrenadores (solo p |
 | 16 | Distinguir por contexto (derecha junto a la red o volea) y cubrir las medias voleas (10-10 | M6 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 5 comprobaciones: 3 pocos datos, 2 ok; la peor: «Volea a media pista con golpe  |
-| 17 | Una entrada que se entienda sola: «no entiendo nada ni cómo usarla» (12-10 16:22) | P2 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 10 comprobaciones: 1 falta, 1 pocos datos, 8 ok; la peor: «La lección: como muc |
+| 17 | Una entrada que se entienda sola: «no entiendo nada ni cómo usarla» (12-10 16:22) | P2 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 10 comprobaciones: 1 pocos datos, 9 ok; la peor: «Tu ejemplo: derecha paralela, |
 | 18 | Herramienta Python cinemática 2D, 1 jugador y 1 golpe, parametrizable (10-10 17:27) | B7 | HECHO | 3 comprobado en salidas | 1 comprobaciones: 1 ok |
 | 19 | Vídeos y salidas fuera del repo, rutas por configuración (10-10 17:27) | B7 | HECHO | 3 comprobado en salidas | 1 comprobaciones: 1 ok |
 | 20 | Windows nativo sin NVIDIA ni WSL, ONNX en CPU o DirectML (10-10 17:27) | B7 | HECHO | 2 comprobación que falla | 13 comprobaciones: 10 aviso, 3 ok; la peor: «Tiempo: elena-rybakina-jessica-pegula-miami-2026-quarter-final» (346 min para 112 min de vídeo  |
@@ -101,8 +101,8 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 42 | Un golpe no son 8 pantallazos: vídeo y más (11-10 18:21) | P2 | HECHO | 3 comprobado en salidas | 11 comprobaciones: 11 ok |
 | 43 | El PC no es servidor (11-10 18:27) | B7 | HECHO | 2 comprobación que falla | 1 comprobaciones: 1 aviso; la peor: «Pruebas en este PC: test_local_only» (todavía sin pruebas.xml) |
 | 44 | Sin vídeos del usuario, de entrenadores ni de otras jugadoras (11-10 19:37), salvo su entr | P1 | HECHO | 2 comprobación que falla | 11 comprobaciones: 2 aviso, 9 ok; la peor: «Vídeos de entrenamiento analizados» (todavía no hay vídeos de entrenamiento (se bajan en el PC c |
-| 45 | Todo automático y completo: el usuario no revisa nada (11-10 09:05, 19:38; 12-10 11:41) | B7 | HECHO | 3 comprobado en salidas | 8 comprobaciones: 8 ok |
-| 46 | Sin PDF enorme y sin inventar datos (11-10 19:40) | P1 | HECHO | 2 comprobación que falla | 2 comprobaciones: 1 falta, 1 ok; la peor: «Valores dentro de límites físicos» (stance_width_m: 1 de 426 fuera de 0.1–2.5) |
+| 45 | Todo automático y completo: el usuario no revisa nada (11-10 09:05, 19:38; 12-10 11:41) | B7 | HECHO | 2 comprobación que falla | 8 comprobaciones: 1 aviso, 7 ok; la peor: «Nada pide revisión manual» (sin el índice de la aplicación (datos/tennisbio.db) ni la respuesta d |
+| 46 | Sin PDF enorme y sin inventar datos (11-10 19:40) | P1 | HECHO | 3 comprobado en salidas | 2 comprobaciones: 2 ok |
 | 47 | Modelo técnico con fuentes; cómo saber si está completo (12-10 06:32) | P1 | HECHO | 2 comprobación que falla | 169 comprobaciones: 6 aviso, 10 pocos datos, 153 ok; la peor: «6. Matriz del usuario · Caída de la raqueta por debajo de la bola» (vista lat |
 | 48 | Posición de la cabeza y altura del cuerpo al inicio y al final (11-10 19:48) | M3 | HECHO | 3 comprobado en salidas | 3 comprobaciones: 3 ok |
 | 49 | No perder contexto ni sesión; registros automáticos (12-10 11:39-11:45) | B7 | HECHO | 2 comprobación que falla | 1 comprobaciones: 1 aviso; la peor: «Pruebas en este PC: test_auto_cycle» (todavía sin pruebas.xml) |
@@ -115,12 +115,12 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 56 | Barras horizontales con la diferencia de altura de la cabeza (12-10 17:40) | M3 | HECHO | 3 comprobado en salidas | 1 comprobaciones: 1 ok |
 | 57 | Nada de gráficas de muchas líneas ni tablas sin frases (12-10 17:10) | P1 | HECHO | 2 comprobación que falla | 10 comprobaciones: 1 aviso, 9 ok; la peor: «Tablas a la vista en «Conclusiones (Panel y Comparativas)»» (1 tablas (el usuario pidió informac |
 | 58 | La IA más moderna posible (11-10 09:05) | B3 | PARCIAL | 2 comprobación que falla | sus comprobaciones se cumplen, pero sigue a medias (ver docs/peticiones_usuario.md); 19 comprobaciones: 19 ok |
-| 59 | Diferencias solo por encima del error y en situaciones equivalentes (10-10 18:05) | M5 | HECHO | 2 comprobación que falla | 6 comprobaciones: 1 falta, 5 ok; la peor: «Valores dentro de límites físicos» (stance_width_m: 1 de 426 fuera de 0.1–2.5) |
+| 59 | Diferencias solo por encima del error y en situaciones equivalentes (10-10 18:05) | M5 | HECHO | 3 comprobado en salidas | 6 comprobaciones: 6 ok |
 | 64 | Todos los tipos de desplazamiento, del split step a la recuperación, con cada tipo de paso | M2 | PARCIAL | 2 comprobación que falla | sus comprobaciones se cumplen, pero sigue a medias (ver docs/peticiones_usuario.md); 10 comprobaciones: 10 ok |
 | 65 | El play del vídeo funciona (no solo un fotograma) (12-10 18:14, 21:03, 21:14) | P2 | HECHO | 3 comprobado en salidas | 11 comprobaciones: 11 ok |
 | 66 | Fechas y duración en los registros (12-10 18:25) | B7 | HECHO | 2 comprobación que falla | 2 comprobaciones: 2 aviso; la peor: «Pruebas en este PC: test_logs_progress» (todavía sin pruebas.xml) |
 | 67 | No borrar el trabajo hecho: lo complejo como extra (12-10 22:35; 13-10 05:48 p6) | P2 | HECHO | 2 comprobación que falla | 14 comprobaciones: 1 aviso, 13 ok; la peor: «Tablas a la vista en «Conclusiones (Panel y Comparativas)»» (1 tablas (el usuario pidió informa |
-| 68 | La meta: mejorar mi derecha tomando la de X como base (12-10 22:25; 13-10 05:48 p5) | P1 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 8 comprobaciones: 1 falta, 1 pocos datos, 6 ok; la peor: «La lección: como much |
+| 68 | La meta: mejorar mi derecha tomando la de X como base (12-10 22:25; 13-10 05:48 p5) | P1 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 8 comprobaciones: 1 pocos datos, 7 ok; la peor: «Tu ejemplo: derecha paralela,  |
 | 69 | Ejemplo: «derecha paralela, apoyo cerrado, parada, bola plana, lado derecho» (cómo lo hace | M5 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 1 comprobaciones: 1 pocos datos; la peor: «Tu ejemplo: derecha paralela, apoyo  |
 | 70 | Las 2000 y pico combinaciones, usables y validadas (13-10 05:48 p2; 06:00) | M5 | PARCIAL | 2 comprobación que falla | sus comprobaciones se cumplen, pero sigue a medias (ver docs/peticiones_usuario.md); 10 comprobaciones: 10 ok |
 | 71 | El conocimiento de los vídeos de entrenadores en la web (12-10 21:31; 13-10 05:48 p3) | P1 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 21 comprobaciones: 6 aviso, 15 ok; la peor: «R10 Armado completo cuando bota la |
@@ -212,25 +212,25 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 160 | la app que hiciste completa como se arranca, se puede usar ahora? (Chat, 19-10 08:11) | B7 | HECHO | 2 comprobación que falla | 6 comprobaciones: 6 aviso; la peor: «Pruebas en este PC: test_app_core» (todavía sin pruebas.xml) |
 | 161 | como se enlazan los partidos de una jugadora ... tienen que estar el analisis junto (Chat, | B7 | HECHO | 2 comprobación que falla | 1 comprobaciones: 1 aviso; la peor: «Pruebas en este PC: test_library» (todavía sin pruebas.xml) |
 | 162 | Galerías ordenadas por calidad de captura, representatividad y resultado del punto (CLAUDE | P2 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#162); sin comprobación automática asignada |
-| 163 | Final del armado (máximo giro, raqueta más atrás) (Matriz (literatura), §1) | M1 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#163); sin comprobación automática asignada |
-| 164 | Final de la extensión (Matriz (literatura), §1) | M1 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#164); sin comprobación automática asignada |
-| 165 | Giro de cadera y de hombros al final del armado (Matriz (literatura), §2) | M1 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#165); sin comprobación automática asignada |
-| 166 | Separación cadera–hombros (X-factor) (Matriz (literatura), §2) | M1 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#166); sin comprobación automática asignada |
-| 167 | Cabeza quieta tras el impacto (Matriz (literatura), §2) | M3 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#167); sin comprobación automática asignada |
-| 168 | Hombros más girados que la cadera en el impacto (Matriz (literatura), §2) | M1 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#168); sin comprobación automática asignada |
-| 169 | Transferencia de peso del armado al impacto (Matriz (literatura), §2) | M2 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#169); sin comprobación automática asignada |
-| 170 | Empuje de piernas («bajar y subir») (Matriz (literatura), §2) | M2 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#170); sin comprobación automática asignada |
-| 171 | Primer paso: tipo (gravity, jab, pivot, counter, cruzado, lateral) (Matriz (literatura), § | M2 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#171); sin comprobación automática asignada |
-| 172 | Cada paso nombrado: lateral (sin cruzar), cruzado, de carrera, hacia delante, hacia atrás, | M2 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#172); sin comprobación automática asignada |
-| 173 | Frenado: último paso largo con caída de la velocidad (Matriz (literatura), §3) | M2 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#173); sin comprobación automática asignada |
-| 174 | Patada atrás (tijera) tras el impacto (Matriz (literatura), §3) | M2 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#174); sin comprobación automática asignada |
-| 175 | Recuperación: tipo de cada paso de vuelta, cuándo empieza (Matriz (literatura), §3) | M2 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#175); sin comprobación automática asignada |
+| 163 | Final del armado (máximo giro, raqueta más atrás) (Matriz (literatura), §1) | M1 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 5 comprobaciones: 1 pocos datos, 4 ok; la peor: «1. Fases · Final del armado (m |
+| 164 | Final de la extensión (Matriz (literatura), §1) | M1 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 3 comprobaciones: 1 pocos datos, 2 ok; la peor: «1. Fases · Final de la extensi |
+| 165 | Giro de cadera y de hombros al final del armado (Matriz (literatura), §2) | M1 | HECHO | 3 comprobado en salidas | 5 comprobaciones: 5 ok |
+| 166 | Separación cadera–hombros (X-factor) (Matriz (literatura), §2) | M1 | HECHO | 3 comprobado en salidas | 3 comprobaciones: 3 ok |
+| 167 | Cabeza quieta tras el impacto (Matriz (literatura), §2) | M3 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 5 comprobaciones: 2 aviso, 3 ok; la peor: «Medida · stroke.head_still_after_cm  |
+| 168 | Hombros más girados que la cadera en el impacto (Matriz (literatura), §2) | M1 | HECHO | 3 comprobado en salidas | 3 comprobaciones: 3 ok |
+| 169 | Transferencia de peso del armado al impacto (Matriz (literatura), §2) | M2 | HECHO | 3 comprobado en salidas | 3 comprobaciones: 3 ok |
+| 170 | Empuje de piernas («bajar y subir») (Matriz (literatura), §2) | M2 | HECHO | 3 comprobado en salidas | 6 comprobaciones: 6 ok |
+| 171 | Primer paso: tipo (gravity, jab, pivot, counter, cruzado, lateral) (Matriz (literatura), § | M2 | PARCIAL | 2 comprobación que falla | sus comprobaciones se cumplen, pero sigue a medias (ver docs/peticiones_usuario.md); 3 comprobaciones: 3 ok |
+| 172 | Cada paso nombrado: lateral (sin cruzar), cruzado, de carrera, hacia delante, hacia atrás, | M2 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 5 comprobaciones: 2 aviso, 3 ok; la peor: «Medida · footwork.adjustment_steps · |
+| 173 | Frenado: último paso largo con caída de la velocidad (Matriz (literatura), §3) | M2 | HECHO | 3 comprobado en salidas | 2 comprobaciones: 2 ok |
+| 174 | Patada atrás (tijera) tras el impacto (Matriz (literatura), §3) | M2 | HECHO | 3 comprobado en salidas | 2 comprobaciones: 2 ok |
+| 175 | Recuperación: tipo de cada paso de vuelta, cuándo empieza (Matriz (literatura), §3) | M2 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 4 comprobaciones: 1 aviso, 3 ok; la peor: «Medida · footwork.recovery_start_s · |
 | 176 | Nuevo split step antes del siguiente golpe de la rival (Matriz (literatura), §3) | M2 | FALTA | 0 sin construir | SIN HACER según el registro (#176, docs/peticiones_usuario.md) |
-| 177 | Orientación del pie (talón → dedo gordo respecto a la línea de fondo) en el armado y el im | M2 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#177); sin comprobación automática asignada |
-| 178 | Pivote sobre la punta del pie de atrás (talón arriba, punta apoyada) (Matriz (literatura), | M2 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#178); sin comprobación automática asignada |
-| 179 | Raqueta al lado del cuerpo o por detrás de la espalda en el armado (debate WTA/ATP) (Matri | M4 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#179); sin comprobación automática asignada |
-| 180 | Retraso de la muñeca (lag) (Matriz (literatura), §4) | M1 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#180); sin comprobación automática asignada |
-| 181 | Cara en el impacto (Matriz (literatura), §4) | M4 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#181); sin comprobación automática asignada |
+| 177 | Orientación del pie (talón → dedo gordo respecto a la línea de fondo) en el armado y el im | M2 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 7 comprobaciones: 3 falta, 2 aviso, 2 ok; la peor: «Medida · impact.back_foot_a |
+| 178 | Pivote sobre la punta del pie de atrás (talón arriba, punta apoyada) (Matriz (literatura), | M2 | HECHO | 3 comprobado en salidas | 4 comprobaciones: 4 ok |
+| 179 | Raqueta al lado del cuerpo o por detrás de la espalda en el armado (debate WTA/ATP) (Matri | M4 | HECHO | 3 comprobado en salidas | 3 comprobaciones: 3 ok |
+| 180 | Retraso de la muñeca (lag) (Matriz (literatura), §4) | M1 | HECHO | 3 comprobado en salidas | 6 comprobaciones: 6 ok |
+| 181 | Cara en el impacto (Matriz (literatura), §4) | M4 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 3 comprobaciones: 1 falta, 2 ok; la peor: «Medida · impact.face_tilt · fiabilid |
 | 182 | Velocidad de la raqueta relativa entre golpes (Matriz (literatura), §4) | M4 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#182); sin comprobación automática asignada |
 | 183 | Posición de la mano en el mango (Matriz (literatura), §4) | M4 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#183); sin comprobación automática asignada |
 | 184 | Altura de la bola en su vuelo, bote, punto más alto; contacto subiendo / arriba / cayendo  | M5 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#184); sin comprobación automática asignada |
@@ -239,9 +239,9 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 187 | Ganador / error (forzado o no) (Matriz (literatura), §5) | M7 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#187); sin comprobación automática asignada |
 | 188 | Resto de primer o de segundo saque (Matriz (literatura), §5b) | M6 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#188); sin comprobación automática asignada |
 | 189 | «Cómo» de la fase 1: «mirando la raqueta de la rival» (YouTube, 18-10 Olivari 4) | P1 | FALTA | 0 sin construir | SIN HACER según el registro (#189, docs/peticiones_usuario.md) |
-| 190 | Clase de forma del armado: bucle verdadero, loop falso, recto atrás; tendencia «punta arri | M4 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#190); sin comprobación automática asignada |
+| 190 | Clase de forma del armado: bucle verdadero, loop falso, recto atrás; tendencia «punta arri | M4 | PARCIAL | 2 comprobación que falla | sus comprobaciones se cumplen, pero sigue a medias (ver docs/peticiones_usuario.md); 2 comprobaciones: 2 ok |
 | 191 | Alarmas por golpe: cara al cielo, punta hacia la red tras el giro, pausa arriba, caída baj | M4 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#191); sin comprobación automática asignada |
-| 192 | Terminación «hacia adelante», «la mano libre recoge la raqueta», codo al terminar (Guía Iv | M3 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#192); sin comprobación automática asignada |
+| 192 | Terminación «hacia adelante», «la mano libre recoge la raqueta», codo al terminar (Guía Iv | M3 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 4 comprobaciones: 1 aviso, 3 ok; la peor: «Medida · class.finish · fiabilidad»  |
 | 193 | Mano libre en la aceleración y el impacto (pliegue, que no cruce) (Guía Ivanovic, hueco 10 | M3 | FALTA | 0 sin construir | SIN HACER según el registro (#193, docs/peticiones_usuario.md) |
 | 194 | «Sus principios» (5-6 frases) y «Lo que la distingue» (Guía Ivanovic, hueco 13) | P1 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#194); sin comprobación automática asignada |
 | 195 | Fuentes en COACH: Iino y Kojima 2001, Bahamonde y Knudson 2003, Kawamoto 2019, LTA, Wulf,  | P1 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#195); sin comprobación automática asignada |
@@ -261,7 +261,7 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 209 | Passing y globo (Revisión completa, §3 B) | M6 | FALTA | 0 sin construir | SIN HACER según el registro (#209, docs/peticiones_usuario.md) |
 | 210 | Dejada (bote muy corto en campo rival) (Revisión completa, §3 B) | M6 | FALTA | 0 sin construir | SIN HACER según el registro (#210, docs/peticiones_usuario.md) |
 | 211 | CHECKS de la mano en el armado da por hecho que va por debajo del hombro (Auditorías 17-10 | M4 | FALTA | 0 sin construir | SIN HACER según el registro (#211, docs/peticiones_usuario.md) |
-| 212 | Grados de estimaciones poco fiables como objetivo (cara en el impacto) (Auditorías 17-10,  | M4 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#212); sin comprobación automática asignada |
+| 212 | Grados de estimaciones poco fiables como objetivo (cara en el impacto) (Auditorías 17-10,  | M4 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 5 comprobaciones: 1 falta, 4 ok; la peor: «Medida · impact.face_tilt · fiabilid |
 | 213 | Textos COACH (el porqué con fuente) en todas las claves de la lección (Auditorías 17-10, t | P1 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#213); sin comprobación automática asignada |
 | 214 | Fuentes de Ivanovic §3 #17 (Auditorías 17-10, técnica #18) | P1 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#214); sin comprobación automática asignada |
 | 215 | Armado «antes» o «al» bote según el sitio (Auditorías 17-10, técnica #22) | M5 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#215); sin comprobación automática asignada |
@@ -283,8 +283,8 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 232 | Ningún proceso que se pueda colgar sin probar; la exportación del revés se colgó (27-10 09 | B2 | HECHO | 2 comprobación que falla | 5 comprobaciones: 2 aviso, 3 ok; la peor: «Pruebas en este PC: test_no_unbounded_calls» (todavía sin pruebas.xml) |
 | 233 | Una referencia completa y medida antes de validar nada (26-10 11:09) | B6 | HECHO | 3 comprobado en salidas | 7 comprobaciones: 7 ok |
 | 234 | Prueba de valor de la aplicación con los datos reales (27-10 07:21) | B6 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 3 comprobaciones: 1 aviso, 2 ok; la peor: «Aplicación: análisis en su índice» ( |
-| 235 | Cadena cinética, footwork y timing: lo que define el golpe (27-10 09:33) | M1 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#235); sin comprobación automática asignada |
-| 236 | Huellas numeradas sobre los pies y patrones de pasos (27-10 09:38) | M2 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#236); sin comprobación automática asignada |
+| 235 | Cadena cinética, footwork y timing: lo que define el golpe (27-10 09:33) | M1 | HECHO | 3 comprobado en salidas | 5 comprobaciones: 5 ok |
+| 236 | Huellas numeradas sobre los pies y patrones de pasos (27-10 09:38) | M2 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 4 comprobaciones: 1 aviso, 3 ok; la peor: «Medida · footwork.adjustment_steps · |
 | 237 | El PC empieza cada trabajo al momento (GitHub Actions), sin esperas de 10-40 min (27-10 10 | B1 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 3 comprobaciones: 3 aviso; la peor: «Orquestador: ejecutor vivo cuando hay trab |
 | 238 | La validación es siempre automática; el usuario no valida la aplicación (27-10 11:42) | P3 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#238); sin comprobación automática asignada |
 | 239 | No se descarta ninguna petición (27-10 11:42) | D | HECHO | 1 construido, sin comprobar | sin comprobación automática asignada |
@@ -300,13 +300,13 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 249 | Parar el PC a distancia al momento, sin tener que apagarlo (Chat, 09-11) | B8 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 1 comprobaciones: 1 aviso; la peor: «Orquestador: prueba de extremo a extremo»  |
 | 250 | Si se acaban los tokens se puede apagar todo y seguir después sin perder nada (Chat, 10-11 | B8 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#250); sin comprobación automática asignada |
 | 251 | Tareas nuevas asociadas a peticiones y al plan, encadenadas sin olvidarse (Chat, 10-11) | B8 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#251); sin comprobación automática asignada |
-| 252 | Rehacer la aplicación por completo como una profesional: comparativa a fondo con las apps  | P0 | FALTA | 0 sin construir | SIN HACER según el registro (#252, docs/peticiones_usuario.md) |
+| 252 | Rehacer la aplicación por completo como una profesional: comparativa a fondo con las apps  | P0 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#252); sin comprobación automática asignada |
 | 253 | Lo marcado como histórico en `docs/estado_proyecto.md` debe estar contemplado: hecho, en u | D | HECHO | 1 construido, sin comprobar | sin comprobación automática asignada |
 | 254 | Validar los giros del tronco (cadera, hombros, X-factor 2D y 3D) con una referencia: vista | M3 | FALTA | 0 sin construir | SIN HACER según el registro (#254, docs/peticiones_usuario.md) |
 | 255 | Plano del swing: raqueta al lado o detrás del cuerpo en el armado (Vídeos de entrenadores, | M4 | FALTA | 0 sin construir | SIN HACER según el registro (#255, docs/peticiones_usuario.md) |
 | 256 | Modelo de calidad de la aplicación como un cubo: dominio (taxonomía del golpe, situaciones | P0 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#256); sin comprobación automática asignada |
-| 257 | Comparativa a fondo y catalogada con todo lo que existe: apps profesionales (Hawk-Eye/Tenn | P0 | FALTA | 0 sin construir | SIN HACER según el registro (#257, docs/peticiones_usuario.md) |
-| 258 | Partidos y jugadores automáticos desde un nombre de fichero mínimo: normalizar los nombres | P0 | FALTA | 0 sin construir | SIN HACER según el registro (#258, docs/peticiones_usuario.md) |
+| 257 | Comparativa a fondo y catalogada con todo lo que existe: apps profesionales (Hawk-Eye/Tenn | P0 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#257); sin comprobación automática asignada |
+| 258 | Partidos y jugadores automáticos desde un nombre de fichero mínimo: normalizar los nombres | P0 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#258); sin comprobación automática asignada |
 | 259 | Saber dónde se va el tiempo de cada etapa, medido desde cero, y demostrar con medidas si c | B8 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#259); sin comprobación automática asignada |
 | 260 | Revisar de verdad todo el bloque Base, no solo la velocidad: en cada tarea, si su prueba m | B8 | HECHO | 1 construido, sin comprobar | sin comprobación automática asignada |
 | 261 | Que no se quede abierta en la pantalla del PC una ventana vacía de PowerShell mientras tra | B8 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 1 comprobaciones: 1 pocos datos; la peor: «Ninguna ventana vacía del análisis e |
@@ -360,5 +360,6 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 310 | «Nunca se acaba el análisis de la nube» y «Sí. Y avanza en paralelo. Ni siquiera sé si la  | NN | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#310); sin comprobación automática asignada |
 | 311 | «Sí, pero es lo de siempre. Haces pronóstico que no se cumple y es todo inventado» y «Llev | NN | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#311); sin comprobación automática asignada |
 | 312 | «Sí» al orden propuesto de lo que se puede hacer en la nube de Claude (Chat, 22-11): 1 pru | NN | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#312); sin comprobación automática asignada |
-| 313 | «Me tienes que ayudar con esto: no sé la respuesta. Lo que sea mejor y más efectivo y efic | NN | PARCIAL | 1 construido, sin comprobar | — |
+| 313 | «Me tienes que ayudar con esto: no sé la respuesta. Lo que sea mejor y más efectivo y efic | NN | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#313); sin comprobación automática asignada |
+| 314 | «En la app de PC, ¿has hecho algo útil? Está todo mal y sin sentido y no se puede usar: sa | P0 | FALTA | 0 sin construir | SIN HACER según el registro (#314, docs/peticiones_usuario.md) |
 | 269 | Estado y progreso: cuánto falta para lanzar los 6 partidos, qué hay en marcha y pendiente  | B8 | HECHO | 1 construido, sin comprobar | sin comprobación automática asignada |

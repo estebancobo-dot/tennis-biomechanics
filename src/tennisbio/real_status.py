@@ -83,8 +83,12 @@ def closed(lv_ids: list[int], test: str) -> bool:
 
 def render(aud: dict) -> tuple[str, dict]:
     """(markdown, {level: count}) of every request from one audit result (audit.audit's dict)."""
+    from .audit import petition_items
+    # 05-12: the requests judged again from the audit's own checks with the register as it is now, so a request the
+    # register closes (or reopens) after the audit shows without running the audit again
+    checks = [i for i in aud.get("items", []) if i.get("req") != 11]
     by = {}
-    for it in aud.get("items", []):
+    for it in checks + petition_items(checks):
         m = re.match(r"#(\d+) ", it.get("name", ""))
         if m:
             by[int(m.group(1))] = it
