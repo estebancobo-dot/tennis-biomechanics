@@ -2885,5 +2885,17 @@
     "auditoria": 0
    }
   }
+ },
+ "informe_8": {
+  "estado": "en_marcha",
+  "donde": "modal",
+  "llamada": "fc-01M93YXQST2KWGK9HN80JA89G7",
+  "intentos": 1,
+  "lanzado_ts": 1796503150.9539373,
+  "accion": "informe",
+  "partido": "",
+  "inicio": "2026-12-05 20:39",
+  "ruta": "/runs/informe_8/estado.json",
+  "cpu": true
  }
 }
