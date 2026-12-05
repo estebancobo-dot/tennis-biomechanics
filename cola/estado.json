@@ -2781,10 +2781,10 @@
   "inicio": "2026-12-05 17:13",
   "ruta": "/runs/partido__prueba_tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5/estado.json",
   "salida": "/output/_prueba_tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5",
-  "progreso": "identity terminada a las 17:23:52 en 18 s (17:26:13; GPU 32 %, CPU 9 %, 5.2 GB)"
+  "progreso": "fine:  25 % (7/28 golpes candidatos · 7 confirmados · 0 ventanas descartadas sin pose) · 3 min · quedan ≈ 10 min (17:30:50; GPU 18 %, CPU 10 %, 29.2 GB)"
  },
  "revisar_app_modal": {
-  "estado": "en_marcha",
+  "estado": "hecho",
   "donde": "modal",
   "llamada": "fc-01M93KPBGXXZ0H98RF9DKGHGM6",
   "intentos": 1,
@@ -2792,7 +2792,13 @@
   "accion": "medir",
   "partido": "",
   "inicio": "2026-12-05 17:22",
-  "ruta": "/runs/kaggle_revisar_app_modal/estado.json"
+  "ruta": "/runs/kaggle_revisar_app_modal/estado.json",
+  "fin": "2026-12-05 17:32",
+  "resultado": {
+   "estado": "hecho",
+   "coste_usd": 0.01,
+   "segundos": 295
+  }
  },
  "inventario_kaggle": {
   "estado": "hecho",
