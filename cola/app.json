@@ -6,14 +6,14 @@
  "errores": [],
  "esperas": {},
  "borrados": [],
- "hora": "2026-12-05 12:31 UTC",
+ "hora": "2026-12-05 12:36 UTC",
  "autocomprobacion": {
   "origen": "el informe de la nube (hecho el 2026-11-28 03:39 UTC)",
   "golpes_con_video": 386,
   "probados": 3,
   "videos_ok": 3,
   "series_ok": 3,
-  "ms": 319,
+  "ms": 318,
   "filas": [
    {
     "id": "us-open-2026-r4-naomi-osaka-elena-rybakina-0065672",
@@ -35,6 +35,6 @@
    }
   ],
   "navegador": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
-  "cuando": "2026-12-02 08:14:20"
+  "cuando": "2026-12-05 13:34:34"
  }
 }
