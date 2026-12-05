@@ -2817,7 +2817,7 @@
   "partido": ""
  },
  "revisar_app_modal_b": {
-  "estado": "en_marcha",
+  "estado": "hecho",
   "donde": "modal",
   "llamada": "fc-01M93MSHEBSDKFV4ETTVZB9QHE",
   "intentos": 1,
@@ -2825,6 +2825,12 @@
   "accion": "medir",
   "partido": "",
   "inicio": "2026-12-05 17:42",
-  "ruta": "/runs/kaggle_revisar_app_modal_b/estado.json"
+  "ruta": "/runs/kaggle_revisar_app_modal_b/estado.json",
+  "fin": "2026-12-05 17:52",
+  "resultado": {
+   "estado": "hecho",
+   "coste_usd": 0.01,
+   "segundos": 200
+  }
  }
 }

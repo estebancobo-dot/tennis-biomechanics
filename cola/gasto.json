@@ -35,7 +35,8 @@
     },
     "revisar_app_modal_b": {
      "estimado_usd": 0.5,
-     "llamada": "fc-01M93MSHEBSDKFV4ETTVZB9QHE"
+     "llamada": "fc-01M93MSHEBSDKFV4ETTVZB9QHE",
+     "coste_usd": 0.01
     }
    }
   }
@@ -296,7 +297,7 @@
   "usadas_h": 0.0,
   "total_h": 30.0,
   "renueva": "2026-12-12 00:00:00",
-  "ts": 1796492566.3357358
+  "ts": 1796493179.3283114
  },
  "aviso_ocioso_ts": 1796466844.7595596
 }
