@@ -1,0 +1,420 @@
+{
+ "cuadernos": [
+  {
+   "slug": "tennisbio-medir-f3set-dubai-cpu",
+   "estado": "error",
+   "texto": "estebancoboc/tennisbio-medir-f3set-dubai-cpu has status \"KernelWorkerStatus.ERROR\""
+  },
+  {
+   "slug": "tennisbio-medir-f3set-dubai-p100-4",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-medir-f3set-dubai-p100-4 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-informe-6",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-informe-6 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-actualizar-zheng",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-actualizar-zheng has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-actualizar-zheng-a",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-actualizar-zheng-a has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-actualizar-pegula",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-actualizar-pegula has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-medir-app-d",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-medir-app-d has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-medir-app-c",
+   "estado": "error",
+   "texto": "estebancoboc/tennisbio-medir-app-c has status \"KernelWorkerStatus.ERROR\""
+  },
+  {
+   "slug": "tennisbio-actualizar-pegula-b",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-actualizar-pegula-b has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-medir-lejana-f3set",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-medir-lejana-f3set has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-actualizar-pegula-a",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-actualizar-pegula-a has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-actualizar-osaka",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-actualizar-osaka has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-actualizar-osaka-b",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-actualizar-osaka-b has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-informe-beta6",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-informe-beta6 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-actualizar-osaka-a",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-actualizar-osaka-a has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-informe-beta5",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-informe-beta5 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-medir-f3set-hoy-d",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-medir-f3set-hoy-d has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-sinner",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-sinner has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-sinner-b3",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-sinner-b3 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-sinner-b2",
+   "estado": "error",
+   "texto": "estebancoboc/tennisbio-sinner-b2 has status \"KernelWorkerStatus.ERROR\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v38-c",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v38-c has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-sinner-a",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-sinner-a has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-sinner-b-2",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-sinner-b-2 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-informe-beta4",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-informe-beta4 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v38-b2-2",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v38-b2-2 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-medir-app-b",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-medir-app-b has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-medir-f3set-hoy-b-2",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-medir-f3set-hoy-b-2 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v38-a",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v38-a has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-medir-3d-metrabs-c",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-medir-3d-metrabs-c has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-medir-raqueta-p100",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-medir-raqueta-p100 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-medir-3d-metrabs",
+   "estado": "error",
+   "texto": "estebancoboc/tennisbio-medir-3d-metrabs has status \"KernelWorkerStatus.ERROR\""
+  },
+  {
+   "slug": "tennisbio-medir-app",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-medir-app has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-informe-beta3",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-informe-beta3 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-informe-beta2",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-informe-beta2 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v37-c",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v37-c has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v36-c",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v36-c has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v37-b",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v37-b has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v37-a",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v37-a has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v36-b",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v36-b has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v36-a",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v36-a has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-medir-lejana-rfdetr",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-medir-lejana-rfdetr has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v35-sapiens2",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v35-sapiens2 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v34-sapiens2",
+   "estado": "error",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v34-sapiens2 has status \"KernelWorkerStatus.ERROR\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v33-sapiens2",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v33-sapiens2 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-medir-sapiens2-rapido",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-medir-sapiens2-rapido has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-medir-sapiens2-b",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-medir-sapiens2-b has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v32-c",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v32-c has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-medir-sapiens2",
+   "estado": "error",
+   "texto": "estebancoboc/tennisbio-medir-sapiens2 has status \"KernelWorkerStatus.ERROR\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v32-b",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v32-b has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-medir-bola-totnet-gpu",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-medir-bola-totnet-gpu has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v32-a",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v32-a has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v31-c2",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v31-c2 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v31-b",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v31-b has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v31-a",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v31-a has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v30-b",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v30-b has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v30-a",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v30-a has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-investigar-short-usuario-306",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-investigar-short-usuario-306 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v29-b",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v29-b has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-investigar-tennis-mentor-voz",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-investigar-tennis-mentor-voz has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v29-a",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v29-a has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-investigar-tennis-mentor",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-investigar-tennis-mentor has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v28-ocrgpu",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v28-ocrgpu has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v27-pose16",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v27-pose16 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v26",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v26 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-medir-youtube",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-medir-youtube has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v25-calidad",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v25-calidad has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v24",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v24 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-rtmw",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-rtmw has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v23-calidad",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v23-calidad has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v22",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v22 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-gauff-b",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-gauff-b has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v21-calidad",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v21-calidad has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-final",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-final has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v20",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-prueba-gauff-v20 has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-perfil-gauff-fina",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-perfil-gauff-fina has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-medir-raqueta-trt-b",
+   "estado": "complete",
+   "texto": "estebancoboc/tennisbio-medir-raqueta-trt-b has status \"KernelWorkerStatus.COMPLETE\""
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v19",
+   "estado": "error",
+   "texto": "y Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernelSessionStatus\n\nYou have been rate limited. Wait a little while before retrying."
+  },
+  {
+   "slug": "tennisbio-medir-raqueta-trt-4",
+   "estado": "error",
+   "texto": "y Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernelSessionStatus\n\nYou have been rate limited. Wait a little while before retrying."
+  },
+  {
+   "slug": "tennisbio-medir-video-nvdec",
+   "estado": "error",
+   "texto": "y Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernelSessionStatus\n\nYou have been rate limited. Wait a little while before retrying."
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v17",
+   "estado": "error",
+   "texto": "y Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernelSessionStatus\n\nYou have been rate limited. Wait a little while before retrying."
+  },
+  {
+   "slug": "tennisbio-prueba-gauff-v16b",
+   "estado": "error",
+   "texto": "y Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernelSessionStatus\n\nYou have been rate limited. Wait a little while before retrying."
+  },
+  {
+   "slug": "tennisbio-sonda",
+   "estado": "error",
+   "texto": "y Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernelSessionStatus\n\nYou have been rate limited. Wait a little while before retrying."
+  },
+  {
+   "slug": "tennisbio-cola",
+   "estado": "error",
+   "texto": "y Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernelSessionStatus\n\nYou have been rate limited. Wait a little while before retrying."
+  }
+ ],
+ "borrados": []
+}
