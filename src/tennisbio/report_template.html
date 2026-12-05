@@ -834,7 +834,7 @@ if (EMPTY) {                     // nothing analysed yet: one clear message inst
 const REL_ES = { fiable: ["Fiables", "se dan como valor suyo"], dudosa: ["Dudosas", "se dan marcadas como «medida ruidosa»"],
   ruido: ["Ruido", "no se dan: cambian más entre fotogramas vecinos que entre sus golpes"], sesgo: ["Sesgadas", "no se dan: dos métodos independientes no coinciden, o demasiadas lecturas son físicamente imposibles"],
   "cámara": ["Dependen de la cámara", "se dan marcadas: la cámara explica parte de su variación entre golpes; no se comparan"],
-  "no comprobable": ["No comprobables así", "no dependen del instante de las fases; esta prueba no las valida"], "sin juzgar": ["Sin juzgar", "menos de 5 golpes con el dato"] };
+  "no comprobable": ["No comprobables así", "no dependen del instante de las fases y entre sus golpes más parecidos cambian casi tanto como entre todos: no se puede separar su ruido de lo que cambia de verdad"], "sin juzgar": ["Sin juzgar", "menos de 5 golpes con el dato"] };
 function renderReliability() {
   const R = DATA.reliability || {}, labels = {};
   ((LEARN || {}).phases || []).forEach(ph => ph.checkpoints.forEach(c => { labels[c.key] = [c.label, ph.title.replace(/^\d · /, ""), c.unit, c.dec]; }));
@@ -846,6 +846,7 @@ function renderReliability() {
       : v.verdict === "sesgo" && isN(v.implausible) ? `imposible en ${v.implausible} de ${v.n_values} golpes (fuera de ${fmt(v.range[0])}…${fmt(v.range[1])}${u(un)})`
       : v.verdict === "sesgo" ? `2D ${fmt(v.med2d)}° · 3D ${fmt(v.med3d)}°${v.from ? " (sale del giro de hombros)" : ""}`
       : v.method === "golpes equivalentes" ? `en golpes equivalentes cambia ±${fmt(v.pairs_noise, dec)}${u(un)}, entre todos sus golpes ±${fmt(v.pairs_spread, dec)}${u(un)} (comprobada con sus golpes más parecidos)`
+      : v.verdict === "no comprobable" && isN(v.pairs_noise) ? `entre sus golpes más parecidos cambia ±${fmt(v.pairs_noise, dec)}${u(un)}, entre todos ±${fmt(v.pairs_spread, dec)}${u(un)}`
       : v.verdict === "cámara" ? `la cámara explica el ${Math.round(100 * v.camera)} % de su variación entre golpes (azar ${Math.round(100 * v.chance)} %)`
       : isN(v.noise) ? `±${fmt(v.noise, dec)}${u(un)} entre fotogramas${isN(v.spread) ? ` · ±${fmt(v.spread, dec)}${u(un)} entre golpes` : ""}` : "";
     return `<li><b>${l}</b> <span class="dim3">${ph}</span> · ${d} <span class="dim3">(${v.n || 0} golpes)</span></li>`; };

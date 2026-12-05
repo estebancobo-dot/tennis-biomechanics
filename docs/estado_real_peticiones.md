@@ -216,7 +216,7 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 164 | Final de la extensión (Matriz (literatura), §1) | M1 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 3 comprobaciones: 1 pocos datos, 2 ok; la peor: «1. Fases · Final de la extensi |
 | 165 | Giro de cadera y de hombros al final del armado (Matriz (literatura), §2) | M1 | HECHO | 3 comprobado en salidas | 5 comprobaciones: 5 ok |
 | 166 | Separación cadera–hombros (X-factor) (Matriz (literatura), §2) | M1 | HECHO | 3 comprobado en salidas | 3 comprobaciones: 3 ok |
-| 167 | Cabeza quieta tras el impacto (Matriz (literatura), §2) | M3 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 5 comprobaciones: 2 aviso, 3 ok; la peor: «Medida · stroke.head_still_after_cm  |
+| 167 | Cabeza quieta tras el impacto (Matriz (literatura), §2) | M3 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 5 comprobaciones: 3 aviso, 2 ok; la peor: «Medida · stroke.head_still_after_cm  |
 | 168 | Hombros más girados que la cadera en el impacto (Matriz (literatura), §2) | M1 | HECHO | 3 comprobado en salidas | 3 comprobaciones: 3 ok |
 | 169 | Transferencia de peso del armado al impacto (Matriz (literatura), §2) | M2 | HECHO | 3 comprobado en salidas | 3 comprobaciones: 3 ok |
 | 170 | Empuje de piernas («bajar y subir») (Matriz (literatura), §2) | M2 | HECHO | 3 comprobado en salidas | 6 comprobaciones: 6 ok |
@@ -230,7 +230,7 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 178 | Pivote sobre la punta del pie de atrás (talón arriba, punta apoyada) (Matriz (literatura), | M2 | HECHO | 3 comprobado en salidas | 4 comprobaciones: 4 ok |
 | 179 | Raqueta al lado del cuerpo o por detrás de la espalda en el armado (debate WTA/ATP) (Matri | M4 | HECHO | 3 comprobado en salidas | 3 comprobaciones: 3 ok |
 | 180 | Retraso de la muñeca (lag) (Matriz (literatura), §4) | M1 | HECHO | 3 comprobado en salidas | 6 comprobaciones: 6 ok |
-| 181 | Cara en el impacto (Matriz (literatura), §4) | M4 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 3 comprobaciones: 1 falta, 2 ok; la peor: «Medida · impact.face_tilt · fiabilid |
+| 181 | Cara en el impacto (Matriz (literatura), §4) | M4 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 3 comprobaciones: 1 aviso, 2 ok; la peor: «Medida · impact.face_tilt · fiabilid |
 | 182 | Velocidad de la raqueta relativa entre golpes (Matriz (literatura), §4) | M4 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#182); sin comprobación automática asignada |
 | 183 | Posición de la mano en el mango (Matriz (literatura), §4) | M4 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#183); sin comprobación automática asignada |
 | 184 | Altura de la bola en su vuelo, bote, punto más alto; contacto subiendo / arriba / cayendo  | M5 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#184); sin comprobación automática asignada |
@@ -261,7 +261,7 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 209 | Passing y globo (Revisión completa, §3 B) | M6 | FALTA | 0 sin construir | SIN HACER según el registro (#209, docs/peticiones_usuario.md) |
 | 210 | Dejada (bote muy corto en campo rival) (Revisión completa, §3 B) | M6 | FALTA | 0 sin construir | SIN HACER según el registro (#210, docs/peticiones_usuario.md) |
 | 211 | CHECKS de la mano en el armado da por hecho que va por debajo del hombro (Auditorías 17-10 | M4 | FALTA | 0 sin construir | SIN HACER según el registro (#211, docs/peticiones_usuario.md) |
-| 212 | Grados de estimaciones poco fiables como objetivo (cara en el impacto) (Auditorías 17-10,  | M4 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 5 comprobaciones: 1 falta, 4 ok; la peor: «Medida · impact.face_tilt · fiabilid |
+| 212 | Grados de estimaciones poco fiables como objetivo (cara en el impacto) (Auditorías 17-10,  | M4 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 5 comprobaciones: 1 aviso, 4 ok; la peor: «Medida · impact.face_tilt · fiabilid |
 | 213 | Textos COACH (el porqué con fuente) en todas las claves de la lección (Auditorías 17-10, t | P1 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#213); sin comprobación automática asignada |
 | 214 | Fuentes de Ivanovic §3 #17 (Auditorías 17-10, técnica #18) | P1 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#214); sin comprobación automática asignada |
 | 215 | Armado «antes» o «al» bote según el sitio (Auditorías 17-10, técnica #22) | M5 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#215); sin comprobación automática asignada |
