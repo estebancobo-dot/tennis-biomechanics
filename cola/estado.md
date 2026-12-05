@@ -1,6 +1,6 @@
 # Cola de la nube
 
-Última vuelta: 2026-12-05 14:24 UTC · Modal: quedan 29.50 $ de 30 $ este mes (tope de la cola 29.5 $) · Kaggle: quedan 28.0 h de GPU esta semana (tope 28 h; Kaggle dice 0.0 h usadas de 30.0, se renueva 2026-12-12 00:00)
+Última vuelta: 2026-12-05 14:29 UTC · Modal: quedan 29.50 $ de 30 $ este mes (tope de la cola 29.5 $) · Kaggle: quedan 28.0 h de GPU esta semana (tope 28 h; Kaggle dice 0.0 h usadas de 30.0, se renueva 2026-12-12 00:00)
 
 | Trabajo | Acción | Partido | Estado | Dónde | Nota |
 |---|---|---|---|---|---|
@@ -146,7 +146,7 @@
 | leer_f3set_dubai_cpu_identidad | leer |  | error | github | leídos: runs__kaggle_medir_f3set_dubai_cpu__salidas__recall_20200218_w_dubai_r32_elena_rybakina_sofia_kenin__manifest.json, runs__kaggle_medir_f3set_dubai_cpu__salidas__recall_20200218_w_dubai_r32_elena_rybakina_sofia_kenin__identity.json, datasets__f3set__recall__salidas_nube2__recall_20200218_w_dubai_r32_elena_rybakina_sofia_kenin__identity.json, runs__kaggle_medir_f3set_dubai_cpu__estado.json; faltan: /runs/kaggle_medir_f3set_dubai_cpu/salidas/recall_20200218_w_dubai_r32_elena_rybakina_sofia_kenin/candidates.json: FileNotFoundError: path "/runs/kaggle_medir_f3set_dubai_cpu/salidas/recall_20200218_w_dubai_r32_elena_rybakina_sofia_kenin/candidates.json" does not exist |
 | comparar_f3set_dubai | comparar |  | pendiente |  | espera a medir_f3set_dubai_cpu (error) |
 | leer_f3set_dubai_identidad | leer |  | pendiente |  | espera a medir_f3set_dubai_cpu (error) |
-| prueba_gauff_v39_a | prueba | tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5 | en_marcha | kaggle | Kaggle: queued (14:24), intento 1 |
+| prueba_gauff_v39_a | prueba | tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5 | en_marcha | kaggle | Kaggle: queued (14:29), intento 1 |
 | prueba_gauff_v39_b | prueba | tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5 | pendiente |  | espera a prueba_gauff_v39_a (en_marcha) |
 | prueba_gauff_v39_c | prueba | tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5 | pendiente |  | espera a prueba_gauff_v39_b (pendiente) |
-| revisar_app | medir |  | en_marcha | kaggle | Kaggle: queued (14:24), intento 1 |
+| revisar_app | medir |  | en_marcha | kaggle | Kaggle: queued (14:29), intento 1 |
