@@ -2731,7 +2731,7 @@
   "cpu": true,
   "cuaderno": "tennisbio-prueba-gauff-v39-a-2",
   "nota": "en cola de Kaggle más de 180 min sin arrancar",
-  "kaggle": "queued (15:52)",
+  "kaggle": "queued (15:58)",
   "kaggle_detalle": "queued | estebancoboc/tennisbio-prueba-gauff-v39-a-2 has status \"KernelWorkerStatus.QUEUED\""
  },
  "revisar_app": {
@@ -2746,7 +2746,7 @@
   "ruta": "/runs/kaggle_revisar_app/estado.json",
   "cpu": true,
   "cuaderno": "tennisbio-revisar-app",
-  "kaggle": "queued (15:52)",
+  "kaggle": "queued (15:58)",
   "kaggle_detalle": "queued | estebancoboc/tennisbio-revisar-app has status \"KernelWorkerStatus.QUEUED\""
  }
 }
