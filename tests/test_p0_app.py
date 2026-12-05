@@ -373,3 +373,13 @@ def test_the_buttons_come_alive_when_the_windows_api_arrives_after_the_page():
         after = p.is_disabled('[data-pc="pausar"]')
         b.close()
     assert before is True and after is False
+
+
+def test_the_application_meets_its_acceptance_budgets():
+    """P0.6 (05-12, #313): the first screen in under 2 s, every change of screen in under 300 ms, each main task in at
+    most 3 clicks from the home screen, no page error and nothing wider than a 1280 px window (docs/p0_plan.md §4)."""
+    pytest.importorskip("playwright")
+    from tennisbio.app import p0_aceptacion as acc
+    r = acc.medir(p0_app.pagina(p0_app.ejemplo()))
+    assert r["fallos"] == [], r["fallos"]
+    assert set(r["tareas"]) == set(acc.TASKS) and all(v["hechos"] == v["clics"] for v in r["tareas"].values())
