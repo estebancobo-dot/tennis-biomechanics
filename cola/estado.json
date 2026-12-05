@@ -2781,7 +2781,7 @@
   "inicio": "2026-12-05 17:13",
   "ruta": "/runs/partido__prueba_tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5/estado.json",
   "salida": "/output/_prueba_tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5",
-  "progreso": "fine:  25 % (7/28 golpes candidatos · 7 confirmados · 0 ventanas descartadas sin pose) · 3 min · quedan ≈ 10 min (17:30:50; GPU 18 %, CPU 10 %, 29.2 GB)"
+  "progreso": "view_clips: 100 % (45/45 recortes de repeticiones y otras cámaras) · 62 s · quedan ≈ 0 s (17:35:23; GPU 0 %, CPU 36 %, 4.8 GB)"
  },
  "revisar_app_modal": {
   "estado": "hecho",

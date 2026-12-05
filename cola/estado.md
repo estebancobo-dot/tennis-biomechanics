@@ -1,6 +1,6 @@
 # Cola de la nube
 
-Última vuelta: 2026-12-05 17:32 UTC · Modal: quedan 28.69 $ de 30 $ este mes (tope de la cola 29.5 $) · Kaggle: quedan 28.0 h de GPU esta semana (tope 28 h; Kaggle dice 0.0 h usadas de 30.0, se renueva 2026-12-12 00:00)
+Última vuelta: 2026-12-05 17:37 UTC · Modal: quedan 28.69 $ de 30 $ este mes (tope de la cola 29.5 $) · Kaggle: quedan 28.0 h de GPU esta semana (tope 28 h; Kaggle dice 0.0 h usadas de 30.0, se renueva 2026-12-12 00:00)
 
 | Trabajo | Acción | Partido | Estado | Dónde | Nota |
 |---|---|---|---|---|---|
@@ -150,6 +150,6 @@
 | prueba_gauff_v39_b | prueba | tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5 | error |  | cancelado: 05-12: Kaggle no arranca ninguna sesión (tampoco de CPU); la misma prueba, entera en Modal (prueba_gauff_v40_modal) |
 | prueba_gauff_v39_c | prueba | tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5 | error |  | cancelado: 05-12: Kaggle no arranca ninguna sesión (tampoco de CPU); la misma prueba, entera en Modal (prueba_gauff_v40_modal) |
 | revisar_app | medir |  | error | kaggle | cancelado: 05-12: Kaggle no arranca ninguna sesión (> 3 h en cola, 2 cuadernos); la misma revisión en Modal (revisar_app_modal) |
-| prueba_gauff_v40_modal | prueba | tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5 | en_marcha | modal | fine:  25 % (7/28 golpes candidatos · 7 confirmados · 0 ventanas descartadas sin pose) · 3 min · quedan ≈ 10 min (17:30:50; GPU 18 %, CPU 10 %, 29.2 GB) |
+| prueba_gauff_v40_modal | prueba | tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5 | en_marcha | modal | view_clips: 100 % (45/45 recortes de repeticiones y otras cámaras) · 62 s · quedan ≈ 0 s (17:35:23; GPU 0 %, CPU 36 %, 4.8 GB) |
 | revisar_app_modal | medir |  | hecho | modal |  |
 | inventario_kaggle | inventario |  | hecho | github | 83 cuadernos: complete 70, error 13 |
