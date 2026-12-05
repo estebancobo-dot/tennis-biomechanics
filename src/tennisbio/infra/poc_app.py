@@ -124,6 +124,63 @@ def probe(page: Path, n: int, channel: str = "chrome") -> dict:
     return {"filas": rows, "errores_pagina": errors[:20]}
 
 
+# 05-12 (#314, the user: «salen muñecos, nombres mal, no sé qué hacer con la app»): every screen with the real results,
+# in text and numbers only (no image of her leaves the session): drawings where a real frame should be, names that look
+# like file names, empty values, what is left of the example data, disabled buttons and the start of each screen's text
+REVIEW = """() => {
+  const t = document.body.innerText || '', words = t.split(/\\s+/);
+  return { dibujos: document.querySelectorAll('svg[data-dibujo]').length,
+    fotogramas: document.querySelectorAll('[data-fotograma]').length,
+    videos: [...document.querySelectorAll('video')].filter(v => v.readyState >= 2).length,
+    vacios: (t.match(/—/g) || []).length, ejemplo: (t.match(/ejemplo/gi) || []).length,
+    crudos: [...new Set(words.filter(w => /_|\\d{3,}r\\b|yusip|polufinal|\\.(mp4|mkv|ts)$/i.test(w) || (w.length > 24 && w.includes('-'))))].slice(0, 12),
+    desactivados: document.querySelectorAll('button[disabled]').length,
+    titulo: (document.querySelector('h1') || {}).innerText || '', texto: t.replace(/\\s+/g, ' ').slice(0, 500) };
+}"""
+SCREENS = ("inicio", "analisis", "partidos", "personas", "cola", "calidad", "almacen", "ajustes")
+MORE = ("comparar", "conclusiones", "situaciones", "pista", "tabla", "lateral", "fiabilidad", "datos", "exportar",
+        "tactica", "medidas", "resto")
+
+
+def review(page: Path, channel: str = "chrome") -> dict:
+    """{screen: what REVIEW reads} for every screen, the lesson's phases, the strokes, one stroke's panel and «Más»."""
+    from playwright.sync_api import sync_playwright
+
+    out: dict = {}
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(channel=channel) if channel else pw.chromium.launch()
+        p = b.new_page(viewport={"width": 1280, "height": 800})
+        p.goto(serve(page) + "#inicio")
+        p.wait_for_timeout(1500)
+
+        def keep(name: str, wait: int = 400):
+            p.wait_for_timeout(wait)
+            out[name] = p.evaluate(REVIEW)
+        for s in SCREENS:
+            p.evaluate(f"() => location.hash = '{s}'")
+            keep(s)
+        p.evaluate("() => location.hash = 'visor'")
+        keep("leccion", 1500)
+        for i in range(p.locator(".strip [data-ph]").count()):
+            p.locator(f'.strip [data-ph="{i}"]').first.click()
+            keep(f"leccion_fase_{i + 1}", 900)
+        if p.locator('[data-tab="golpes"]').count():
+            p.click('[data-tab="golpes"]')
+            keep("golpes", 800)
+            if p.locator("[data-stroke]").count():
+                p.locator("[data-stroke]").first.click()
+                keep("golpe", 2500)
+                p.keyboard.press("Escape")
+        if p.locator('[data-tab="mas"]').count():
+            p.click('[data-tab="mas"]')
+            for sb in MORE:
+                if p.locator(f'[data-sub="{sb}"]').count():
+                    p.locator(f'[data-sub="{sb}"]').first.click()
+                    keep(f"mas_{sb}", 700)
+        b.close()
+    return out
+
+
 def summarise(rows: list[dict], errors: list[str]) -> dict:
     with_video = [r for r in rows if (r.get("ancho") or 0) > 0 and not r.get("error")]
     drawn = [r for r in with_video if r.get("puntos") and r.get("dibujados", 0) * 3 >= 2 * r["puntos"]]
@@ -155,6 +212,15 @@ def main(argv: list[str] | None = None) -> int:
            "filas": [{k: r.get(k) for k in ("estado", "ancho", "puntos", "dibujados", "estrobo", "estrobo_siluetas",
                                             "estrobo_puntos", "error", "s")} for r in res["filas"]],
            "errores": res["errores_pagina"]}
+    try:                                         # #314: every screen in text and numbers
+        rv = review(page, a.canal)
+        out["revision"] = rv
+        out["revision_resumen"] = {"pantallas": len(rv), "con_dibujos": [k for k, v in rv.items() if v["dibujos"]],
+                                   "con_crudos": {k: v["crudos"] for k, v in rv.items() if v["crudos"]},
+                                   "con_ejemplo": [k for k, v in rv.items() if v["ejemplo"]],
+                                   "vacios": sum(v["vacios"] for v in rv.values())}
+    except Exception as e:  # esperado: said in the result; the probe above stands  # noqa: BLE001
+        out["revision_error"] = f"{type(e).__name__}: {str(e)[:300]}"
     a.salida.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in out.items() if k not in ("filas",)}, ensure_ascii=False)[:2000])
     return 0

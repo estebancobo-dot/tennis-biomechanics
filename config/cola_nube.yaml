@@ -426,3 +426,7 @@ trabajos:
   - {id: prueba_gauff_v39_a, accion: prueba, partido: tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5, donde: kaggle, cpu: true, etapas: [probe, audio]}
   - {id: prueba_gauff_v39_b, accion: prueba, partido: tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5, donde: kaggle, tras: prueba_gauff_v39_a, junto_a: prueba_gauff_v39_a, etapas: [scenes, court, players, score, identity, spotting, candidates, fine, fine_opponent, fine_doubtful, views]}
   - {id: prueba_gauff_v39_c, accion: prueba, partido: tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5, donde: kaggle, cpu: true, tras: prueba_gauff_v39_b, junto_a: prueba_gauff_v39_a, etapas: [views_link, view_clips, slowmo_fine]}
+  # 05-12 (#314, el usuario: «salen muñecos, nombres mal, no sé qué hacer con la app»): la aplicación con los resultados
+  # reales, todas sus pantallas leídas en texto y números (sin imágenes de ella): dibujos donde debería haber fotograma,
+  # nombres con forma de fichero, vacíos, restos del ejemplo; en una sesión de CPU
+  - {id: revisar_app, accion: medir, prueba: app, donde: kaggle, cpu: true}

@@ -30,7 +30,7 @@ const DIBUJOS: Record<string, string> = {
 
 function Dibujo({ fase }: { fase: string }) {
   const html = `<defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 6 3 0 6z" fill="${G}"/></marker></defs>${BASE}${FIG}${DIBUJOS[fase] || ""}`;
-  return <svg viewBox="0 0 100 75" preserveAspectRatio="none" aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />;
+  return <svg data-dibujo viewBox="0 0 100 75" preserveAspectRatio="none" aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 function Fiabilidad({ d, k }: { d: Datos; k: string }) {
