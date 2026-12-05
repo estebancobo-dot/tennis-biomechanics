@@ -427,7 +427,8 @@ def audit(match_dirs: list[Path], report_dir: Path | None, stroke: str = "foreha
                            + (". Fuera de lo físicamente posible en demasiados golpes, no se dan: " + ", ".join(
                                f"{k} {rel[k]['implausible']} de {rel[k]['n_values']}" for k in impossible) if impossible else "")
                            + ". «no comprobable»: no depende del instante de las fases (esta prueba no la valida). Con menos de 5 golpes no se juzga"))
-        items += measure_items(rel)
+        # the report's verdicts when there is a report (they add the camera and the equivalent strokes' test)
+        items += measure_items((data or {}).get("reliability") or rel)
     vals_n = [stroke_values(s) for s in near]
     for k, name in (("loaded.racket_tip_vs_head", "Punta de la raqueta respecto a la cabeza en el armado"),
                     ("stroke.shoulder_brake", "Frenado de los hombros antes del contacto")):
@@ -1078,7 +1079,12 @@ def measure_items(rel: dict) -> list[dict]:
     """Each judged measure (reliability.assess) as its own item: its verdict and what it was judged on."""
     out = []
     for k, v in sorted(rel.items()):
-        if "flip" in v:
+        if v.get("method") == "golpes equivalentes":
+            det = (f"en golpes equivalentes cambia {v['pairs_noise']} frente a {v['pairs_spread']} entre todos sus golpes "
+                   f"({v['pairs_n']} parejas)")
+        elif v.get("verdict") == "cámara":
+            det = f"la cámara explica el {v.get('camera', 0):.0%} de su variación entre golpes"
+        elif "flip" in v:
             det = f"cambia en el {v['flip']:.0%} de las lecturas repetidas"
         elif v.get("spread") is not None:
             det = f"ruido {v['noise']} frente a {v['spread']} de variación entre golpes"

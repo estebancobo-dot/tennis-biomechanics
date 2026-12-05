@@ -462,3 +462,6 @@ trabajos:
   - {id: informe_9, accion: informe, donde: modal, tras: informe_8}
   # 05-12: informe_9 marcó 8 medidas y les quitó «Tu objetivo», pero la comprobación de la lección aún lo esperaba
   - {id: informe_10, accion: informe, donde: modal, tras: informe_9}
+  # 05-12 (M1-M4): segunda prueba de fiabilidad para las 11 medidas «no comprobables» (pasos, recorrido, duraciones):
+  # sus golpes equivalentes; la auditoría por medida usa los veredictos del informe
+  - {id: informe_11, accion: informe, donde: modal, tras: informe_10}

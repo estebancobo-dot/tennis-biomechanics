@@ -845,6 +845,7 @@ function renderReliability() {
     const d = isN(v.flip) ? `cambia en el ${Math.round(100 * v.flip)} % de los casos al mover las fases`
       : v.verdict === "sesgo" && isN(v.implausible) ? `imposible en ${v.implausible} de ${v.n_values} golpes (fuera de ${fmt(v.range[0])}…${fmt(v.range[1])}${u(un)})`
       : v.verdict === "sesgo" ? `2D ${fmt(v.med2d)}° · 3D ${fmt(v.med3d)}°${v.from ? " (sale del giro de hombros)" : ""}`
+      : v.method === "golpes equivalentes" ? `en golpes equivalentes cambia ±${fmt(v.pairs_noise, dec)}${u(un)}, entre todos sus golpes ±${fmt(v.pairs_spread, dec)}${u(un)} (comprobada con sus golpes más parecidos)`
       : v.verdict === "cámara" ? `la cámara explica el ${Math.round(100 * v.camera)} % de su variación entre golpes (azar ${Math.round(100 * v.chance)} %)`
       : isN(v.noise) ? `±${fmt(v.noise, dec)}${u(un)} entre fotogramas${isN(v.spread) ? ` · ±${fmt(v.spread, dec)}${u(un)} entre golpes` : ""}` : "";
     return `<li><b>${l}</b> <span class="dim3">${ph}</span> · ${d} <span class="dim3">(${v.n || 0} golpes)</span></li>`; };

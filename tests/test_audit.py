@@ -165,3 +165,30 @@ def test_the_report_marks_the_measures_the_camera_explains():
     assert marked == ["loaded.hip_height"] and rel["loaded.hip_height"]["verdict"] == "cámara"
     assert rel["loaded.hip_height"]["camera"] >= 0.1
     assert rel["loaded.x_factor"]["verdict"] == "fiable" and rel["stroke.wrist_drop"]["verdict"] == "ruido"
+
+
+def test_equivalent_strokes_judge_what_the_phase_instants_cannot():
+    """05-12 (M1-M4): a measure «no comprobable» by moving the phases is judged on her equivalent strokes: one that
+    follows the situation (equivalent strokes alike) is «fiable» by that test; one that changes at random between
+    equivalent strokes stays «no comprobable»; other verdicts are untouched."""
+    import numpy as np
+
+    from tennisbio.report import pairs_check
+    rng = np.random.default_rng(3)
+    strokes = []
+    for i in range(80):
+        t = rng.uniform(0.6, 1.6)
+        strokes.append({"side": "near", "sit": {"neutra": True}, "tAvail": t, "m": {"contactH": 50.0}, "x": 0.0, "y": 0.0,
+                        "lv": {"footwork.path_m": 2 + 4 * t + 0.05 * rng.standard_normal(),
+                               "footwork.crossover_steps": float(rng.integers(0, 4)),
+                               "loaded.x_factor": 10.0}})
+    rel = {"footwork.path_m": {"n": 80, "noise": 0.0, "spread": None, "verdict": "no comprobable"},
+           "footwork.crossover_steps": {"n": 80, "noise": 0.0, "spread": None, "verdict": "no comprobable"},
+           "loaded.x_factor": {"n": 80, "noise": 1.0, "spread": 5.0, "verdict": "fiable"}}
+    assert pairs_check(rel, strokes) == ["footwork.path_m"]
+    assert rel["footwork.path_m"]["verdict"] == "fiable" and rel["footwork.path_m"]["method"] == "golpes equivalentes"
+    assert rel["footwork.crossover_steps"]["verdict"] == "no comprobable" and "pairs_noise" in rel["footwork.crossover_steps"]
+    assert "pairs_noise" not in rel["loaded.x_factor"]
+    from tennisbio import audit
+    item = audit.measure_items({"footwork.path_m": rel["footwork.path_m"]})[0]
+    assert item["status"] == "ok" and "golpes equivalentes" in item["detail"]

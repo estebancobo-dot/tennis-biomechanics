@@ -399,25 +399,59 @@ def noise_from_series(series_files: list[tuple[Path, dict]]) -> dict:
     return {k: round(float(np.median(v)), 2) for k, v in per.items() if len(v) >= 3}
 
 
-def noise_from_pairs(strokes: list[dict], min_strokes=20) -> dict:
-    """Upper bound of the measurement noise: for neutral-ball strokes, pair each one with the most
-    similar stroke (time available, contact height, court position, standardised) and take the
-    robust spread of their differences / √2. It also contains real technique variation, so it
-    over-estimates the noise — a conservative threshold for "real difference"."""
-    pool = [s for s in strokes if s["sit"].get("neutra")]
-    feats = []
-    for s in pool:
-        f = [s.get("tAvail"), s["m"].get("contactH"), s.get("x"), s.get("y")]
-        feats.append([np.nan if v is None else float(v) for v in f])
+def _equivalent_pairs(strokes: list[dict], min_strokes=20) -> tuple[list[dict], np.ndarray]:
+    """The neutral-ball strokes and, for each, the index of its most similar one (time available, contact height, court
+    position, standardised); ([], []) with fewer than `min_strokes`."""
+    pool = [s for s in strokes if (s.get("sit") or {}).get("neutra")]
     if len(pool) < min_strokes:
-        return {}
-    F = np.array(feats)
+        return [], np.array([], int)
+    F = np.array([[np.nan if v is None else float(v) for v in (s.get("tAvail"), (s.get("m") or {}).get("contactH"),
+                                                               s.get("x"), s.get("y"))] for s in pool])
     F = (F - np.nanmean(F, 0)) / (np.nanstd(F, 0) + 1e-9)
     F = np.nan_to_num(F)
     from scipy.spatial import cKDTree      # nearest neighbour without an n×n matrix (thousands of strokes)
 
     _, idx = cKDTree(F).query(F, k=2)
-    nn = np.where(idx[:, 0] == np.arange(len(F)), idx[:, 1], idx[:, 0])     # itself, unless duplicated
+    return pool, np.where(idx[:, 0] == np.arange(len(F)), idx[:, 1], idx[:, 0])     # itself, unless duplicated
+
+
+def pairs_check(rel: dict, strokes: list[dict], min_strokes=20) -> list[str]:
+    """05-12 (M1-M4): the second test for a measure «no comprobable» by the phases' instants (steps, path, durations…):
+    on her equivalent strokes (each with its most similar one, as noise_from_pairs) the spread of their differences /
+    √2 is an upper bound of its noise (it holds real variation too). At most half its spread between all her strokes:
+    «fiable» by this test, said as such; otherwise it stays «no comprobable». In place on `rel`; returns the measures
+    it judged reliable. strokes: the report's strokes (their «lv» values)."""
+    near = [s for s in strokes if s.get("side") != "far"]
+    pool, nn = _equivalent_pairs(near, min_strokes)
+    judged = []
+    for k, r in rel.items():
+        if r.get("verdict") != "no comprobable" or not len(pool):
+            continue
+        val = lambda s: (s.get("lv") or {}).get(k)
+        d = [val(pool[i]) - val(pool[j]) for i, j in enumerate(nn)
+             if isinstance(val(pool[i]), (int, float)) and isinstance(val(pool[j]), (int, float))
+             and not isinstance(val(pool[i]), bool) and not isinstance(val(pool[j]), bool)]
+        v = [val(s) for s in near if isinstance(val(s), (int, float)) and not isinstance(val(s), bool)]
+        if len(d) < min_strokes // 2 or len(v) < min_strokes:
+            continue
+        q1, q3 = np.percentile(v, [25, 75])
+        spread = float(q3 - q1) / 1.349
+        noise = 1.4826 * float(np.median(np.abs(d))) / np.sqrt(2)
+        r.update(pairs_noise=round(noise, 2), pairs_spread=round(spread, 2), pairs_n=len(d))
+        if spread > 0 and noise <= 0.5 * spread:
+            r.update(verdict="fiable", method="golpes equivalentes")
+            judged.append(k)
+    return judged
+
+
+def noise_from_pairs(strokes: list[dict], min_strokes=20) -> dict:
+    """Upper bound of the measurement noise: for neutral-ball strokes, pair each one with the most
+    similar stroke (time available, contact height, court position, standardised) and take the
+    robust spread of their differences / √2. It also contains real technique variation, so it
+    over-estimates the noise — a conservative threshold for "real difference"."""
+    pool, nn = _equivalent_pairs(strokes, min_strokes)
+    if not pool:
+        return {}
     out = {}
     for k in METRICS:
         diffs = [pool[i]["m"].get(k) - pool[j]["m"].get(k) for i, j in enumerate(nn)
@@ -707,6 +741,7 @@ def build(matches: list[Match], out_root: Path, dest: Path | None = None, stroke
         if (data["reliability"].get(k) or {}).get("verdict") in ("ruido", "sesgo"):
             for r in data["strokes"]:
                 (r.get("cl") or {}).pop(k.split(".", 1)[1], None)
+    pairs_check(data["reliability"], data["strokes"])
     camera_gate(data["reliability"], [(r.get("match"), cam_h.get(r["id"]), s) for r, s in zip(data["strokes"], raw)
                                       if s.get("side") != "far"], set(units))
     data["metric_rel"] = REL_KEY
