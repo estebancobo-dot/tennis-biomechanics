@@ -1,6 +1,6 @@
 # Cola de la nube
 
-Última vuelta: 2026-12-05 19:31 UTC · Modal: quedan 29.06 $ de 30 $ este mes (tope de la cola 29.5 $) · Kaggle: quedan 28.0 h de GPU esta semana (tope 28 h; Kaggle dice 0.0 h usadas de 30.0, se renueva 2026-12-12 00:00)
+Última vuelta: 2026-12-05 19:38 UTC · Modal: quedan 29.06 $ de 30 $ este mes (tope de la cola 29.5 $) · Kaggle: quedan 28.0 h de GPU esta semana (tope 28 h; Kaggle dice 0.0 h usadas de 30.0, se renueva 2026-12-12 00:00)
 
 | Trabajo | Acción | Partido | Estado | Dónde | Nota |
 |---|---|---|---|---|---|
@@ -144,8 +144,8 @@
 | medir_f3set_dubai_p100 | medir |  | error | kaggle | en cola de Kaggle más de 180 min sin arrancar (4 intentos) |
 | medir_f3set_dubai_cpu | medir |  | error | kaggle | (de su registro) sin motivo en su registro |
 | leer_f3set_dubai_cpu_identidad | leer |  | error | github | leídos: runs__kaggle_medir_f3set_dubai_cpu__salidas__recall_20200218_w_dubai_r32_elena_rybakina_sofia_kenin__manifest.json, runs__kaggle_medir_f3set_dubai_cpu__salidas__recall_20200218_w_dubai_r32_elena_rybakina_sofia_kenin__identity.json, datasets__f3set__recall__salidas_nube2__recall_20200218_w_dubai_r32_elena_rybakina_sofia_kenin__identity.json, runs__kaggle_medir_f3set_dubai_cpu__estado.json; faltan: /runs/kaggle_medir_f3set_dubai_cpu/salidas/recall_20200218_w_dubai_r32_elena_rybakina_sofia_kenin/candidates.json: FileNotFoundError: path "/runs/kaggle_medir_f3set_dubai_cpu/salidas/recall_20200218_w_dubai_r32_elena_rybakina_sofia_kenin/candidates.json" does not exist |
-| comparar_f3set_dubai | comparar |  | pendiente |  | espera a medir_f3set_dubai_cpu (error) |
-| leer_f3set_dubai_identidad | leer |  | pendiente |  | espera a medir_f3set_dubai_cpu (error) |
+| comparar_f3set_dubai | comparar |  | error |  | cancelado: 05-12: esperan a medir_f3set_dubai_cpu, que acabó en error y no se repite: B4 es diferencia conocida y escrita (registro_decisiones.md) |
+| leer_f3set_dubai_identidad | leer |  | error |  | cancelado: 05-12: esperan a medir_f3set_dubai_cpu, que acabó en error y no se repite: B4 es diferencia conocida y escrita (registro_decisiones.md) |
 | prueba_gauff_v39_a | prueba | tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5 | error | kaggle | cancelado: 05-12: Kaggle no arranca ninguna sesión (tampoco de CPU); la misma prueba, entera en Modal (prueba_gauff_v40_modal) |
 | prueba_gauff_v39_b | prueba | tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5 | error |  | cancelado: 05-12: Kaggle no arranca ninguna sesión (tampoco de CPU); la misma prueba, entera en Modal (prueba_gauff_v40_modal) |
 | prueba_gauff_v39_c | prueba | tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5 | error |  | cancelado: 05-12: Kaggle no arranca ninguna sesión (tampoco de CPU); la misma prueba, entera en Modal (prueba_gauff_v40_modal) |

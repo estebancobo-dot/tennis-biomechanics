@@ -2849,5 +2849,19 @@
    "coste_usd": 0.01,
    "segundos": 238
   }
+ },
+ "comparar_f3set_dubai": {
+  "estado": "error",
+  "resultado": {
+   "nota": "cancelado: 05-12: esperan a medir_f3set_dubai_cpu, que acabó en error y no se repite: B4 es diferencia conocida y escrita (registro_decisiones.md)"
+  },
+  "partido": ""
+ },
+ "leer_f3set_dubai_identidad": {
+  "estado": "error",
+  "resultado": {
+   "nota": "cancelado: 05-12: esperan a medir_f3set_dubai_cpu, que acabó en error y no se repite: B4 es diferencia conocida y escrita (registro_decisiones.md)"
+  },
+  "partido": ""
  }
 }
