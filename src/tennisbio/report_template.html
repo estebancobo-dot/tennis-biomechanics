@@ -248,6 +248,9 @@ table.data tbody tr.sel td { background: rgba(212,240,58,.07); }
 .lkey .lmore { font-size: 13px; } .lkey .lmore summary { cursor: pointer; color: var(--ink-3); }
 .lbars { display: grid; grid-template-columns: 120px 1fr 64px; gap: 3px 8px; align-items: center; font-size: 12.5px; margin-top: 6px; }
 .lbars i { display: block; height: 10px; border-radius: 3px; background: var(--s1, #5fd3e6); }
+/* 05-12 (informe_6: el armado, el impacto y la extensión medían más de pantalla y media): con más de 3 niveles, las
+   barras en dos columnas (las mismas, la mitad de alto) */
+@media (min-width: 760px) { .lbars.two { grid-template-columns: 96px 1fr 52px 96px 1fr 52px; } }   /* un móvil: una columna */
 .feet { display: grid; grid-template-columns: 240px 1fr; gap: 14px; align-items: start; }
 @media (max-width: 700px) { .feet { grid-template-columns: 1fr; } }
 .feet canvas { width: 100%; background: #10281e; border-radius: 6px; }
@@ -2788,7 +2791,7 @@ function lBySpeed(set, c) {
   });
   if (!best) return "";
   const mx = Math.max(...best.g.map(x => Math.abs(x[1]))) || 1, u = c.unit === "°" ? "°" : c.unit ? " " + c.unit : "";
-  return `<div class="dim3" style="margin-top:6px">${best.title}:</div><div class="lbars">` + best.g.map(([l, m, n]) => `<span>${best.name(l)} <span class="dim3">(${n})</span></span><i style="width:${Math.max(3, 100 * Math.abs(m) / mx)}%"></i><span>${fmt(m, c.dec)}${u}</span>`).join("") + `</div>`;
+  return `<div class="dim3" style="margin-top:6px">${best.title}:</div><div class="lbars${best.g.length > 3 ? " two" : ""}">` + best.g.map(([l, m, n]) => `<span>${best.name(l)} <span class="dim3">(${n})</span></span><i style="width:${Math.max(3, 100 * Math.abs(m) / mx)}%"></i><span>${fmt(m, c.dec)}${u}</span>`).join("") + `</div>`;
 }
 let LTH = null, lThKey = "", lThImgs = [], lThGen = 0;
 async function lThumbs(set) {

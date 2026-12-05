@@ -33,11 +33,16 @@ VIDEO_EXT = (".mp4", ".mkv", ".mov", ".ts", ".m2ts", ".mts", ".trp", ".avi", ".w
 HANDS, BACKHANDS = ("right", "left"), ("one_handed", "two_handed")
 # the stages of each part (as the split test T24 measures them): the start on a CPU session, the rest up to the click
 # on a GPU one; after the approval the whole match, which keeps what these did
-CPU_STAGES = ["probe", "scenes", "court", "audio"]
-CLICK_STAGES = ["players", "score", "identity"]
-# after her approval (T24, adopted 15-11): the fine pass on a GPU, then the end (views, clips) on a CPU session
-FINE_STAGES = ["spotting", "candidates", "fine", "fine_opponent", "fine_doubtful"]
-END_STAGES = ["views", "views_link", "view_clips", "slowmo_fine"]
+# 29-11 (B1, the user: «sí»): the shot cuts (scenes, and the court that reads them) and the other cameras (views) on the
+# GPU: on Kaggle's CPU they took 98 and 47 min for Zheng (views: the people size of 1654 frames, ~1.7 s each), on a GPU
+# about 6 and 3 (Zheng's views 2.9 min on 14-11; Dubai's scenes 58 s against 993 s). Same models and settings: the
+# results do not change, and the matches already analysed keep theirs (where a stage runs is not in its fingerprint)
+CPU_STAGES = ["probe", "audio"]
+CLICK_STAGES = ["scenes", "court", "players", "score", "identity"]
+# after her approval (T24, adopted 15-11): the fine pass and the other cameras on a GPU, then the end (links, clips) on
+# a CPU session
+FINE_STAGES = ["spotting", "candidates", "fine", "fine_opponent", "fine_doubtful", "views"]
+END_STAGES = ["views_link", "view_clips", "slowmo_fine"]
 
 
 APP_PLAYERS = "app/personas.json"          # the queue writes the people added in the application (the cloud reads it)
