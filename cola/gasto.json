@@ -60,7 +60,8 @@
     },
     "informe_10": {
      "estimado_usd": 0.15,
-     "llamada": "fc-01M941HTW2M3QCD4TN141M2ZNX"
+     "llamada": "fc-01M941HTW2M3QCD4TN141M2ZNX",
+     "coste_usd": 0.05
     }
    }
   }
@@ -321,7 +322,7 @@
   "usadas_h": 0.0,
   "total_h": 30.0,
   "renueva": "2026-12-12 00:00:00",
-  "ts": 1796506549.9469347
+  "ts": 1796506891.4695444
  },
  "aviso_ocioso_ts": 1796466844.7595596
 }
