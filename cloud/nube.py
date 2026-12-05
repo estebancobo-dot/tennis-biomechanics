@@ -204,6 +204,11 @@ def resources_now(s: dict) -> str:
     return ", ".join(parts)
 
 
+# 21-11 (#309): MeTRAbs (the trunk's 3D, adopted 22-11) runs on TensorFlow; tensorflow_hub reads its version check from
+# pkg_resources (setuptools). 05-12 (#314): one list for Kaggle and Modal, so the same analysis runs on both
+METRABS_TF = ("tensorflow[and-cuda]==2.18.0", "tensorflow-hub==0.16.1", "tf-keras==2.18.0", "setuptools<80")
+
+
 IDLE_CPU_PCT, IDLE_GPU_PCT = 5.0, 2.0     # 22-11: a machine doing nothing (actualizar_zheng_b: CPU 1 %, GPU 0 %·0 %)
 
 

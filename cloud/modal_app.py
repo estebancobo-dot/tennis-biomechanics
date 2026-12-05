@@ -53,6 +53,9 @@ image = (
     # 14-11: the browser for the audit's screenshots of the report (tennisbio.screens), in a fixed folder (HOME moves to
     # the volume at run time); a layer of its own, after the dependencies, so they stay cached
     .run_commands("PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers python -m playwright install --with-deps chromium")
+    # 05-12 (#314): MeTRAbs (the default trunk 3D since 22-11) on Modal as on Kaggle: TensorFlow in the analysis's Python,
+    # the same packages (nube.METRABS_TF); a layer of its own, so the ones above stay cached
+    .run_commands("uv pip install --system " + " ".join(f"'{x}'" for x in nube.METRABS_TF))
     # 13-11: no HOME on the volume (it does not exist yet while Modal starts the container: «Failed (runtime
     # initialization)» in a loop); _prepare sets it for the analysis's own processes
     # 13-11: PYTHONFAULTHANDLER: a native crash (Osaka's fine pass ended with -11) prints the Python stack of every
@@ -74,7 +77,18 @@ def _prepare() -> dict:
     nube.write_app_players(Path("/repo"), DATA)   # P0.5d: the people added in the application
     (DATA / "home").mkdir(parents=True, exist_ok=True)
     os.environ["HOME"] = str(DATA / "home")       # model downloads (rtmlib) kept on the volume, for the children too
-    return nube.write_local_yaml(Path("/repo"), DATA)
+    # 05-12 (#314): MeTRAbs' 708 MB kept on the volume and fetched once here, before the fine pass's processes would
+    # fetch it at the same time (as cloud/kaggle/correr.py ensure_metrabs)
+    os.environ["TFHUB_CACHE_DIR"] = str(DATA / "tfhub")
+    cfg = nube.write_local_yaml(Path("/repo"), DATA)
+    try:
+        import subprocess
+        import sys
+        subprocess.run([sys.executable, "-c", "import tensorflow_hub as h; from tennisbio.pose.metrabs3d import URL; h.load(URL)"],
+                       cwd="/repo", check=True, timeout=1800)
+    except Exception as e:  # esperado: said; the fine pass says it again (its fault) if MeTRAbs is missing  # noqa: BLE001
+        print(f"AVISO nube: MeTRAbs no se pudo cargar ({type(e).__name__}: {str(e)[:200]})")
+    return cfg
 
 
 def _save(run: Path, est: dict) -> None:

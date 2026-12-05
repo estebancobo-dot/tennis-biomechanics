@@ -41,6 +41,9 @@ reiniciar: ["final#1"]
 # resultados se quedan. Apagado hasta cerrar los 6 partidos (hasta entonces se pueden rehacer)
 borrar_videos_aceptados: false
 cancelar:
+  prueba_gauff_v39_a: "05-12: Kaggle no arranca ninguna sesión (tampoco de CPU); la misma prueba, entera en Modal (prueba_gauff_v40_modal)"
+  prueba_gauff_v39_b: "05-12: Kaggle no arranca ninguna sesión (tampoco de CPU); la misma prueba, entera en Modal (prueba_gauff_v40_modal)"
+  prueba_gauff_v39_c: "05-12: Kaggle no arranca ninguna sesión (tampoco de CPU); la misma prueba, entera en Modal (prueba_gauff_v40_modal)"
   sonda_gpu_raqueta: "29-11 12:15: el usuario pide parar todo hasta nuevo aviso"
   medir_f3set_dubai: "28-11 08:20: 4 h en la cola de Kaggle sin arrancar (2 cuadernos), como toda sesión de GPU desde el 27-11 21:35 (la cuota a 0 h; las de CPU arrancan en 1 min). La misma en la P100 (medir_f3set_dubai_p100) dice si lo atascado son las T4"
   actualizar_zheng_b2: "28-11 02:15: 4,5 h en la cola de Kaggle sin arrancar (sus 2 cuadernos; la cuota, recién renovada, a 0 h). Solo iba a comprobar lo que el manifiesto de Modal ya dice (fine, fine_opponent y fine_doubtful hechos el 22-11, sin fallos ni errores; ningún código del análisis cambió): la parte de CPU de Zheng va directamente sobre lo hecho"
@@ -430,3 +433,7 @@ trabajos:
   # reales, todas sus pantallas leídas en texto y números (sin imágenes de ella): dibujos donde debería haber fotograma,
   # nombres con forma de fichero, vacíos, restos del ejemplo; en una sesión de CPU
   - {id: revisar_app, accion: medir, prueba: app, donde: kaggle, cpu: true}
+  # 05-12 (#314): Kaggle tampoco arranca ya las sesiones de CPU (v39_a y revisar_app, > 3 h en cola). Modal tiene ahora lo
+  # mismo que Kaggle (MeTRAbs en su imagen, nube.METRABS_TF) y su crédito gratuito del mes: la prueba de 10 min desde cero
+  # entera en Modal (todas las etapas en su GPU) mide el tiempo por minuto de vídeo para B1
+  - {id: prueba_gauff_v40_modal, accion: prueba, partido: tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5, donde: modal}
