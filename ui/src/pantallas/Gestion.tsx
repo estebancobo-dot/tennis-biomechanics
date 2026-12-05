@@ -330,6 +330,30 @@ export function Partidos() {
   );
 }
 
+// 05-12 (#258): her card from the public record (Wikidata, through the PC's window): what it gives is shown and saved,
+// what it lacks (the hand, the backhand: never in it for most) is asked; nothing is guessed
+function CrearFicha({ nombre }: { nombre: string }) {
+  const pc = api();
+  const [f, setF] = useState<Awaited<ReturnType<NonNullable<ReturnType<typeof api>>["ficha_publica"]>> | null>(null);
+  const [hand, setHand] = useState(""), [back, setBack] = useState(""), [resp, setResp] = useState<Respuesta | null>(null);
+  const buscar = async () => { if (!pc) return; const r = await pc.ficha_publica(nombre); setF(r); setHand(r.hand || ""); };
+  const guardar = async () => {
+    if (!pc || !hand || !back) return;
+    setResp(await pc.persona({ name: nombre, hand, backhand: back, ...(f?.height_m ? { height_m: f.height_m } : {}) }));
+  };
+  if (!f) return <button className="btn" type="button" data-ficha disabled={!pc} title={pc ? undefined : SOLO_PC} onClick={buscar}>Crear ficha</button>;
+  if (!f.ok) return <span className="sub" data-ficha-error>{f.motivo}</span>;
+  return (
+    <div data-ficha-form style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+      <span className="sub">{[f.height_m ? `${fmt(f.height_m, 2)} m` : "estatura: falta", f.country, f.birth].filter(Boolean).join(" · ")} (Wikidata)</span>
+      <select value={hand} onChange={(e) => setHand(e.target.value)} aria-label="Mano"><option value="">mano…</option><option value="right">diestra</option><option value="left">zurda</option></select>
+      <select value={back} onChange={(e) => setBack(e.target.value)} aria-label="Revés"><option value="">revés…</option><option value="two_handed">a dos manos</option><option value="one_handed">a una mano</option></select>
+      <button className="btn primary" type="button" disabled={!hand || !back} onClick={guardar}>Guardar</button>
+      {resp ? <span className="sub">{resp.ok ? "ficha pedida a la cola" : resp.motivo}</span> : null}
+    </div>
+  );
+}
+
 export function Personas() {
   const { d } = useApp();
   const golpe = GOLPE_ES[d.stroke] || d.stroke;
@@ -353,7 +377,8 @@ export function Personas() {
           <div className="list" style={{ marginTop: 6 }}>
             {sinFicha.map((n) => (
               <div className="row" key={n}><div className="avatars"><div className="avatar">{iniciales(n)}</div><div className="t">{n}</div></div>
-                <button className="btn" type="button" data-also>Analizar a {n.split(" ")[0]}</button></div>
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}><CrearFicha nombre={n} />
+                  <button className="btn" type="button" data-also>Analizar a {n.split(" ")[0]}</button></div></div>
             ))}
           </div>
         </div>

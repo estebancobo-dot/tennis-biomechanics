@@ -23,6 +23,9 @@ export interface ApiPC {
   autocomprobacion(r: Record<string, unknown>): Promise<Respuesta>;
   // 21-11 (P0.5e): a result brought from the cloud (the export's PDF, a montage, its folder) with the PC's own program
   abrir(ruta: string): Promise<Respuesta>;
+  // 05-12 (#258): her public record (Wikidata) to create her card; what it lacks («falta») is asked
+  ficha_publica(nombre: string): Promise<Respuesta & { name?: string; height_m?: number; hand?: string; birth?: string; country?: string; falta?: string[] }>;
+  persona(ficha: { name: string; hand: string; backhand: string; height_m?: number }): Promise<Respuesta>;
 }
 
 export const SOLO_PC = "Se hace en la aplicación del PC (aquí, solo para mirar)";

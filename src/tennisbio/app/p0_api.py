@@ -257,6 +257,15 @@ class ApiVentana:
     def cancelar(self, trabajo: str) -> dict:
         return self._g.cancelar(trabajo)
 
+    def ficha_publica(self, nombre: str) -> dict:
+        """#258 (05-12): her public record (tennisbio.app.fichas), to create her card; what it lacks is asked."""
+        from .fichas import buscar_una
+        return buscar_una(nombre)
+
+    def persona(self, ficha: dict) -> dict:
+        """#258: the card the window created (the name, the hand, the backhand and the height), as a queue request."""
+        return self._g.persona(ficha)
+
     def borrar_video(self, partido: str) -> dict:
         return self._g.borrar_video(partido)
 
@@ -273,4 +282,6 @@ class SinNube:
     elegir_video = staticmethod(lambda: None)
     proponer = staticmethod(lambda ruta: {})
     fotos = staticmethod(lambda partido: [])
-    alta = clic = aprobar = pausar = reanudar = cancelar = borrar_video = traer_resultados = autocomprobacion = abrir = _no
+    alta = clic = aprobar = pausar = reanudar = cancelar = borrar_video = traer_resultados = autocomprobacion = abrir = persona = _no
+    # #258: the public record needs no cloud, only the PC's internet
+    ficha_publica = staticmethod(lambda nombre: __import__('tennisbio.app.fichas', fromlist=['buscar_una']).buscar_una(nombre))
