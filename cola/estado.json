@@ -2771,7 +2771,7 @@
   "partido": "tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5"
  },
  "prueba_gauff_v40_modal": {
-  "estado": "en_marcha",
+  "estado": "hecho",
   "donde": "modal",
   "llamada": "fc-01M93K76DWC70CXJNZ3ZBMCVP9",
   "intentos": 1,
@@ -2781,7 +2781,13 @@
   "inicio": "2026-12-05 17:13",
   "ruta": "/runs/partido__prueba_tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5/estado.json",
   "salida": "/output/_prueba_tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5",
-  "progreso": "view_clips: 100 % (45/45 recortes de repeticiones y otras cámaras) · 62 s · quedan ≈ 0 s (17:35:23; GPU 0 %, CPU 36 %, 4.8 GB)"
+  "progreso": "fine_doubtful terminada a las 17:38:12 en 2.7 min (17:38:04)",
+  "fin": "2026-12-05 17:41",
+  "resultado": {
+   "estado": "hecho",
+   "coste_usd": 0.41,
+   "segundos": 1034
+  }
  },
  "revisar_app_modal": {
   "estado": "hecho",

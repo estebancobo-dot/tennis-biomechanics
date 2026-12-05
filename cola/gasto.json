@@ -25,7 +25,8 @@
    "trabajos": {
     "prueba_gauff_v40_modal": {
      "estimado_usd": 0.8,
-     "llamada": "fc-01M93K76DWC70CXJNZ3ZBMCVP9"
+     "llamada": "fc-01M93K76DWC70CXJNZ3ZBMCVP9",
+     "coste_usd": 0.41
     },
     "revisar_app_modal": {
      "estimado_usd": 0.5,
@@ -291,7 +292,7 @@
   "usadas_h": 0.0,
   "total_h": 30.0,
   "renueva": "2026-12-12 00:00:00",
-  "ts": 1796492234.58542
+  "ts": 1796492485.0772667
  },
  "aviso_ocioso_ts": 1796466844.7595596
 }
