@@ -399,10 +399,10 @@ def noise_from_series(series_files: list[tuple[Path, dict]]) -> dict:
     return {k: round(float(np.median(v)), 2) for k, v in per.items() if len(v) >= 3}
 
 
-def _equivalent_pairs(strokes: list[dict], min_strokes=20) -> tuple[list[dict], np.ndarray]:
-    """The neutral-ball strokes and, for each, the index of its most similar one (time available, contact height, court
-    position, standardised); ([], []) with fewer than `min_strokes`."""
-    pool = [s for s in strokes if (s.get("sit") or {}).get("neutra")]
+def _equivalent_pairs(strokes: list[dict], min_strokes=20, neutral_only=True) -> tuple[list[dict], np.ndarray]:
+    """The strokes (the neutral-ball ones by default) and, for each, the index of its most similar one (time available,
+    contact height, court position, standardised); ([], []) with fewer than `min_strokes`."""
+    pool = [s for s in strokes if (s.get("sit") or {}).get("neutra") or not neutral_only]
     if len(pool) < min_strokes:
         return [], np.array([], int)
     F = np.array([[np.nan if v is None else float(v) for v in (s.get("tAvail"), (s.get("m") or {}).get("contactH"),
@@ -422,7 +422,9 @@ def pairs_check(rel: dict, strokes: list[dict], min_strokes=20) -> list[str]:
     «fiable» by this test, said as such; otherwise it stays «no comprobable». In place on `rel`; returns the measures
     it judged reliable. strokes: the report's strokes (their «lv» values)."""
     near = [s for s in strokes if s.get("side") != "far"]
-    pool, nn = _equivalent_pairs(near, min_strokes)
+    # 05-12 (informe_11: too few neutral-ball strokes, nothing judged): every near stroke; the pairing itself matches the
+    # time available, the contact height and the court position
+    pool, nn = _equivalent_pairs(near, min_strokes, neutral_only=False)
     judged = []
     for k, r in rel.items():
         if r.get("verdict") != "no comprobable" or not len(pool):

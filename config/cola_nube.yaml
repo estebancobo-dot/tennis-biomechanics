@@ -465,3 +465,5 @@ trabajos:
   # 05-12 (M1-M4): segunda prueba de fiabilidad para las 11 medidas «no comprobables» (pasos, recorrido, duraciones):
   # sus golpes equivalentes; la auditoría por medida usa los veredictos del informe
   - {id: informe_11, accion: informe, donde: modal, tras: informe_10}
+  # 05-12: informe_11 no juzgó ninguna (solo con bola neutra: pocos golpes); ahora con todos los del lado cercano
+  - {id: informe_12, accion: informe, donde: modal, tras: informe_11}

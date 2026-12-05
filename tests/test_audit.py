@@ -178,7 +178,7 @@ def test_equivalent_strokes_judge_what_the_phase_instants_cannot():
     strokes = []
     for i in range(80):
         t = rng.uniform(0.6, 1.6)
-        strokes.append({"side": "near", "sit": {"neutra": True}, "tAvail": t, "m": {"contactH": 50.0}, "x": 0.0, "y": 0.0,
+        strokes.append({"side": "near", "sit": {"neutra": i < 5}, "tAvail": t, "m": {"contactH": 50.0}, "x": 0.0, "y": 0.0,
                         "lv": {"footwork.path_m": 2 + 4 * t + 0.05 * rng.standard_normal(),
                                "footwork.crossover_steps": float(rng.integers(0, 4)),
                                "loaded.x_factor": 10.0}})
