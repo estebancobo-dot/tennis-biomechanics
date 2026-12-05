@@ -28,6 +28,20 @@ const DIBUJOS: Record<string, string> = {
   feet: `<g fill="${G}" font-size="3"><circle cx="40" cy="64" r="1.6"/><circle cx="47" cy="62" r="1.6"/><circle cx="54" cy="64" r="1.6"/><text x="39" y="61" fill="#fff">1</text><text x="46" y="59" fill="#fff">2</text><text x="53" y="61" fill="#fff">3</text></g>`,
 };
 
+// 05-12 (#314, la revisión con los datos reales: 6 de las 9 fases con el muñeco): el instante de la fase en su golpe; si
+// no está medido, el de la fase medida más cercana del mismo golpe (dicho con «≈»), nunca un dibujo cuando hay vídeo
+const ORDEN = ["ready", "takeback", "loaded", "acceleration", "impact", "extension", "finish", "recovery"];
+function tFase(s: AnyRec, id: string): { t: number; cerca: boolean } | null {
+  const ph = (s.phases as AnyRec) || {};
+  if (esN(ph[id])) return { t: ph[id] as number, cerca: false };
+  const k = Math.max(0, ORDEN.indexOf(id === "feet" ? "ready" : id));
+  for (let d = 0; d < ORDEN.length; d++) for (const j of [k - d, k + d]) {
+    if (j >= 0 && j < ORDEN.length && esN(ph[ORDEN[j]])) return { t: ph[ORDEN[j]] as number, cerca: true };
+  }
+  return null;
+}
+const sinNumero = (t: string) => t.replace(/^\s*\d+\s*·\s*/, "");
+
 function Dibujo({ fase }: { fase: string }) {
   const html = `<defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 6 3 0 6z" fill="${G}"/></marker></defs>${BASE}${FIG}${DIBUJOS[fase] || ""}`;
   return <svg data-dibujo viewBox="0 0 100 75" preserveAspectRatio="none" aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />;
@@ -110,10 +124,11 @@ export function Leccion({ d, sit }: { d: Datos; sit: string }) {
           <button className="ph" type="button" key={x.id} data-ph={i} aria-current={i === ph ? "page" : undefined} onClick={() => setPh(i)}>
             {/* 22-11 (#312 punto 7): con sus resultados, el fotograma real de su golpe en el momento de cada fase (como los
                 8 fotogramas del informe); el dibujo, solo sin vídeo */}
-            <div className="mini" style={{ position: "relative" }}>{real && esN(((real.phases as AnyRec) || {})[x.id])
-              ? <Fotograma s={real} medios={d.medios} t={((real.phases as AnyRec) || {})[x.id] as number} zurda={d.player.hand === "left"} />
+            <div className="mini" style={{ position: "relative" }}>{real && tFase(real, x.id)
+              ? <><Fotograma s={real} medios={d.medios} t={tFase(real, x.id)!.t} zurda={d.player.hand === "left"} />
+                  {tFase(real, x.id)!.cerca ? <span className="tag" title="Sin instante medido de esta fase: el fotograma de la fase medida más cercana">≈</span> : null}</>
               : <Dibujo fase={x.id} />}</div>
-            <div className="nm">{i + 1} · {x.title}</div>
+            <div className="nm">{i + 1} · {sinNumero(x.title)}</div>
             {x.checks.some((c) => plan.has(c.key)) ? <span className="start">empieza aquí</span> : null}
             {hechas[x.id] ? <span className="start" style={{ left: 6, right: "auto", background: "var(--good)", color: "#fff" }}>✓</span> : null}
           </button>
@@ -123,9 +138,9 @@ export function Leccion({ d, sit }: { d: Datos; sit: string }) {
         <div>
           {real ? <div data-leccion-video>
             <Reproductor key={`${real.id}-${p.id}`} s={real} medios={d.medios} zurda={d.player.hand === "left"}
-              t={esN(((real.phases as AnyRec) || {})[p.id]) ? ((real.phases as AnyRec)[p.id] as number) : null} />
+              t={tFase(real, p.id)?.t ?? null} />
             <div className="controls">
-              <span className="sub">Su golpe más representativo en esta situación ({tituloGolpe(real)}), en el momento de «{(p.title.split("·")[1] || p.title).trim()}».</span>
+              <span className="sub">Su golpe más representativo en esta situación ({tituloGolpe(real)}), en el momento de «{(p.title.split("·")[1] || p.title).trim()}»{tFase(real, p.id)?.cerca ? " (≈: ese instante no está medido en este golpe; se ve el de la fase medida más cercana)" : ""}.</span>
               {conVideo.length > 1 ? <button className="chip" type="button" data-otro onClick={() => setK((k + 1) % conVideo.length)}>Otro golpe suyo</button> : null}
             </div>
           </div> : <>

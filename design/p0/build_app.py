@@ -139,6 +139,11 @@ def build(data: dict, audit: dict, estado_md: str, match_list: list) -> dict:
     mnames = {m["id"]: m for m in data["matches"]}
     matches = []
     analysed = {m["id"] for m in data["matches"]}
+    # 05-12 (#314, the cloud's review: «0 partidos» with 386 strokes of 6 matches): without the cloud's list of matches
+    # (no Modal key, or no registry on the volume) the report's own analysed matches are the list
+    known = {str(m.get("id")) for m in match_list}
+    match_list = list(match_list) + [{"id": m["id"], "rival": m.get("rival") or "", "analizado": True}
+                                     for m in data["matches"] if str(m["id"]) not in known]
     for i, mm in enumerate(match_list):
         mid = mm["id"]
         src = mnames.get(mid, {})

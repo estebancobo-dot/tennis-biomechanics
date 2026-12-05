@@ -321,11 +321,16 @@ function Fiabilidad({ d }: { d: Datos }) {
   const nombre: Record<string, string> = {};
   for (const p of d.phases) for (const c of p.checks) nombre[c.key] = c.label;
   const cls = (v?: string) => (!v ? "mute" : /fiable/.test(v) ? "good" : /ruid|sesgo|no fiable/.test(v) ? "crit" : "warn");
+  // 05-12 (#314, la revisión con los datos reales: 47 «—» y nombres internos como «class.return_type»): solo las medidas con
+  // algo medido, con un nombre legible; las que aún no tienen datos, contadas en una línea
+  const legible = (k: string) => nombre[k] || k.split(".").pop()!.replace(/_/g, " ");
+  const conDatos = R.filter(([, v]) => esN(v.n) || esN(v.noise) || esN(v.spread) || v.verdict);
   return (
     <div className="card scroll" style={{ marginTop: 12 }}><h3>Fiabilidad de cada medida</h3>
-      <p className="sub">Ruido de medida frente a la dispersión de sus golpes; una diferencia solo se enseña si supera el ruido.</p>
+      <p className="sub">Ruido de medida frente a la dispersión de sus golpes; una diferencia solo se enseña si supera el ruido.
+        {R.length > conDatos.length ? ` ${R.length - conDatos.length} medidas aún sin datos de fiabilidad no se listan.` : ""}</p>
       <table className="t"><tbody><tr><th>Medida</th><th>Golpes</th><th>Ruido</th><th>Dispersión</th><th>Veredicto</th></tr>
-        {R.map(([k, v]) => <tr key={k}><td>{nombre[k] || k}</td><td className="num">{v.n ?? "—"}</td><td className="num">{esN(v.noise) ? fmt(v.noise, 2) : "—"}</td>
+        {conDatos.map(([k, v]) => <tr key={k}><td>{legible(k)}</td><td className="num">{v.n ?? "—"}</td><td className="num">{esN(v.noise) ? fmt(v.noise, 2) : "—"}</td>
           <td className="num">{esN(v.spread) ? fmt(v.spread, 2) : "—"}</td><td>{v.verdict ? <span className={`pill ${cls(v.verdict)}`}>{v.verdict}</span> : "—"}</td></tr>)}
       </tbody></table></div>
   );

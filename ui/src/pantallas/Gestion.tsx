@@ -71,7 +71,7 @@ function Resultados() {
   };
   return (
     <div className="card" data-resultados><span className="eyebrow">Resultados</span>
-      <p className="sub" style={{ marginTop: 4 }}>Datos de {d.origen || (d.ejemplo ? "ejemplo" : "este PC")}.</p>
+      <p className="sub" style={{ marginTop: 4 }}>Datos {d.origen ? `del ${d.origen.replace(/^el /, "")}` : d.ejemplo ? "de ejemplo" : "de este PC"}.</p>
       <button className="btn" type="button" data-pc="traer" style={{ marginTop: 8 }} disabled={!pc || trayendo}
         title={pc ? undefined : SOLO_PC} onClick={traer}>{trayendo ? "Trayendo…" : "Traer resultados de la nube"}</button>
       {resp ? <p className={`pill ${resp.ok ? "good" : "crit"}`} role="status" style={{ marginTop: 8 }}>{resp.motivo}</p> : null}
@@ -433,7 +433,7 @@ export function Calidad() {
   const doms = Object.entries(Q.domains).sort((a, b) => (a[1].score ?? 0) - (b[1].score ?? 0));
   return (
     <>
-      <Cabecera titulo="Calidad" sub={`Modelo de calidad (#256) sobre la auditoría: ${t.ok} de ${t.n} comprobaciones cumplidas.`} />
+      <Cabecera titulo="Calidad" sub={`Comprobaciones automáticas de los resultados y de la aplicación: ${t.ok} de ${t.n} cumplidas.`} />
       <section className="content">
         <div className="grid4">
           <div className="card stat"><b className="num">{fmt(100 * t.score)} %</b><span>comprobaciones cumplidas</span></div>
@@ -454,7 +454,11 @@ export function Calidad() {
           </div>
         </div>
         <div className="card"><h2>Lo que falla</h2>
-          <div className="list">{Q.fails.map((f) => <Fila key={f.name} t={f.name} s={f.detail} pill={f.area} cls="crit" />)}</div></div>
+          {/* 05-12 (#314): el detalle técnico (identificadores internos) plegado, no a la vista */}
+          <div className="list">{Q.fails.map((f) => (
+            <div key={f.name}><Fila t={f.name} s="" pill={f.area} cls="crit" />
+              {f.detail ? <details style={{ margin: "-6px 0 8px" }}><summary className="sub">detalle técnico</summary><p className="sub">{f.detail}</p></details> : null}</div>
+          ))}</div></div>
       </section>
     </>
   );

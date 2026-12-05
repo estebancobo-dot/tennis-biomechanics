@@ -444,3 +444,6 @@ trabajos:
   # 05-12 (#314, el usuario: «¿tienes algo pendiente que limpiar y por eso no va Kaggle?»): todos nuestros cuadernos de
   # Kaggle con su estado; los que Kaggle tiene en cola o abiertos sin ningún trabajo nuestro en marcha, se borran (#290)
   - {id: inventario_kaggle, accion: inventario, borrar_atascados: true}
+  # 05-12 (#314): arreglado lo que vio la revisión (muñecos en 6 fases, «0 partidos», «1 · 1 ·», jerga en Calidad y
+  # Fiabilidad, «Datos de el»): la misma revisión con los datos reales, para comprobarlo
+  - {id: revisar_app_modal_b, accion: medir, prueba: app, donde: modal, tras: revisar_app_modal}
