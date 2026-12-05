@@ -41,6 +41,8 @@ reiniciar: ["final#1"]
 # resultados se quedan. Apagado hasta cerrar los 6 partidos (hasta entonces se pueden rehacer)
 borrar_videos_aceptados: false
 cancelar:
+  comparar_f3set_dubai: "05-12: esperan a medir_f3set_dubai_cpu, que acabó en error y no se repite: B4 es diferencia conocida y escrita (registro_decisiones.md)"
+  leer_f3set_dubai_identidad: "05-12: esperan a medir_f3set_dubai_cpu, que acabó en error y no se repite: B4 es diferencia conocida y escrita (registro_decisiones.md)"
   revisar_app: "05-12: Kaggle no arranca ninguna sesión (> 3 h en cola, 2 cuadernos); la misma revisión en Modal (revisar_app_modal)"
   prueba_gauff_v39_a: "05-12: Kaggle no arranca ninguna sesión (tampoco de CPU); la misma prueba, entera en Modal (prueba_gauff_v40_modal)"
   prueba_gauff_v39_b: "05-12: Kaggle no arranca ninguna sesión (tampoco de CPU); la misma prueba, entera en Modal (prueba_gauff_v40_modal)"

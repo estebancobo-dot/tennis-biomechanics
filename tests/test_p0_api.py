@@ -141,6 +141,24 @@ def test_a_record_is_proposed_from_the_files_name():
     assert p["jugadora"] == "Elena Rybakina" and p.get("fecha") == "2026-09-10"
 
 
+def test_the_surface_comes_from_the_table_else_from_the_tournaments_card(monkeypatch):
+    """#258: a tournament the catalogue knows takes its surface without the network; one it does not, from its public
+    card; no card (or no network), no surface: she fills it."""
+    def never(q):
+        raise AssertionError("no hace falta la red")
+    assert p0_api.proponer("C:/v/tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026.ts", "Elena Rybakina",
+                           fetch=never)["superficie"] == "dura"
+    clay = {"results": {"bindings": [{"t": {"value": "http://www.wikidata.org/entity/Q9"},
+                                      "surfLabel": {"value": "clay court"}}]}}
+    from tennisbio.app import cards
+    monkeypatch.setattr(cards, "parse_name", lambda stem: {"tournament": "Bogota Open", "players": ["Elena Rybakina"]})
+    assert p0_api.proponer("C:/v/x.mp4", "Elena Rybakina", fetch=lambda q: clay)["superficie"] == "tierra batida"
+
+    def down(q):
+        raise OSError("sin red")
+    assert "superficie" not in p0_api.proponer("C:/v/x.mp4", "Elena Rybakina", fetch=down)
+
+
 def test_the_match_names_her_record_by_its_name(tmp_path):
     """The record's id is looked up by her name in config/players (the cloud's catalogue loads it by id)."""
     d = tmp_path / "players"

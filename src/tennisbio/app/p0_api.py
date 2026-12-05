@@ -163,16 +163,24 @@ class Gestion:
         return sorted((Path(dest) / "identidad_fotos").glob("*.jpg"))
 
 
-def proponer(ruta: str, jugadora: str = "") -> dict:
+def proponer(ruta: str, jugadora: str = "", fetch=None) -> dict:
     """A match's record proposed from its file's name (tennisbio.app.cards.parse_name, the report's own reading):
-    tournament, round, date and the players it names; she corrects only what is wrong."""
+    tournament, round, date and the players it names; the surface from the catalogue's table of tournaments, else from
+    the tournament's public card (#258, tennisbio.app.fichas.torneo); she corrects only what is wrong."""
+    from ..catalog import surface_of
     from .cards import parse_name
+    from .fichas import _fetch, torneo
 
-    p = parse_name(Path(ruta).stem)
+    stem = Path(ruta).stem
+    p = parse_name(stem)
     people = [x for x in p.get("players") or [] if x != jugadora]
+    surface = surface_of(p.get("tournament") or "") or surface_of(stem)
+    if not surface and p.get("tournament"):
+        surface = torneo(p["tournament"], fetch or _fetch).get("superficie", "")
     return {k: v for k, v in (("jugadora", jugadora or (p.get("players") or [""])[0]),
                               ("rival", people[0] if people else ""), ("torneo", p.get("tournament")),
-                              ("ronda", p.get("round")), ("fecha", p.get("iso") or p.get("year"))) if v}
+                              ("ronda", p.get("round")), ("fecha", p.get("iso") or p.get("year")),
+                              ("superficie", surface)) if v}
 
 
 SELF_CHECK = "/app/autocomprobacion.json"        # cloud/cola.py SELF_CHECK copies it to nube-logs (cola/app.json)

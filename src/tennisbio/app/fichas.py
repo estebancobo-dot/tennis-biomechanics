@@ -13,6 +13,9 @@ ENDPOINT = "https://query.wikidata.org/sparql"
 AGENT = "tennisbio/0.1 (personal analysis tool)"
 HANDS = {"Q3039938": "right", "Q789447": "left"}       # right-handedness, left-handedness (P552)
 TENNIS_PLAYER = "Q10833314"
+TENNIS_TOURNAMENT = "Q13219666"
+# the surface's English label (hardcourt, grass court, clay court, carpet court) in the catalogue's words
+SURFACE_WORDS = (("hard", "dura"), ("grass", "hierba"), ("clay", "tierra batida"), ("carpet", "moqueta"))
 
 
 def _query(names: list[str]) -> str:
@@ -80,3 +83,33 @@ def buscar_una(name: str, fetch=_fetch) -> dict:
     if not c:
         return {"ok": False, "motivo": f"«{name}» no está en la ficha pública como tenista: se rellena a mano"}
     return {"ok": True, "name": name.strip(), "fuente": "Wikidata", **c}
+
+
+def _tournament_query(name: str) -> str:
+    """The tournament's surface now: the statements without an end date (the US Open was on grass and clay once)."""
+    return ("SELECT ?t ?surfLabel WHERE { ?t rdfs:label " + json.dumps(name) + "@en; "
+            f"wdt:P31/wdt:P279* wd:{TENNIS_TOURNAMENT}. "
+            "OPTIONAL { ?t p:P765 ?st. ?st ps:P765 ?surf. FILTER NOT EXISTS { ?st pq:P582 ?end } } "
+            'SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }')
+
+
+def torneo(name: str, fetch=_fetch) -> dict:
+    """#258 (05-12): a tournament's card from the same open source: its surface now. Measured before using it (05-12):
+    0.4 s; the current surface of 8 of 8 tournaments (US Open, Miami, Indian Wells, Wimbledon, Roland Garros,
+    Australian Open, Dubai, China Open); the dates of each edition in 0 of 10 editions of 2025-2026, so the match's date
+    comes from the file name or from her, never from here. {"ok": False, "motivo"} when not found or unreadable."""
+    name = (name or "").strip()
+    if not name:
+        return {"ok": False, "motivo": "sin torneo"}
+    try:
+        rows = fetch(_tournament_query(name)).get("results", {}).get("bindings", [])
+    except Exception as e:  # esperado: no network or the source down; said, never a made-up surface  # noqa: BLE001
+        return {"ok": False, "motivo": f"no se pudo leer la ficha pública ({type(e).__name__})"}
+    if not rows:
+        return {"ok": False, "motivo": f"«{name}» no está en la ficha pública como torneo de tenis"}
+    found = {w for b in rows for k, w in SURFACE_WORDS if k in b.get("surfLabel", {}).get("value", "").lower()}
+    out = {"ok": True, "torneo": name, "fuente": "Wikidata",
+           "wikidata": rows[0].get("t", {}).get("value", "").rsplit("/", 1)[-1]}
+    if len(found) == 1:                      # two surfaces at once (two items with the name): none said
+        out["superficie"] = found.pop()
+    return out

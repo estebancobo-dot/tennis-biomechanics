@@ -35,3 +35,26 @@ def test_errors_are_said_never_a_made_up_card():
     assert none["ok"] is False and "a mano" in none["motivo"]
     ok = fichas.buscar_una("Coco Gauff", fetch=lambda q: {"results": {"bindings": [_b("Coco Gauff", "175")]}})
     assert ok["ok"] and ok["fuente"] == "Wikidata" and ok["height_m"] == 1.75
+
+
+def _t(surface=None, q="Q1"):
+    row = {"t": {"value": f"http://www.wikidata.org/entity/{q}"}}
+    if surface:
+        row["surfLabel"] = {"value": surface}
+    return {"results": {"bindings": [row]}}
+
+
+def test_a_tournaments_card_gives_its_surface_now_or_nothing():
+    assert fichas.torneo("US Open", fetch=lambda q: _t("hardcourt", "Q123577")) == {
+        "ok": True, "torneo": "US Open", "fuente": "Wikidata", "wikidata": "Q123577", "superficie": "dura"}
+    assert fichas.torneo("Wimbledon", fetch=lambda q: _t("grass court"))["superficie"] == "hierba"
+    assert "superficie" not in fichas.torneo("Sin superficie", fetch=lambda q: _t())
+    two = {"results": {"bindings": _t("clay court")["results"]["bindings"] + _t("hardcourt")["results"]["bindings"]}}
+    assert "superficie" not in fichas.torneo("Dos a la vez", fetch=lambda q: two)
+    assert not fichas.torneo("Nada", fetch=lambda q: {"results": {"bindings": []}})["ok"]
+    assert not fichas.torneo("", fetch=lambda q: _t("hardcourt"))["ok"]
+
+    def down(q):
+        raise TimeoutError
+    r = fichas.torneo("US Open", fetch=down)
+    assert not r["ok"] and "TimeoutError" in r["motivo"]
