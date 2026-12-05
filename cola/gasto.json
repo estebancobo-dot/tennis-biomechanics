@@ -26,6 +26,10 @@
     "prueba_gauff_v40_modal": {
      "estimado_usd": 0.8,
      "llamada": "fc-01M93K76DWC70CXJNZ3ZBMCVP9"
+    },
+    "revisar_app_modal": {
+     "estimado_usd": 0.5,
+     "llamada": "fc-01M93KPBGXXZ0H98RF9DKGHGM6"
     }
    }
   }
@@ -286,7 +290,7 @@
   "usadas_h": 0.0,
   "total_h": 30.0,
   "renueva": "2026-12-12 00:00:00",
-  "ts": 1796491321.5020576
+  "ts": 1796491350.8429716
  },
  "aviso_ocioso_ts": 1796466844.7595596
 }

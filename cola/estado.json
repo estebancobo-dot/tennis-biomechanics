@@ -2738,7 +2738,7 @@
   }
  },
  "revisar_app": {
-  "estado": "en_marcha",
+  "estado": "error",
   "donde": "kaggle",
   "llamada": "kaggle",
   "intentos": 2,
@@ -2751,7 +2751,10 @@
   "cuaderno": "tennisbio-revisar-app-2",
   "nota": "en cola de Kaggle más de 180 min sin arrancar",
   "kaggle": "queued (17:22)",
-  "kaggle_detalle": "queued | estebancoboc/tennisbio-revisar-app-2 has status \"KernelWorkerStatus.QUEUED\""
+  "kaggle_detalle": "queued | estebancoboc/tennisbio-revisar-app-2 has status \"KernelWorkerStatus.QUEUED\"",
+  "resultado": {
+   "nota": "cancelado: 05-12: Kaggle no arranca ninguna sesión (> 3 h en cola, 2 cuadernos); la misma revisión en Modal (revisar_app_modal)"
+  }
  },
  "prueba_gauff_v39_b": {
   "estado": "error",
@@ -2778,5 +2781,16 @@
   "inicio": "2026-12-05 17:13",
   "ruta": "/runs/partido__prueba_tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5/estado.json",
   "salida": "/output/_prueba_tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5"
+ },
+ "revisar_app_modal": {
+  "estado": "en_marcha",
+  "donde": "modal",
+  "llamada": "fc-01M93KPBGXXZ0H98RF9DKGHGM6",
+  "intentos": 1,
+  "lanzado_ts": 1796491350.8429716,
+  "accion": "medir",
+  "partido": "",
+  "inicio": "2026-12-05 17:22",
+  "ruta": "/runs/kaggle_revisar_app_modal/estado.json"
  }
 }

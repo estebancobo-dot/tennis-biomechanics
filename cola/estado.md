@@ -1,6 +1,6 @@
 # Cola de la nube
 
-Última vuelta: 2026-12-05 17:22 UTC · Modal: quedan 28.70 $ de 30 $ este mes (tope de la cola 29.5 $) · Kaggle: quedan 28.0 h de GPU esta semana (tope 28 h; Kaggle dice 0.0 h usadas de 30.0, se renueva 2026-12-12 00:00)
+Última vuelta: 2026-12-05 17:22 UTC · Modal: quedan 28.20 $ de 30 $ este mes (tope de la cola 29.5 $) · Kaggle: quedan 28.0 h de GPU esta semana (tope 28 h; Kaggle dice 0.0 h usadas de 30.0, se renueva 2026-12-12 00:00)
 
 | Trabajo | Acción | Partido | Estado | Dónde | Nota |
 |---|---|---|---|---|---|
@@ -149,5 +149,6 @@
 | prueba_gauff_v39_a | prueba | tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5 | error | kaggle | cancelado: 05-12: Kaggle no arranca ninguna sesión (tampoco de CPU); la misma prueba, entera en Modal (prueba_gauff_v40_modal) |
 | prueba_gauff_v39_b | prueba | tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5 | error |  | cancelado: 05-12: Kaggle no arranca ninguna sesión (tampoco de CPU); la misma prueba, entera en Modal (prueba_gauff_v40_modal) |
 | prueba_gauff_v39_c | prueba | tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5 | error |  | cancelado: 05-12: Kaggle no arranca ninguna sesión (tampoco de CPU); la misma prueba, entera en Modal (prueba_gauff_v40_modal) |
-| revisar_app | medir |  | en_marcha | kaggle | Kaggle: queued (17:22), intento 2; en cola de Kaggle más de 180 min sin arrancar |
+| revisar_app | medir |  | error | kaggle | cancelado: 05-12: Kaggle no arranca ninguna sesión (> 3 h en cola, 2 cuadernos); la misma revisión en Modal (revisar_app_modal) |
 | prueba_gauff_v40_modal | prueba | tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5 | en_marcha | modal |  |
+| revisar_app_modal | medir |  | en_marcha | modal |  |
