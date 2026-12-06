@@ -234,3 +234,29 @@ def test_audio_court_distance_and_takeback_wording_items(tmp_path):
     assert court_distance_item(near, None)["status"] == "falta"
     t = takeback_bounce_item()
     assert t["status"] == "ok", t["detail"]
+
+
+def test_her_shot_outcome_is_judged_against_the_scoreboard():
+    """06-12 (M7, #244): a shot not returned should win her the point, an error lose it (scoreboard's next change)."""
+    from tennisbio.audit import point_outcome_item
+
+    good = [{"outcome": "winner", "point_won": True}] * 18 + [{"outcome": "out", "point_won": False}] * 10 \
+        + [{"outcome": "net", "point_won": True}] + [{"outcome": "rally", "point_won": True}] * 5
+    it = point_outcome_item(good)
+    assert it["status"] == "ok" and "28 de 29" in it["detail"] and "18 no devueltos" in it["detail"]
+    bad = [{"outcome": "winner", "point_won": False}] * 15 + [{"outcome": "out", "point_won": False}] * 10
+    assert point_outcome_item(bad)["status"] == "falta"
+    assert point_outcome_item(good[:10])["status"] == "pocos datos"
+
+
+def test_lob_and_drop_shot_from_her_own_ball():
+    """06-12 (#209, #210): a lob flies ≥ 2 s (apex ≈ g·t²/8 ≈ 4.9 m); a drop shot lands ≤ 3 m beyond the net, slow;
+    nothing without the bounce or the flight time."""
+    from tennisbio.situations import shot_kind
+
+    assert shot_kind([1.0, 21.0], 2.1, 40) == "globo"
+    assert shot_kind([2.0, 13.5], 0.9, 35) == "dejada"
+    assert shot_kind([3.5, 14.0], 0.5, 90) == "otro"          # a fast short angle is not a drop shot
+    assert shot_kind([0.0, 20.0], 1.1, 70) == "otro"
+    assert shot_kind([2.0, 13.5], 0.9, None) == "otro"        # slow not known: not called a drop shot
+    assert shot_kind(None, 1.0, 40) is None and shot_kind([1, 20], None, 40) is None

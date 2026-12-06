@@ -346,7 +346,8 @@ def audit(match_dirs: list[Path], report_dir: Path | None, stroke: str = "foreha
     for label, why in VARIANTS_NOT_BUILT.items():
         items.append(_item(1, "Situaciones", label, "falta", why))
     items += situation_items(near, MIN_N)
-    items += [audio_item(near, manifests), court_distance_item(near, report_dir), takeback_bounce_item()]
+    items += [audio_item(near, manifests), court_distance_item(near, report_dir), takeback_bounce_item(),
+              point_outcome_item(strokes)]
     for label, fk in VARIANTS_ASKED.items():
         if not fk:
             items.append(_item(1, "Situaciones", label, "falta",
@@ -696,11 +697,33 @@ F3SET_RECALL_ITEM = "Golpes encontrados frente a F3Set (detector del análisis)"
 F3SET_KIND_ITEM = "Tipo de golpe frente a F3Set (anotado)"
 
 
-def _latest_recall_summary(out_root: Path) -> tuple[str, dict] | None:
+def _recall_files(out_root: Path) -> list[Path]:
+    """The F3Set reports to read, best first: the analysis's detector, then the rules; 06-12 (M6): in the cloud the
+    run writes it with its tag (recall_validation_detector_<tag>.json), so the newest tagged one when there is no
+    untagged one."""
+    out = []
     for name in ("recall_validation_detector.json", "recall_validation.json"):
         f = _find(out_root, name, f"datasets/reports/{name}")
-        if f is None:
-            continue
+        if f is not None:
+            out.append(f)
+    rep = _find(out_root, "datasets/reports")
+    if rep is not None and rep.is_dir():
+        out += sorted(rep.glob("recall_validation_detector_*.json"), key=lambda x: x.stat().st_mtime, reverse=True)
+    return out
+
+
+def _rname(f: Path) -> str:
+    """The report's name with its day: a tagged one may be an older run (the detail says which)."""
+    import time
+    try:
+        return f"{f.name} ({time.strftime('%Y-%m-%d', time.gmtime(f.stat().st_mtime))})"
+    except OSError:  # esperado: gone between listing and reading; the name alone
+        return f.name
+
+
+def _latest_recall_summary(out_root: Path) -> tuple[str, dict] | None:
+    for f in _recall_files(out_root):
+        name = _rname(f)
         try:
             r = json.loads(f.read_text(encoding="utf-8"))
         except (OSError, ValueError) as e:
@@ -742,6 +765,34 @@ def f3set_detector_items(out_root: Path) -> list[dict]:
                      f"derecha/revés con su tipo {g_ok} de {g_n} ({ga:.1%}), saques {s_ok} de {s_n} ({sa:.1%}); objetivo ≥ "
                      f"{F3SET_KIND_MIN:.0%}" + (f"; confusiones: {', '.join(f'{k} {n}' for n, k in worst[:4])}" if worst else "")
                      + f" ({f})"))
+    out += technique_items(s, f)
+    return out
+
+
+F3SET_TECHNIQUE_MIN = 0.70     # 06-12 (M6): agreement and precision of each technique's label against F3Set
+F3SET_TECHNIQUE_N = 10         # annotated strokes of a technique below which it is «pocos datos»
+
+
+def technique_items(s: dict, f: str = "") -> list[dict]:
+    """M6 (06-12): per technique F3Set annotates (serve, return, slice, volley, smash, lob, drop), her strokes found
+    and how many the analysis labels the same, with the strokes of other techniques it labels so. A technique the
+    analysis does not label is «falta» (said as not classified, never guessed)."""
+    out = []
+    for k, d in (s.get("by_technique") or {}).items():
+        name = f"Tipo de golpe frente a F3Set: {d.get('name', k)}"
+        det = f"{d.get('found')} de {d.get('gt')} anotados encontrados" + (f" ({d['recall']:.0%})" if d.get("recall") is not None else "")
+        if not d.get("labels"):
+            out.append(_item(1, "Golpes", name, "falta", det + "; el análisis no lo clasifica" + (f" ({f})" if f else "")))
+            continue
+        ag, pr = d.get("agreement"), d.get("precision")
+        det += (f"; el análisis dice lo mismo en {d.get('agree')} ({'—' if ag is None else f'{ag:.0%}'}); "
+                f"otros {d.get('false_labels')} golpes con esa etiqueta (precisión {'—' if pr is None else f'{pr:.0%}'}); "
+                f"objetivo ≥ {F3SET_TECHNIQUE_MIN:.0%}" + (f" ({f})" if f else ""))
+        if (d.get("gt") or 0) < F3SET_TECHNIQUE_N or not d.get("found"):
+            st = "pocos datos"
+        else:
+            st = "ok" if min(ag or 0, 1 if pr is None else pr) >= F3SET_TECHNIQUE_MIN else "falta"
+        out.append(_item(1, "Golpes", name, st, det))
     return out
 
 
@@ -917,11 +968,10 @@ def f3set_sides_items(out_root: Path) -> list[dict]:
     identity of the runs that hold her annotated strokes, and her far-end strokes found as often as the near-end ones."""
     names = ("Identidad frente a F3Set (anotado)", "Golpes del fondo frente a F3Set (anotado)")
     r, fname = None, None
-    for name in ("recall_validation_detector.json", "recall_validation.json"):
-        f = _find(out_root, name, f"datasets/reports/{name}")
+    for f in _recall_files(out_root):
         if f is not None:
             try:
-                r, fname = json.loads(f.read_text(encoding="utf-8")), name
+                r, fname = json.loads(f.read_text(encoding="utf-8")), _rname(f)
                 break
             except (OSError, ValueError) as e:
                 fault("auditoria.dato_ilegible", "f3set_sides_items", exc=e)
@@ -1413,6 +1463,27 @@ def takeback_bounce_item() -> dict:
                  + (f"; contradicen: {' / '.join(hits[:3])}" if hits else ": ningún texto dice «armado completo antes del bote»"))
 
 
+POINT_AGREE_MIN = 0.85    # 06-12 (M7): her shot's outcome against who won the point on the scoreboard
+POINT_AGREE_N = 20
+
+
+def point_outcome_item(strokes: list[dict]) -> dict:
+    """#244 (06-12, M7): the outcome of her shot (ball: out, net, not returned) against the scoreboard's next change
+    (who won the point, stages.point_won), two independent sources. A shot not returned should win her the point and
+    an error lose it; how often they agree says whether the outcomes are credible (27-10: 2 winners in 191 strokes)."""
+    rows = [s for s in strokes if s.get("outcome") in ("winner", "out", "net") and s.get("point_won") is not None]
+    agree = sum((s["outcome"] == "winner") == bool(s["point_won"]) for s in rows)
+    w = sum(s.get("outcome") == "winner" for s in strokes)
+    e = sum(s.get("outcome") in ("out", "net") for s in strokes)
+    det = (f"{agree} de {len(rows)} golpes que acaban el punto coinciden con el marcador "
+           f"({'—' if not rows else f'{agree / len(rows):.0%}'}; objetivo ≥ {POINT_AGREE_MIN:.0%}); en sus {len(strokes)} "
+           f"golpes: {w} no devueltos (ganador o error forzado) y {e} errores")
+    if len(rows) < POINT_AGREE_N:
+        return _item(3, "Situaciones", "Resultado del golpe coherente con el marcador (#244)", "pocos datos", det)
+    return _item(3, "Situaciones", "Resultado del golpe coherente con el marcador (#244)",
+                 "ok" if agree / len(rows) >= POINT_AGREE_MIN else "falta", det)
+
+
 def _learn_scarce(shots_dir: Path) -> dict:
     """{"condition=level": {"n", "few", "said", "min"}} from the browser check of «Aprende» (capturas.json)."""
     try:
@@ -1891,6 +1962,9 @@ PETITIONS.update({
     184: r"Altura de la bola en su vuelo|^Medida · class\.ball_phase · |^Medida · stroke\.contact_vs_top · |"
          r"^Bola subiendo / arriba / cayendo$",
     215: r"^Armado completo «cuando bota la bola» en todos los consejos \(#215\)|^Medida · stroke\.loaded_vs_bounce · ",
+    # 06-12 (M6, M7)
+    244: r"^Resultado del golpe coherente con el marcador \(#244\)",
+    245: r"^Lista de partidos: rival, torneo, ronda y fecha",
 })
 ORDER = {"falta": 0, "aviso": 1, "pocos datos": 2, "ok": 3}
 # hours of processing per hour of video. The user's requirement 9 is «un partido en horas, no días»; the former
@@ -2583,10 +2657,8 @@ def _doc_date(text: str):
 def _latest_recall(out_root: Path):
     """(file name, precision, recall, found, annotated) of the latest F3Set recall (scripts/validate_recall.py, the
     learned detector's first), without the matches it excluded as misaligned; None when there is none."""
-    for name in ("recall_validation_detector.json", "recall_validation.json"):
-        f = _find(out_root, name, f"datasets/reports/{name}")
-        if f is None:
-            continue
+    for f in _recall_files(out_root):
+        name = _rname(f)
         try:
             r = json.loads(f.read_text(encoding="utf-8"))
         except (OSError, ValueError) as e:
@@ -3269,14 +3341,36 @@ MATCH_LIST_ITEM = "Lista de partidos: rival, torneo, ronda y fecha"
 MATCH_LIST_FIELDS = (("opponent", "rival"), ("tournament", "torneo"), ("round", "ronda"), ("date", "fecha"))
 
 
-def match_list_item(bases: list[Path]) -> dict:
+def _catalog_match_list(catalog: Path | None) -> dict:
+    """06-12 (M7, #245): in the cloud there is no PC registry; the catalogue the run was made with (config/matches.yaml,
+    written from the application's registry by cloud/modal_app.py _catalog) must name each match: rival, tournament,
+    round and date. The 10-minute tests (_prueba_…) are not matches."""
+    import yaml
+    f = catalog or (Path(__file__).resolve().parents[2] / "config" / "matches.yaml")
+    try:
+        rows = (yaml.safe_load(f.read_text(encoding="utf-8")) or {}).get("matches") or []
+    except (OSError, yaml.YAMLError):  # esperado: no catalogue, nothing to check (said)
+        rows = []
+    rows = [r for r in rows if isinstance(r, dict) and not str(r.get("id", "")).startswith("_")]
+    if not rows:
+        return _item(5, "Aplicación", MATCH_LIST_ITEM, "aviso", "sin el registro de partidos (datos/tennisbio.db) ni catálogo")
+    fields = (("opponent", "rival"), ("tournament", "torneo"), ("round", "ronda"), ("date", "fecha"))
+    bad = {es: [str(r["id"]) for r in rows if not str(r.get(k) or "").strip()] for k, es in fields}
+    bad = {es: ids for es, ids in bad.items() if ids}
+    return _item(5, "Aplicación", MATCH_LIST_ITEM, "falta" if bad else "ok",
+                 f"{len(rows)} partidos del catálogo de la nube; "
+                 + ("; ".join(f"sin {es}: {len(ids)} ({', '.join(ids[:2])}{'…' if len(ids) > 2 else ''})" for es, ids in bad.items())
+                    if bad else "todos con sus cuatro datos"))
+
+
+def match_list_item(bases: list[Path], catalog: Path | None = None) -> dict:
     """#226 (11-11, R6 of the review of the Base: its test passed with invented rows): every match of the real registry
     (<base>/datos/tennisbio.db, read only; not the test runs nor the archived ones) has its rival, tournament, round and
     date. On 11-11 the 6 had no rival and their library folders were all «sin-fecha»."""
     import sqlite3
     f = next((b / "datos" / "tennisbio.db" for b in bases if (b / "datos" / "tennisbio.db").is_file()), None)
     if f is None:
-        return _item(5, "Aplicación", MATCH_LIST_ITEM, "aviso", "sin el registro de partidos (datos/tennisbio.db)")
+        return _catalog_match_list(catalog)
     try:
         con = sqlite3.connect(f"{f.resolve().as_uri()}?mode=ro", uri=True, timeout=10)
         con.row_factory = sqlite3.Row

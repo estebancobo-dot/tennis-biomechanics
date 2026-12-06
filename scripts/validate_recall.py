@@ -303,7 +303,8 @@ def main():
     res = {"player": args.player, "tol_s": args.tol, "spotter": args.spotter, "points": sum(m["points"] for m in per_match),
            "matches": [m["match"] for m in per_match], "summary": total, "summary_valid": valid, "excluded": excluded, "per_match": per_match, "notes": notes,
            "strokes": [{k: a.get(k) for k in ("match", "point", "label", "side", "kind", "step", "run_method", "identity_ok",
-                                               "ball_seen", "pred_stroke", "dt", "t_clip", "filled_gap")} for a in all_attr],
+                                               "ball_seen", "pred_stroke", "dt", "t_clip", "filled_gap", "shot", "technique",
+                                               "pred_classes")} for a in all_attr],
            "minutes": round((time.time() - t_start) / 60, 1)}
     rep = root / "reports"
     rep.mkdir(parents=True, exist_ok=True)

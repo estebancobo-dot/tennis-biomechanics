@@ -104,10 +104,14 @@ paquetes:
     nombre: "Medidas · tipos de golpe"
     cierre: "Recall por tipo con datos anotados"
     peticiones: [16, 89, 130, 159, 186, 188, 207, 209, 210, 223, 224]
+    # 06-12: each technique F3Set annotates against how the analysis labels it (audit.technique_items)
+    prueba: ["^Tipo de golpe frente a F3Set \\(anotado\\)$", "^Tipo de golpe frente a F3Set: "]
   M7:
     nombre: "Medidas · contexto del punto"
     cierre: "Resultado del punto coherente con el marcador; nombres y fechas correctos"
     peticiones: [24, 98, 185, 187, 198, 244, 245]
+    # 06-12: her shot's outcome against the scoreboard, and every match named (rival, tournament, round, date)
+    prueba: ["^Resultado del golpe coherente con el marcador \\(#244\\)$", "^Lista de partidos: rival, torneo, ronda y fecha$"]
   P1:
     nombre: "Producto · contenido para copiar su golpe (Cópiala / Aprende)"
     cierre: "Cada consigna con su medida, su fuente y su vídeo; examen interno R1-R25 pasado"
@@ -138,4 +142,4 @@ paquetes:
   D:
     nombre: "Documentación y reglas de trabajo"
     cierre: "Documentos al día con el código (prueba de enlaces y fechas)"
-    peticiones: [217, 239, 253]
+    peticiones: [217, 239, 253, 315]

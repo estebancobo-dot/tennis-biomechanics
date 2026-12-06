@@ -34,6 +34,9 @@ CAP_USD = 29.5
 # a 10-minute test 0.40-0.60 $; the report 0.03-0.08 $), with margin; the real Usage page was 4 % above our sums
 USD_PER_VIDEO_MIN = 0.065
 USD = {"prueba": 0.8, "informe": 0.15, "medir": 0.5}
+# 06-12 (M6): the whole F3Set validation on Modal (scripts/validate_recall.py --spotter, cloud/modal_app.py f3set): 4 h
+# on Kaggle's 2 T4 (medir_f3set_hoy_d, 22-11); upper estimate on one L4
+USD_F3SET = 4.0
 DEFAULT_VIDEO_MIN = 210                     # the longest of the six, when a job does not say its length
 ACTIONS = ("prueba", "partido", "informe", "medir", "comparar", "leer", "investigar", "inventario")
 # 15-11 (#304): «investigar» runs scripts/youtube_research.py on a Kaggle CPU session (YouTube lets Kaggle download;
@@ -85,6 +88,8 @@ def estimate_usd(job: dict) -> float:
     """What a job may cost on Modal (an upper estimate)."""
     if job["accion"] == "partido":
         return round(USD_PER_VIDEO_MIN * float(job.get("minutos_video") or DEFAULT_VIDEO_MIN), 2)
+    if job["accion"] == "medir" and job.get("prueba") == "f3set":
+        return USD_F3SET
     return USD[job["accion"]]
 
 
@@ -210,6 +215,8 @@ def run_path(job: dict, source: str = "modal") -> str:
     """Where the job's estado.json goes on the volume (cloud/modal_app.py; a Kaggle test keeps its own folder, so it
     never writes over a test made by Modal: cloud/kaggle/correr.py with --salida-remota)."""
     a = job["accion"]
+    if a == "medir" and job.get("prueba") == "f3set" and source == "modal":     # 06-12: its own folder, by its id
+        return f"/runs/{job['id']}/estado.json"
     if (source == "kaggle" and (a == "prueba" or job.get("etapas"))) or a in ("medir", "investigar"):
         return f"/runs/kaggle_{job['id']}/estado.json"
     if a == "partido":
@@ -407,7 +414,9 @@ def plan(jobs: list[dict], state: dict, spend: dict, sources: dict, now: float,
             if where not in ("cualquiera", src):
                 continue
             # 05-12 (#314): the application's review («medir» «app») also runs on Modal (cloud/modal_app.py revisar_app)
-            if src == "modal" and ((j["accion"] == "medir" and j.get("prueba") != "app") or j.get("config") or j.get("etapas")):
+            # 06-12 (M6): and the F3Set validation (cloud/modal_app.py f3set), when Kaggle gives no GPU
+            if src == "modal" and ((j["accion"] == "medir" and j.get("prueba") not in ("app", "f3set")) or j.get("config")
+                                   or j.get("etapas")):
                 why.append("Modal: las partes de un trabajo (etapas) van en Kaggle" if j.get("etapas") else
                            "Modal: las pruebas de concepto van en Kaggle por ahora")
                 continue
@@ -943,6 +952,8 @@ def main(argv: list[str] | None = None) -> int:
             subprocess.run(["modal", "deploy", "cloud/modal_app.py"], check=True)
         if j["accion"] == "informe":
             call = modal.Function.from_name(APP, "informe").spawn(tag=j.get("tag") or j["id"])
+        elif j["accion"] == "medir" and j.get("prueba") == "f3set":       # 06-12 (M6): F3Set with today's code
+            call = modal.Function.from_name(APP, "f3set").spawn(tag=j["id"], matches=str(j.get("compilaciones") or ""))
         elif j["accion"] == "medir":             # 05-12 (#314): the application's review, in the run folder Kaggle's uses
             call = modal.Function.from_name(APP, "revisar_app").spawn(run_path(j, "modal").rsplit("/", 1)[0])
         else:

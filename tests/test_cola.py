@@ -957,6 +957,22 @@ def test_the_applications_review_may_run_on_modal():
     assert "def revisar_app(" in src and "LocalStorage(DATA)" in src and "playwright install --with-deps chrome" in src
 
 
+def test_the_f3set_validation_may_run_on_modal_in_its_own_folder():
+    """06-12 (M6): the F3Set validation («medir» «f3set») goes to Modal (cloud/modal_app.py f3set) with its own cost
+    estimate, and its status in /runs/<id>/ (the folder f3set(tag=id) writes); on Kaggle it keeps Kaggle's folder."""
+    on = {"modal": {"ok": True}, "kaggle": {"ok": False, "motivo": "sin sesiones"}}
+    spend: dict = {}
+    cola.set_base(spend, {"2026-12": 0.0})
+    job = {"id": "f3set_m6", "accion": "medir", "prueba": "f3set", "donde": "modal"}
+    now = time.mktime((2026, 12, 6, 12, 0, 0, 0, 0, 0))
+    d = {i: (src, why) for i, src, why in cola.plan([job], {}, spend, on, now)}
+    assert d["f3set_m6"][0] == "modal" and f"{cola.USD_F3SET:.2f} $" in d["f3set_m6"][1]
+    assert cola.run_path(job, "modal") == "/runs/f3set_m6/estado.json"
+    assert cola.run_path(job, "kaggle") == "/runs/kaggle_f3set_m6/estado.json"
+    src = (ROOT / "cloud" / "cola.py").read_text(encoding="utf-8")
+    assert 'from_name(APP, "f3set").spawn(tag=j["id"]' in src
+
+
 def test_the_kaggle_inventory_lists_our_notebooks_and_deletes_the_stuck_ones(tmp_path):
     """05-12 (#314): every notebook of ours with Kaggle's state; with borrar_atascados, the queued or running ones that no
     running job owns are deleted (never tennisbio-cola, never a running job's own)."""

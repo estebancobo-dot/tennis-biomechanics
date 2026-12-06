@@ -507,6 +507,15 @@ CONDITIONS = {
         "no angulado": ("Sin ángulo: el resto de sus golpes con el bote medido (profundos, al centro o paralelos).",
                         "Golpe completo hacia la profundidad.", "Peloteo cruzado profundo; 20 seguidas detrás de la línea de saque."),
     }),
+    # 06-12 (#209, #210): her own ball by its flight (situations.shot_kind): a lob flies ≥ 2 s, a drop shot dies near the net
+    "shot_kind": ("Golpe especial", {
+        "globo": ("Globo: su bola vuela 2 s o más hasta botar (sube unos 5 m): para defenderse o pasar a la rival que sube a la red.",
+                  "Cara algo abierta, golpe de abajo arriba largo y lento, terminación alta; apunta 2-3 m dentro de la línea de fondo rival.",
+                  "Desde el fondo, globos por encima de una compañera en la red a la zona del fondo; 3×8."),
+        "dejada": ("Dejada: su bola bota a menos de 3 m de la red y lenta (≤ 50 km/h): para sorprender a la rival lejos de la red.",
+                   "El mismo armado que su derecha normal para no avisar; cara abierta, golpe corto que frena la bola; poca terminación.",
+                   "Desde la línea de fondo, dejadas a una zona de 3 m junto a la red con el armado de siempre; 3×8."),
+    }),
     "net_ball": ("Bola corta cerca de la red", {
         "corta baja cerca de la red": ("Bola corta y baja: la toma tras el bote con los pies a menos de 1 m detrás de la línea de saque (o más cerca de la red) y la mano a la altura de la rodilla.",
                                        "Corre pronto, baja con las piernas (no con la espalda), armado corto y golpe de abajo arriba para pasar la red; recupera hacia la red o hacia atrás.",
@@ -546,7 +555,7 @@ CONDITIONS = {
         "ventaja": ("Resto desde el lado de ventaja.", "La derecha recibe sobre todo saques a la T o al cuerpo: prepara el paso de apertura.", "Restos en ventaja con saques a la T y al cuerpo."),
     }),
 }
-RELAX_ORDER = ["intent", "width", "serve_dir", "return_side", "serve_number", "return_type", "depth", "ball_speed", "ball_height", "court_side", "net_ball", "contact_type", "swing", "movement", "stance_impact", "shot_angle", "shot_type", "play"]
+RELAX_ORDER = ["intent", "width", "serve_dir", "return_side", "serve_number", "return_type", "depth", "ball_speed", "ball_height", "court_side", "net_ball", "shot_kind", "contact_type", "swing", "movement", "stance_impact", "shot_angle", "shot_type", "play"]
 
 # items of the user's matrix that TV cannot measure, with what to do about them anyway
 NOT_FROM_TV = [

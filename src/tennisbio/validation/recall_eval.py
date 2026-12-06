@@ -67,6 +67,42 @@ FOUND = ("encontrado", "encontrado_dudoso")
 LOST = [k for k in STEPS if k not in FOUND]
 
 
+# 06-12 (M6): each technique F3Set annotates, against how the analysis labels the stroke it found. None = the
+# analysis has no label for it (said, never guessed). Lob and drop shot: situations.shot_kind (06-12, #209, #210)
+TECHNIQUE_KEYS = ("swing", "contact_type", "play", "shot_kind")
+TECHNIQUES = {
+    "serve": ("saque", lambda e: e.get("shot") == "serve", lambda r: r.get("pred_stroke") in ("serve", "overhead")),
+    "return": ("resto", lambda e: e.get("shot") == "return", lambda r: (r.get("pred_classes") or {}).get("play") == "resto"),
+    "slice": ("cortado", lambda e: e.get("technique") == "slice" and e.get("shot") != "serve",
+              lambda r: str((r.get("pred_classes") or {}).get("swing") or "").startswith("cortado")),
+    "volley": ("volea", lambda e: e.get("technique") == "volley",
+               lambda r: str((r.get("pred_classes") or {}).get("contact_type") or "").startswith("volea")),
+    "smash": ("remate", lambda e: e.get("technique") == "smash", lambda r: r.get("pred_stroke") == "overhead"),
+    "lob": ("globo", lambda e: e.get("technique") == "lob", lambda r: (r.get("pred_classes") or {}).get("shot_kind") == "globo"),
+    "drop": ("dejada", lambda e: e.get("technique") == "drop",
+             lambda r: (r.get("pred_classes") or {}).get("shot_kind") == "dejada"),
+}
+
+
+def technique_summary(attr: list[dict]) -> dict:
+    """Per annotated technique of hers: annotated, found, recall; among the found, how many the analysis labels the
+    same (agreement) and how many strokes of other techniques it labels as this one (false labels). «labels»: False
+    when the analysis has no such label (the screen says it is not classified)."""
+    found = [r for r in attr if r["step"] == "encontrado"]
+    out = {}
+    for k, (name, is_t, says) in TECHNIQUES.items():
+        rows = [r for r in attr if is_t(r)]
+        hit = [r for r in found if is_t(r)]
+        d = {"name": name, "gt": len(rows), "found": len(hit), "recall": _rate(len(hit), len(rows)), "labels": says is not None}
+        if says is not None:
+            same = sum(bool(says(r)) for r in hit)
+            false = sum(bool(says(r)) for r in found if not is_t(r))
+            d.update(agree=same, agreement=_rate(same, len(hit)), false_labels=false,
+                     precision=_rate(same, same + false))
+        out[k] = d
+    return out
+
+
 def stroke_kind(shot: str, hand: str, technique: str) -> str:
     """serve / forehand / backhand / volley_other of an F3Set stroke."""
     if shot == "serve":
@@ -217,7 +253,8 @@ def attribute(events: list[dict], out: Outputs, tol: float = 0.2, cand_tol: floa
             info["identity_ok"] = None if r.get("near_is_target") is None else r["near_is_target"] == truth
         if i in matched:
             s = out.strokes[matched[i]]
-            res.append({**info, "step": "encontrado", "pred_stroke": s.get("stroke"), "dt": round(s["t"] - t, 3)})
+            res.append({**info, "step": "encontrado", "pred_stroke": s.get("stroke"), "dt": round(s["t"] - t, 3),
+                        "pred_classes": {k: v for k, v in (s.get("classes") or {}).items() if k in TECHNIQUE_KEYS}})
             continue
         if i in doubt:
             s = out.doubtful[doubt[i]]
@@ -300,6 +337,7 @@ def summarize(attr: list[dict], events: list[dict], out_strokes: list[dict], spa
             key = f"{r['kind']}->{r.get('pred_stroke')}"
             conf[key] = conf.get(key, 0) + 1
     s["kind_confusion"] = dict(sorted(conf.items()))
+    s["by_technique"] = technique_summary(attr)
     s["identity"] = identity_summary(attr, runs or [], point_spans or [])
     return s
 
@@ -417,7 +455,9 @@ def load_outputs(mdir: Path, hand: str = "right", window_log: Path | None = None
             o.notes.append(f"repeticiones: {len(rep)} tramos recalculados frente a {len(runs)} en identity.json")
     o.runs = runs
     o.cands = rd("candidates.json") or []
-    o.strokes = [{"t": s["match_time_s"], "side": s.get("side", "near"), "stroke": s.get("stroke")}
+    # 06-12 (M6): with its classes, to judge each annotated technique (slice, volley, return…) against ours
+    o.strokes = [{"t": s["match_time_s"], "side": s.get("side", "near"), "stroke": s.get("stroke"),
+                  "classes": ((s.get("technique") or {}).get("classes")) or {}}
                  for s in rd("strokes.json") or []]
     o.doubtful = [{"t": s["match_time_s"], "side": s.get("side", "near"), "stroke": s.get("stroke")}
                   for s in rd("strokes_doubtful.json") or []]
@@ -521,6 +561,13 @@ def to_markdown(res: dict) -> str:
         L.append(f"\n> Nota: {n}")
     L += ["", "Cómo repetirlo: `uv run python scripts/validate_recall.py --root <datasets>` (en el PC: YouTube no deja "
               "descargar desde servidores). Cada arreglo de detección debe subir el recall sin bajar la precisión."]
+    bt = s.get("by_technique") or {}
+    if bt:
+        L += ["", "## Tipo de golpe por técnica anotada (06-12, M6)", "",
+              "| Técnica | Anotados | Encontrados | El análisis dice lo mismo | Otros golpes con esa etiqueta |", "|---|---|---|---|---|"]
+        for d in bt.values():
+            L.append(f"| {d['name']} | {d['gt']} | {d['found']} ({_pct(d['recall'])}) | "
+                     + (f"{d['agree']} ({_pct(d['agreement'])}) | {d['false_labels']} |" if d.get("labels") else "sin clasificar | — |"))
     return "\n".join(L) + "\n"
 
 

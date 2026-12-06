@@ -470,3 +470,7 @@ trabajos:
   # 05-12: la prueba de golpes equivalentes sí corre; la auditoría no enseñaba sus números cuando no pasa
   - {id: informe_13, accion: informe, donde: modal, tras: informe_12}
   - {id: informe_14, accion: informe, donde: modal, tras: informe_13}
+  # 06-12 (M6): F3Set entero con el código de hoy, en Modal (Kaggle no da GPU): tipo de golpe por técnica anotada y la
+  # prueba principal de B4 en la auditoría de la nube; datos públicos de F3Set, no un partido
+  - {id: f3set_m6, accion: medir, prueba: f3set, donde: modal, tras: informe_14}
+  - {id: informe_15, accion: informe, donde: modal, tras: f3set_m6}

@@ -48,6 +48,17 @@ right), the same for the near and the far player.
   see a bounce closer to the impact than `ball.min_bounce_to_impact_s` (0.06 s at 50 fps, 0.08 s at 25),
   which is why the audit says how many candidates there are and not only how many classes.
 
+- shot_kind («Globo» / «Dejada», #209, #210; 06-12), from her own ball (where it bounced on the far court and
+  how long it flew, `court_metrics.shot_landing`; nothing about the opponent):
+    * «globo» when her ball flew ≥ 2.0 s from the contact to its bounce: a flight of t seconds rises about
+      g·t²/8 above the line from contact to bounce (2.0 s → 4.9 m; a rally ball flies 0.8-1.3 s, ≤ 2 m),
+      far above the ±0.3 m of the estimates;
+    * «dejada» when it bounced within 3.0 m beyond the net (y ≤ 14.885 m in her frame) at an average
+      horizontal speed ≤ 50 km/h (a short angle also lands short, but fast, near the sideline);
+    * «otro» when both are measured and neither holds; None when the bounce or the flight time is missing.
+  Both thresholds come from the definition (ITF: a lob goes high over the opponent, a drop shot dies near
+  the net), not fitted; F3Set's lob and drop labels measure them (validation.recall_eval.TECHNIQUES).
+
 `apply(d)` writes shot_angle and net_ball into a stroke of strokes.json (technique.classes); the fine pass
 calls it, and the report and the audit call it on strokes analysed before (without overwriting).
 """
@@ -65,6 +76,25 @@ LOW_LEVELS = ("rodilla",)
 HIGH_LEVELS = ("pecho-hombro", "por encima del hombro")
 NET_BALL_LEVELS = ("corta baja cerca de la red", "corta a media altura cerca de la red", "corta alta cerca de la red")
 ANGLE_LEVELS = ("angulado", "no angulado")
+LOB_FLIGHT_S = 2.0                   # her ball's flight, contact → bounce: apex ≈ g·t²/8 = 4.9 m above it
+DROP_BEYOND_NET_M = 3.0              # bounce at most this far beyond the net
+DROP_MAX_KMH = 50.0                  # average horizontal speed from contact to bounce
+SHOT_KIND_LEVELS = ("globo", "dejada", "otro")
+
+
+def shot_kind(shot_bounce, flight_s, speed_kmh) -> str | None:
+    """«globo» / «dejada» / «otro» from her own ball (module docstring); None without its bounce or flight."""
+    if shot_bounce is None or flight_s is None:
+        return None
+    try:
+        by, t = float(shot_bounce[1]), float(flight_s)
+    except (TypeError, ValueError, IndexError):  # esperado: a bounce without its two coordinates has no class
+        return None
+    if t >= LOB_FLIGHT_S:
+        return "globo"
+    if NET_Y < by <= NET_Y + DROP_BEYOND_NET_M and speed_kmh is not None and float(speed_kmh) <= DROP_MAX_KMH:
+        return "dejada"
+    return "otro"
 
 
 def angled_shot(court_pos, shot_bounce, shot_in) -> str | None:
@@ -130,7 +160,8 @@ def apply(d: dict, overwrite: bool = True) -> dict:
     m = d.get("metrics") or {}
     bti = m.get("bounce_to_impact_s")
     new = {"shot_angle": angled_shot(d.get("court_pos_m"), d.get("shot_bounce_m"), d.get("shot_in")),
-           "net_ball": net_ball(d.get("court_pos_m"), m.get("contact_height_pct"), None if bti is None else True)}
+           "net_ball": net_ball(d.get("court_pos_m"), m.get("contact_height_pct"), None if bti is None else True),
+           "shot_kind": shot_kind(d.get("shot_bounce_m"), d.get("impact_to_shot_bounce_s"), d.get("ball_speed_avg_kmh"))}
     if not overwrite and "contact_type" not in cl:
         # the fine pass computes it inside technique (with the shape of the swing at each shifted phase,
         # for its repeatability); here only for strokes analysed before that never had it
@@ -159,4 +190,6 @@ ASKED = {
     "Volea a media pista con golpe de fondo (#159)": ("contact_type", ("volea de fondo a media pista",)),
     "Volea fuera de la línea de saque": ("contact_type", ("volea fuera de la línea de saque", "volea de fondo a media pista")),
     "Botepronto / media volea: casos (#16)": ("contact_type", ("media volea",)),
+    "Globo (#209)": ("shot_kind", ("globo",)),
+    "Dejada (#210)": ("shot_kind", ("dejada",)),
 }

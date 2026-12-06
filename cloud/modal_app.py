@@ -472,6 +472,12 @@ def informe(tag: str = "informe") -> dict:
     root.mkdir(parents=True)
     for m in done:
         (root / m["id"]).symlink_to(DATA / "output" / m["id"], target_is_directory=True)
+    # 06-12 (M6): the F3Set reports next to the matches (the audit looks in <root>/../datasets/reports)
+    # and the queue's state (cola/app.json: what waits for the user, B7's «Nada pide revisión manual»)
+    for sub in ("datasets", "cola"):
+        ds = root.parent / sub
+        if (DATA / sub).is_dir() and not ds.exists():
+            ds.symlink_to(DATA / sub, target_is_directory=True)
     est = {"tag": tag, "estado": "en curso", "inicio": time.strftime("%Y-%m-%d %H:%M:%S"),
            "partidos": [m["id"] for m in done]}
     _save(run, est)
@@ -479,7 +485,8 @@ def informe(tag: str = "informe") -> dict:
     t0 = time.time()
     rc = {}
     with open(run / "log.txt", "a", encoding="utf-8") as lg:
-        for name, args in (("informe", ["report"]),
+        # 06-12 (B4): also the serve's report, whose coverage the audit reads («Cobertura del saque dicha en el informe»)
+        for name, args in (("informe", ["report"]), ("informe_saque", ["report", "--stroke", "overhead"]),
                            ("auditoria", ["audit", "--root", str(root), "--out", str(DATA / "output" / "auditoria")])):
             p = subprocess.run([sys.executable, "-m", "tennisbio.cli", *args], cwd="/repo", capture_output=True,
                                text=True, encoding="utf-8", errors="replace")
