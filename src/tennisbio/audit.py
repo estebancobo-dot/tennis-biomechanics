@@ -704,6 +704,11 @@ def f3set_precision_item(out_root: Path) -> dict:
     sm = (_latest_recall_summary(out_root) or ("", {}))[1].get("precision") or {}
     why = (f"; de {sm['predicted_in_points']} golpes suyos dentro de los puntos anotados, {sm.get('opponent_strokes', 0)} eran "
            f"golpes de la rival y {sm.get('other', 0)} no eran ningún golpe anotado" if sm.get("predicted_in_points") else "")
+    fk = (_latest_recall_summary(out_root) or ("", {}))[1].get("false_kinds") or {}
+    if fk:                      # 06-12: where they come from (recall_eval._false_kinds)
+        why += (f"; de los que no casan con ninguno suyo: {fk.get('hers_off_instant', 0)} a menos de 0,5 s de un golpe suyo "
+                f"(instante desplazado), {fk.get('no_hit_near', 0)} sin ningún golpe anotado a 0,5 s; hallados por: "
+                + ", ".join(f"{k} {v}" for k, v in (fk.get("by_source") or {}).items()))
     return _item(1, "Golpes", name, "ok" if p >= F3SET_PRECISION_MIN - 1e-9 else "falta",
                  f"precisión {p:.3f}, encontrados {found} de {gt} ({rec:.0%}) en {f}" + why)
 
@@ -873,7 +878,9 @@ def point_items(s: dict, f: str = "") -> list[dict]:
         det = (f"decidido en {k} de {oc['annotated']} golpes suyos anotados ({_pct(oc.get('coverage'))}); acuerdo "
                f"{_pct(oc.get('agreement'))}; " + ", ".join(f"{c}: recall {_pct(d.get('recall'))}, precisión "
                                                           f"{_pct(d.get('precision'))}" for c, d in (oc.get('by_class') or {}).items())
-               + f"; objetivo ≥ {F3SET_OUTCOME_MIN:.0%}" + sfx)
+               + f"; objetivo ≥ {F3SET_OUTCOME_MIN:.0%}"
+               + "".join(f"; de los {c} no reconocidos dijo: {_pairs(v)}" for c, v in (oc.get("missed") or {}).items() if v)
+               + sfx)
         st = "pocos datos" if k < F3SET_POINT_N else "ok" if (oc.get("agreement") or 0) >= F3SET_OUTCOME_MIN else "falta"
         out.append(_item(1, "Situaciones", "Ganador / error frente a F3Set (#187)", st, det))
         fo = oc.get("forced") or {}

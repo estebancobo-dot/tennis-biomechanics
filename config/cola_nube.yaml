@@ -491,3 +491,11 @@ trabajos:
   # 06-12: informe_17 still had the old rules: her first or second serve (#224, 5 % second serves) with the strongest
   # evidence first, and no groundstroke label on a serve (M6, read again from the saved F3Set rows); report-time, no GPU
   - {id: informe_18, accion: informe, donde: modal, tras: informe_17}
+  # 06-12 (#100, #244, M6, M7): the fine pass again from the caches of the 4 matches that keep them (medidas_cache4 started
+  # at 10:22 with the code before #100): the tip of the racket at the end of the backswing, a lost ball no longer «net»,
+  # what decided each outcome, no groundstroke class on a serve. F3Set again with the same code: the approach's measure,
+  # what was said of each missed winner / error and why, her strokes read as the report reads them. Then the audit
+  - {id: medidas_cache5, accion: medir, prueba: medidas, sondear: false, donde: modal, tras: informe_18,
+     partidos: "us-open-2026-r4-naomi-osaka-elena-rybakina,zheng-qinwen-elena-rybakina,elena-rybakina-jessica-pegula-miami-2026-quarter-final,zverev-alexander-sinner-jannik-indian-wells-2026-semi-final"}
+  - {id: f3set_m8, accion: medir, prueba: f3set, donde: modal, tras: informe_18}
+  - {id: informe_19, accion: informe, donde: modal, tras: medidas_cache5, espera_tambien: [f3set_m8]}

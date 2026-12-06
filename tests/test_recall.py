@@ -185,7 +185,9 @@ def test_summary_precision_and_identity():
     assert s["precision"]["predicted_in_points"] == 2 and s["precision"]["opponent_strokes"] == 1
     assert s["steps"]["identidad_equivocada"] == 1
     # 13-11: the false ones listed, so two runs can be compared stroke by stroke
-    assert s["false"] == [{"t": 3.0, "side": "far", "stroke": "forehand", "opponent": True}]
+    assert s["false"] == [{"t": 3.0, "side": "far", "stroke": "forehand", "opponent": True, "source": None,
+                           "nearest_s": 0.0, "nearest_who": "rival"}]
+    assert s["false_kinds"] == {"opponent": 1, "hers_off_instant": 0, "no_hit_near": 0, "by_source": {"—": 1}}
     idn = s["identity"]
     assert idn["strokes"]["right"] == 2 and idn["strokes"]["wrong"] == 1 and idn["strokes"]["lost_by_identity"] == 1
     assert idn["runs_by_cue"]["cambios de lado"] == {"runs": 2, "right": 1, "wrong": 1, "undecided": 0,
@@ -223,3 +225,17 @@ def test_filled_court_gaps_are_the_play_that_only_the_gap_fill_adds(tmp_path):
     assert R.in_filled_gap(gaps, 7.9, tol=0.2) is True                           # within the tolerance
     assert R.in_filled_gap(gaps, 25.0) is False                                  # not main camera: never play
     assert R.filled_court_gaps(tmp_path / "nada") is None and R.in_filled_gap(None, 1.0) is None
+
+
+
+def test_the_invented_strokes_say_where_they_come_from():
+    """06-12 (informe_16: 25 of her strokes matched no annotated hit): each says the nearest annotated hit and what found
+    it, so a hit of hers just outside the tolerance (its instant off) is told apart from an invented one."""
+    evs = [_ev(1.0), _ev(5.0), _ev(3.0, who="opponent", side="far")]
+    strokes = [{"t": 1.0, "side": "near", "stroke": "forehand", "impact_source": "ball+pose"},
+               {"t": 5.35, "side": "near", "stroke": "forehand", "impact_source": "audio+pose"},   # 0.35 s off: hers
+               {"t": 7.5, "side": "near", "stroke": "backhand", "impact_source": "pose"}]         # nothing near
+    s = R.summarize(R.attribute(evs, R.Outputs(main_shots=[(0, 12)], strokes=strokes)), evs, strokes, [(0, 10)], 0.2)
+    assert s["false_kinds"] == {"opponent": 0, "hers_off_instant": 1, "no_hit_near": 1,
+                                "by_source": {"audio+pose": 1, "pose": 1}}
+    assert [r["nearest_s"] for r in s["false"]] == [-0.35, -2.5]

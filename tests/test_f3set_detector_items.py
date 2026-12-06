@@ -154,3 +154,33 @@ def test_a_serve_is_never_a_slice_or_a_volley_in_the_saved_rows(tmp_path):
     assert bt["approach"]["measure"] == {"key": "recovery_dy_m", "annotated": [1.1, 2.0], "others": [0.25, 0.4, 0.57]}
     it = {i["name"]: i for i in technique_items({"by_technique": bt})}["Tipo de golpe frente a F3Set: subida a la red"]
     assert "recovery_dy_m en las anotadas: 1.1, 2" in it["detail"] and "0.25 / 0.4 / 0.57" in it["detail"]
+
+
+def test_the_outcomes_missed_say_what_was_read_and_why(tmp_path):
+    """M7 (informe_16: winner recall 2 %, error 53 %): of each annotated winner or error we missed, what the analysis said
+    and which reading decided it (outcome.BY), in the summary and in the audit."""
+    from tennisbio.audit import point_items
+    from tennisbio.validation.recall_eval import outcome_summary
+
+    def row(gt, ours, by):
+        return {"step": "encontrado", "outcome": gt, "pred_outcome": ours, "pred_outcome_by": by, "her_n": 2, "her_k": 2}
+    attr = ([row("winner", "rally", "sound")] * 6 + [row("winner", "rally", "opp_hit")] * 2 + [row("winner", None, None)] * 3
+            + [row("unforced-err", "rally", "sound")] * 4 + [row("in", "rally", "sound")] * 30)
+    oc = outcome_summary(attr)
+    assert oc["missed"]["winner"] == [["in (sound)", 6], ["sin decidir (—)", 3], ["in (opp_hit)", 2]]
+    assert oc["missed"]["error"] == [["in (sound)", 4]]
+    it = {i["name"]: i for i in point_items({"outcome": oc})}["Ganador / error frente a F3Set (#187)"]
+    assert "de los winner no reconocidos dijo: in (sound) 6" in it["detail"]
+
+
+def test_the_invented_strokes_breakdown_is_in_the_audit(tmp_path):
+    reports = tmp_path / "datasets" / "reports"
+    reports.mkdir(parents=True)
+    (reports / "recall_validation_detector_m8.json").write_text(json.dumps({"summary_valid": {
+        "total": {"recall": 0.9, "found": 466, "gt": 517}, "kind_confusion": CONF,
+        "precision": {"predicted_in_points": 500, "true": 466, "opponent_strokes": 9, "other": 25, "precision": 0.932},
+        "false_kinds": {"opponent": 9, "hers_off_instant": 15, "no_hit_near": 10, "by_source": {"ball+pose": 20}}}}),
+        encoding="utf-8")
+    from tennisbio.audit import f3set_precision_item
+    it = f3set_precision_item(tmp_path / "output")
+    assert "15 a menos de 0,5 s de un golpe suyo" in it["detail"] and "hallados por: ball+pose 20" in it["detail"]

@@ -2724,10 +2724,12 @@ def _fine_stroke(ctx, p, c, t0, wid, clip, side, run, used, court, score, onsets
         net_y = net_row(H_img)
     crossed = crossed_net(run.ball, r.impact_frame, run.fps, net_y, side) if net_y is not None else None
     b_t = None if d.get("impact_to_shot_bounce_s") is None else t_imp + d["impact_to_shot_bounce_s"]
+    why: dict = {}
     oc = shot_outcome(t_imp, d.get("shot_in"), b_t, None if ret is None else t0 + ret / run.fps,
-                      onsets, shot_end, crossed)
+                      onsets, shot_end, crossed, why=why)
     if oc is not None:
         d["outcome"] = oc
+        d["outcome_by"] = why.get("by")             # 06-12 (M7): what decided it, for the comparison with F3Set
     from .series import stroke_series
     ser = stroke_series(run.img, run.conf, run.boxes, run.sk, run.fps, run.height_px, r.impact_frame,
                         r.racket_track, run.ball, scale=run.height_t)

@@ -148,7 +148,7 @@ def _top(xs, n: int = 4) -> list[list]:
 
 # 06-12 (M7): the point around each found stroke. F3Set annotates every shot of the point and its outcome (in / winner /
 # forced-err / unforced-err): the rally length (#185) and winner / error, forced or not (#187), against the analysis
-POINT_KEYS = ("outcome", "shot_in_point", "shots_in_point", "intent")
+POINT_KEYS = ("outcome", "shot_in_point", "shots_in_point", "intent", "outcome_by")
 # 06-12 (informe_16: approach 2 of 9): the measures a technique label is decided from, kept with each found stroke so the
 # next run says where the annotated ones fall (numbers only): the approach is «moves_to_net», more than 1.5 m forward
 # in the second after her impact (footwork.recovery_dy_m), and where she hit it from (court y, m from her baseline)
@@ -193,11 +193,16 @@ def outcome_summary(attr: list[dict]) -> dict:
         tp = sum(gt(r) == c and ours(r) == c for r in known)
         per[c] = {"gt": sum(gt(r) == c for r in rows), "recall": _rate(tp, sum(gt(r) == c for r in known)),
                   "precision": _rate(tp, sum(ours(r) == c for r in known))}
+    # 06-12 (informe_16: winner recall 2 %, error 53 %): of each annotated outcome we missed, what we said and why
+    # (outcome.BY, the reading that decided it; «sin decidir» when nothing did)
+    missed = {c: _top(f"{OUTCOME_OURS.get(r.get('pred_outcome')) or 'sin decidir'} ({r.get('pred_outcome_by') or '—'})"
+                      for r in rows if gt(r) == c and OUTCOME_OURS.get(r.get("pred_outcome")) != c)
+              for c in ("error", "winner")}
     errs = [r for r in known if gt(r) == ours(r) == "error" and forced_by_situation(r.get("pred_intent")) is not None]
     forced_ok = sum(forced_by_situation(r["pred_intent"]) == (r["outcome"] == "forced-err") for r in errs)
     return {"annotated": len(rows), "known": len(known), "coverage": _rate(len(known), len(rows)),
             "agreement": _rate(sum(gt(r) == ours(r) for r in known), len(known)), "by_class": per,
-            "confusion": dict(sorted(conf.items())),
+            "confusion": dict(sorted(conf.items())), "missed": missed,
             "forced": {"errors": len(errs), "agree": forced_ok, "agreement": _rate(forced_ok, len(errs)),
                        "annotated_forced": sum(r["outcome"] == "forced-err" for r in errs)}}
 
@@ -401,6 +406,31 @@ def attribute(events: list[dict], out: Outputs, tol: float = 0.2, cand_tol: floa
     return res
 
 
+FALSE_NEAR_S = 0.5            # beyond the tolerance but within this: the same hit, its instant off
+
+
+def _nearest(x: dict, hers: list[dict], opp: list[dict]) -> dict:
+    """The annotated hit nearest a stroke of hers that matched none: seconds to it (+ after) and whose; what found it."""
+    best = min(((e["t"] - x["t"], who) for who, ev in (("ella", hers), ("rival", opp)) for e in ev),
+               key=lambda d: abs(d[0]), default=None)
+    out = {"source": x.get("impact_source")}
+    if best is not None:
+        out.update(nearest_s=round(float(best[0]), 2), nearest_who=best[1])
+    return out
+
+
+def _false_kinds(rows: list[dict], tol: float) -> dict:
+    """The strokes of hers that matched no annotated stroke of hers, by kind: the opponent's hit; one of hers just
+    outside the tolerance (its instant off); no annotated hit within FALSE_NEAR_S; and what found them (impact_source)."""
+    from collections import Counter
+    near = [r for r in rows if not r.get("opponent") and r.get("nearest_who") == "ella"
+            and abs(r.get("nearest_s") or 9) <= FALSE_NEAR_S]
+    far = [r for r in rows if not r.get("opponent") and r not in near
+           and not (r.get("nearest_s") is not None and abs(r["nearest_s"]) <= FALSE_NEAR_S)]
+    return {"opponent": sum(bool(r.get("opponent")) for r in rows), "hers_off_instant": len(near),
+            "no_hit_near": len(far), "by_source": dict(Counter(str(r.get("source") or "—") for r in rows).most_common(6))}
+
+
 def _rate(a: int, b: int):
     return None if not b else round(a / b, 3)
 
@@ -433,7 +463,10 @@ def summarize(attr: list[dict], events: list[dict], out_strokes: list[dict], spa
                       "other": len(rest) - len(opp_any), "precision": _rate(len(taken), len(inside))}
     # 13-11: which ones, so two runs can be compared stroke by stroke (v16 had 4 more than v15 and nothing said where)
     s["false"] = [{"t": round(float(x["t"]), 2), "side": x.get("side"), "stroke": x.get("stroke"),
-                   "opponent": any(x is y for y in opp_any)} for x in rest]
+                   "opponent": any(x is y for y in opp_any), **_nearest(x, hers, opp)} for x in rest]
+    # 06-12 (informe_16: 25 «no stroke annotated»): how far each one is from the nearest annotated hit and what found
+    # it, so the next fix aims at timing (a hit of hers just outside the tolerance), the opponent or an invented one
+    s["false_kinds"] = _false_kinds(s["false"], tol)
     # stroke kind of the found ones (overhead = serve or smash)
     conf = {}
     for r in attr:
@@ -571,7 +604,8 @@ def load_outputs(mdir: Path, hand: str = "right", window_log: Path | None = None
         _situations(s, overwrite=False)
     o.strokes = [{"t": s["match_time_s"], "side": s.get("side", "near"), "stroke": s.get("stroke"),
                   "classes": ((s.get("technique") or {}).get("classes")) or {},
-                  "outcome": s.get("outcome"), "shot_in_point": s.get("shot_in_point"),
+                  "outcome": s.get("outcome"), "outcome_by": s.get("outcome_by"), "shot_in_point": s.get("shot_in_point"),
+                  "impact_source": s.get("impact_source"),
                   "shots_in_point": s.get("shots_in_point"),
                   "intent": (((s.get("technique") or {}).get("classes")) or {}).get("intent"),
                   "recovery_dy_m": ((s.get("technique") or {}).get("footwork") or {}).get("recovery_dy_m"),
