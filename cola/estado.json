@@ -3180,7 +3180,7 @@
   }
  },
  "informe_18": {
-  "estado": "en_marcha",
+  "estado": "hecho",
   "donde": "modal",
   "llamada": "fc-01M95W1Q9VPR6YVNH456GDCZE4",
   "intentos": 1,
@@ -3189,6 +3189,39 @@
   "partido": "",
   "inicio": "2026-12-06 14:27",
   "ruta": "/runs/informe_18/estado.json",
-  "cpu": true
+  "cpu": true,
+  "fin": "2026-12-06 14:43",
+  "resultado": {
+   "estado": "hecho",
+   "coste_usd": 0.05,
+   "segundos": 623,
+   "codigos": {
+    "informe": 0,
+    "informe_saque": 0,
+    "auditoria": 0
+   }
+  }
+ },
+ "medidas_cache5": {
+  "estado": "en_marcha",
+  "donde": "modal",
+  "llamada": "fc-01M95WZPZS1Q4CB456GFREX7VK",
+  "intentos": 1,
+  "lanzado_ts": 1796568227.9412181,
+  "accion": "medir",
+  "partido": "",
+  "inicio": "2026-12-06 14:43",
+  "ruta": "/runs/medidas_cache5/estado.json"
+ },
+ "f3set_m8": {
+  "estado": "en_marcha",
+  "donde": "modal",
+  "llamada": "fc-01M95WZQ2ZFBXRYRGVKNF8EWTE",
+  "intentos": 1,
+  "lanzado_ts": 1796568227.9412181,
+  "accion": "medir",
+  "partido": "",
+  "inicio": "2026-12-06 14:43",
+  "ruta": "/runs/f3set_m8/estado.json"
  }
 }

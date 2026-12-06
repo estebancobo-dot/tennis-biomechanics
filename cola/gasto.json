@@ -120,7 +120,16 @@
     },
     "informe_18": {
      "estimado_usd": 0.15,
-     "llamada": "fc-01M95W1Q9VPR6YVNH456GDCZE4"
+     "llamada": "fc-01M95W1Q9VPR6YVNH456GDCZE4",
+     "coste_usd": 0.05
+    },
+    "medidas_cache5": {
+     "estimado_usd": 3.0,
+     "llamada": "fc-01M95WZPZS1Q4CB456GFREX7VK"
+    },
+    "f3set_m8": {
+     "estimado_usd": 4.0,
+     "llamada": "fc-01M95WZQ2ZFBXRYRGVKNF8EWTE"
     }
    }
   }
@@ -381,7 +390,7 @@
   "usadas_h": 0.0,
   "total_h": 30.0,
   "renueva": "2026-12-12 00:00:00",
-  "ts": 1796568012.504888
+  "ts": 1796568227.9412181
  },
  "aviso_ocioso_ts": 1796466844.7595596
 }
