@@ -85,7 +85,12 @@
     },
     "f3set_m6": {
      "estimado_usd": 4.0,
-     "llamada": "fc-01M94SN68MGGBC3V46NGMTG7BY"
+     "llamada": "fc-01M94SN68MGGBC3V46NGMTG7BY",
+     "coste_usd": 4.18
+    },
+    "informe_15": {
+     "estimado_usd": 0.15,
+     "llamada": "fc-01M953VTNS31VA7MJKJE1DPA6S"
     }
    }
   }
@@ -346,7 +351,7 @@
   "usadas_h": 0.0,
   "total_h": 30.0,
   "renueva": "2026-12-12 00:00:00",
-  "ts": 1796541593.8014305
+  "ts": 1796541888.0640607
  },
  "aviso_ocioso_ts": 1796466844.7595596
 }
