@@ -482,3 +482,9 @@ trabajos:
   # 06-12 (task #44): first only the probe: is each match's video still on the volume, and its windows' pose cached
   # with today's key? The recompute (sondear: false) is queued only after reading it
   - {id: medidas_sondeo, accion: medir, prueba: medidas, donde: modal}
+  # 06-12 (task #44, the probe read): Osaka, Zheng, Pegula and Sinner keep their windows' pose with today's key (the
+  # windows without one are those the ball ruled out, never posed): their measures again from the caches. Gauff and the
+  # final would pose every window again (no cache with today's key): not here
+  - {id: medidas_cache4, accion: medir, prueba: medidas, sondear: false, donde: modal,
+     partidos: "us-open-2026-r4-naomi-osaka-elena-rybakina,zheng-qinwen-elena-rybakina,elena-rybakina-jessica-pegula-miami-2026-quarter-final,zverev-alexander-sinner-jannik-indian-wells-2026-semi-final"}
+  - {id: informe_17, accion: informe, donde: modal, tras: medidas_cache4, espera_tambien: [informe_16]}

@@ -24,6 +24,9 @@ def test_identity_warns_when_undecided_cues_disagree_or_she_is_only_at_one_end()
     assert it["status"] == "aviso" and "golpes en un lado" in it["detail"]
     assert A.identity_item("m", None, (180, 106))["status"] == "aviso"
     assert A.identity_item("m", SUMM, None)["status"] == "aviso"
+    # 06-12: 319 of 337 runs (94.7 %) read «95% < 95%»: a share that rounds to its target gets one decimal
+    it = A.identity_item("m", {**SUMM, "runs": 337, "decided": 319}, (180, 106))
+    assert it["status"] == "aviso" and "planos decididos 94.7% < 95%" in it["detail"] and "(94.7%;" in it["detail"]
 
 
 def test_sides_from_the_item_fields_or_its_text():

@@ -877,6 +877,12 @@ def _pct(x) -> str:
     return "—" if x is None else f"{x:.0%}"
 
 
+def _vs(x: float, target: float) -> str:
+    """A share next to its target: one decimal when the whole percent would read as the target while it is not
+    (06-12: «planos decididos 95% < 95%» was 94.7%)."""
+    return f"{x:.1%}" if round(x * 100) == round(target * 100) and abs(x - target) > 1e-9 else f"{x:.0%}"
+
+
 # --- package B4 (08-11): the requests that had no check of their own on the outputs --------------------------------
 # #23 (follow her across the changes of ends) was checked only by «golpes analizados» (any stroke analysed), #205
 # (about 400 strokes with the 4 matches) and #155 were FALTA with no rule, #219 (far end counted and measured) borrowed
@@ -947,7 +953,7 @@ def identity_item(match: str, summ: dict | None, sides: tuple[int, int] | None) 
     same = (summ.get("clothes") or {}).get("same_game_same")
     bad = []
     if decided < IDENTITY_DECIDED_MIN - 1e-9:
-        bad.append(f"planos decididos {decided:.0%} < {IDENTITY_DECIDED_MIN:.0%}")
+        bad.append(f"planos decididos {_vs(decided, IDENTITY_DECIDED_MIN)} < {IDENTITY_DECIDED_MIN:.0%}")
     # 11-11: when the clothes do not tell the two players apart (both in white) their agreement with the end changes
     # says nothing; the end changes and the user's click decide, and only the runs decided count
     alike = ((summ.get("clothes") or {}).get("check") or {}).get("distinguishable") is False
@@ -967,7 +973,7 @@ def identity_item(match: str, summ: dict | None, sides: tuple[int, int] | None) 
         if low < ENDS_SHARE_MIN - 1e-9:
             bad.append(f"golpes en un lado {low:.0%} < {ENDS_SHARE_MIN:.0%}")
     return _item(1, "Golpes", name, "aviso" if bad else "ok",
-                 f"{summ.get('decided', 0)} de {runs} planos decididos ({decided:.0%}; objetivo ≥ {IDENTITY_DECIDED_MIN:.0%})"
+                 f"{summ.get('decided', 0)} de {runs} planos decididos ({_vs(decided, IDENTITY_DECIDED_MIN)}; objetivo ≥ {IDENTITY_DECIDED_MIN:.0%})"
                  + ("" if agree is None else f"; cambios de lado del marcador y ropa de acuerdo en {summ.get('agree')} de "
                     f"{both} planos con las dos señales ({agree:.0%}; objetivo ≥ {IDENTITY_AGREE_MIN:.0%})")
                  + ("" if same is None else f"; misma ropa dentro de un juego {same:.0%} (objetivo ≥ "
