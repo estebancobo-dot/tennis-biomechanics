@@ -2041,6 +2041,8 @@ PETITIONS.update({
     189: r"2\. Cuerpo · Mirada$|^Medida · footwork\.split_landing_vs_opp_s · ",
     224: r"^Primer o segundo saque \(#224\)",
     198: r"^Tiempo entre puntos \(rutina\) bajo presión \(#198\)",
+    # the 3D turn against CalTennis' multi-view reference (#309); the 2D turn from the TV view has none yet
+    254: r"^Modelo candidato medido: mag3d|^Modelo en uso: giro 3D",
     # only the side view of her practice videos shows them (practice.side_metrics); the matrix rows say how many
     196: r"Codo por delante de la cadera en el impacto \(vista lateral\)|Inclinación del tronco en la espera \(vista lateral\)",
     216: _measures(r"Codo al terminar|Terminación «hacia adelante»|Forma del armado", "finish.elbow_dom_vs_shoulder",
