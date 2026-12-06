@@ -93,7 +93,13 @@ TECHNIQUES = {
 def technique_summary(attr: list[dict]) -> dict:
     """Per annotated technique of hers: annotated, found, recall; among the found, how many the analysis labels the
     same (agreement) and how many strokes of other techniques it labels as this one (false labels). «labels»: False
-    when the analysis has no such label (the screen says it is not classified)."""
+    when the analysis has no such label (the screen says it is not classified). The labels as the report shows them:
+    an overhead keeps no groundstroke class (situations.GROUNDSTROKE_ONLY), also in rows saved before 06-12."""
+    from ..situations import GROUNDSTROKE_ONLY
+
+    attr = [r if r.get("pred_stroke") != "overhead" else
+            {**r, "pred_classes": {k: v for k, v in (r.get("pred_classes") or {}).items() if k not in GROUNDSTROKE_ONLY}}
+            for r in attr]
     found = [r for r in attr if r["step"] == "encontrado"]
     out = {}
     for k, (name, is_t, says) in TECHNIQUES.items():
@@ -110,8 +116,20 @@ def technique_summary(attr: list[dict]) -> dict:
             d["false_from"] = _top(_label(r) for r in found if not is_t(r) and says(r))
             d["false_said"] = _top(_said(r) for r in found if not is_t(r) and says(r))
             d["missed_as"] = _top(_said(r) for r in hit if not says(r))
+        if k in DIAG_OF:                         # the measure behind the label: the annotated ones against the rest
+            key = f"pred_{DIAG_OF[k]}"
+            d["measure"] = {"key": DIAG_OF[k], "annotated": sorted(r[key] for r in hit if _isnum(r.get(key))),
+                            "others": _quartiles([r[key] for r in found if not is_t(r) and _isnum(r.get(key))])}
         out[k] = d
     return out
+
+
+def _isnum(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def _quartiles(xs: list) -> list | None:
+    return [round(float(v), 2) for v in np.percentile(xs, [25, 50, 75])] if len(xs) >= 4 else None
 
 
 def _label(e: dict) -> str:
@@ -131,6 +149,11 @@ def _top(xs, n: int = 4) -> list[list]:
 # 06-12 (M7): the point around each found stroke. F3Set annotates every shot of the point and its outcome (in / winner /
 # forced-err / unforced-err): the rally length (#185) and winner / error, forced or not (#187), against the analysis
 POINT_KEYS = ("outcome", "shot_in_point", "shots_in_point", "intent")
+# 06-12 (informe_16: approach 2 of 9): the measures a technique label is decided from, kept with each found stroke so the
+# next run says where the annotated ones fall (numbers only): the approach is «moves_to_net», more than 1.5 m forward
+# in the second after her impact (footwork.recovery_dy_m), and where she hit it from (court y, m from her baseline)
+DIAG_KEYS = ("recovery_dy_m", "court_y_m")
+DIAG_OF = {"approach": "recovery_dy_m"}
 OUTCOME_OURS = {"out": "error", "net": "error", "winner": "winner", "rally": "in"}
 OUTCOME_GT = {"in": "in", "winner": "winner", "forced-err": "error", "unforced-err": "error"}
 
@@ -335,7 +358,7 @@ def attribute(events: list[dict], out: Outputs, tol: float = 0.2, cand_tol: floa
             s = out.strokes[matched[i]]
             res.append({**info, "step": "encontrado", "pred_stroke": s.get("stroke"), "dt": round(s["t"] - t, 3),
                         "pred_classes": {k: v for k, v in (s.get("classes") or {}).items() if k in TECHNIQUE_KEYS},
-                        **{f"pred_{k}": s.get(k) for k in POINT_KEYS}})
+                        **{f"pred_{k}": s.get(k) for k in POINT_KEYS + DIAG_KEYS}})
             continue
         if i in doubt:
             s = out.doubtful[doubt[i]]
@@ -540,12 +563,20 @@ def load_outputs(mdir: Path, hand: str = "right", window_log: Path | None = None
     o.cands = rd("candidates.json") or []
     # 06-12 (M6): with its classes, to judge each annotated technique (slice, volley, return…) against ours
     # 06-12 (M7): and its outcome, its place in the point and the situation (winner / error, rally length)
+    every = rd("strokes.json") or []
+    from ..rally_links import link_all
+    from ..situations import apply as _situations
+    link_all(every, mdir)                       # as report.collect: #176, #244, #224, #198
+    for s in every:
+        _situations(s, overwrite=False)
     o.strokes = [{"t": s["match_time_s"], "side": s.get("side", "near"), "stroke": s.get("stroke"),
                   "classes": ((s.get("technique") or {}).get("classes")) or {},
                   "outcome": s.get("outcome"), "shot_in_point": s.get("shot_in_point"),
                   "shots_in_point": s.get("shots_in_point"),
-                  "intent": (((s.get("technique") or {}).get("classes")) or {}).get("intent")}
-                 for s in rd("strokes.json") or []]
+                  "intent": (((s.get("technique") or {}).get("classes")) or {}).get("intent"),
+                  "recovery_dy_m": ((s.get("technique") or {}).get("footwork") or {}).get("recovery_dy_m"),
+                  "court_y_m": (s.get("court_pos_m") or [None, None])[1]}
+                 for s in every]
     o.doubtful = [{"t": s["match_time_s"], "side": s.get("side", "near"), "stroke": s.get("stroke")}
                   for s in rd("strokes_doubtful.json") or []]
     o.errors = [e["t"] for e in rd("strokes_errores.json") or []]

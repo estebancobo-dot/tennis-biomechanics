@@ -233,13 +233,15 @@ def audit(match_dirs: list[Path], report_dir: Path | None, stroke: str = "foreha
 
     strokes, manifests, errors = [], {}, 0
     serves: list[dict] = []
+    gaps: list[float] = []
     for d in match_dirs:
         f = _mf.at(d, "strokes.json")
         if f.exists():
             every = json.loads(f.read_text(encoding="utf-8"))
-            from .rally_links import link_all
+            from .rally_links import link_all, serve_gaps
             link_all(every, d)                     # #176, #244, #224: as the report does, before keeping one stroke type
             serves += [s for s in every if s.get("stroke") == "overhead"]
+            gaps += serve_gaps(every)
             strokes += [s for s in every if s.get("stroke") == stroke]
         if (_mf.at(d, "manifest.json")).exists():
             manifests[d.name] = json.loads((_mf.at(d, "manifest.json")).read_text(encoding="utf-8"))
@@ -356,7 +358,7 @@ def audit(match_dirs: list[Path], report_dir: Path | None, stroke: str = "foreha
         items.append(_item(1, "Situaciones", label, "falta", why))
     items += situation_items(near, MIN_N)
     items += [audio_item(near, manifests), court_distance_item(near, report_dir), takeback_bounce_item(), checks_follow_her_item(),
-              point_outcome_item(strokes), serve_order_item(serves), between_points_item(serves)]
+              point_outcome_item(strokes), serve_order_item(serves, gaps), between_points_item(serves)]
     for label, fk in VARIANTS_ASKED.items():
         if not fk:
             items.append(_item(1, "Situaciones", label, "falta",
@@ -808,6 +810,16 @@ def _pairs(xs: list) -> str:
     return ", ".join(f"{k} {n}" for k, n in xs)
 
 
+def _measure_text(m: dict | None) -> str:
+    """The measure a label is decided from (recall_eval.DIAG_OF): its values in the annotated strokes and the
+    quartiles in the rest, so a threshold is moved on her own numbers, never by eye."""
+    if not m or not m.get("annotated"):
+        return ""
+    q = m.get("others")
+    return (f"; {m['key']} en las anotadas: {', '.join(f'{v:g}' for v in m['annotated'])}"
+            + (f"; en las demás (cuartiles): {q[0]:g} / {q[1]:g} / {q[2]:g}" if q else ""))
+
+
 def technique_items(s: dict, f: str = "") -> list[dict]:
     """M6 (06-12): per technique F3Set annotates (serve, return, slice, volley, smash, lob, drop), her strokes found
     and how many the analysis labels the same, with the strokes of other techniques it labels so. A technique the
@@ -826,6 +838,7 @@ def technique_items(s: dict, f: str = "") -> list[dict]:
                 + (f"; las etiquetas falsas eran (F3Set): {_pairs(d['false_from'])}" if d.get("false_from") else "")
                 + (f"; en ellas el análisis dijo: {_pairs(d['false_said'])}" if d.get("false_said") else "")
                 + (f"; de las no reconocidas dijo: {_pairs(d['missed_as'])}" if d.get("missed_as") else "")
+                + _measure_text(d.get("measure"))
                 + (f" ({f})" if f else ""))
         if (d.get("gt") or 0) < F3SET_TECHNIQUE_N or not d.get("found"):
             st = "pocos datos"
@@ -1613,14 +1626,27 @@ def point_outcome_item(strokes: list[dict]) -> dict:
 SERVE2_SHARE = (0.15, 0.5)
 
 
-def serve_order_item(serves: list[dict]) -> dict:
+def serve_order_item(serves: list[dict], gaps: list[float] | None = None) -> dict:
     """#224 (06-12): her first or second serve (rally_links.serve_order: her serves in order, the scoreboard and the
-    ball). No annotated truth: coherence, the share of second serves inside what serving at her level gives."""
+    ball). No annotated truth: coherence, the share of second serves inside what serving at her level gives; with
+    the rule that decided each one and how the gaps between her serves fall (rally_links.serve_gaps: a fault and her
+    second serve short, a played point long), so a wrong bound shows in her own matches."""
+    from collections import Counter
+
+    from .rally_links import SECOND_GAP_S
+
     name = "Primer o segundo saque (#224)"
     cl = [((s.get("technique") or {}).get("classes") or {}).get("serve_order") for s in serves]
     first, second = cl.count("primer saque"), cl.count("segundo saque")
     n = first + second
     det = f"{n} de {len(serves)} saques con su orden: {first} primeros y {second} segundos"
+    rules = Counter(s.get("serve_order_rule") for s in serves if s.get("serve_order_rule"))
+    if rules:
+        det += "; decididos por: " + ", ".join(f"{k} {v}" for k, v in rules.most_common())
+    if gaps:
+        short = sum(g <= SECOND_GAP_S for g in gaps)
+        det += (f"; entre dos saques suyos seguidos en el mismo lado, sin golpe suyo en medio: {short} a ≤{SECOND_GAP_S:.0f} s "
+                f"y {len(gaps) - short} a más (4-30 s)")
     if n < POINT_AGREE_N:
         return _item(3, "Situaciones", name, "pocos datos", det)
     share = second / n

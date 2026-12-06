@@ -198,3 +198,41 @@ def test_the_time_between_points_is_a_serve_metric_compared_under_pressure():
     same = between_points_item(calm + [sv(18.0 + 0.1 * i, True) for i in range(20)])
     assert "ninguna diferencia más allá de la incertidumbre" in same["detail"]
     assert between_points_item(calm)["status"] == "pocos datos"
+
+
+def test_the_strongest_evidence_decides_her_serve_order_and_its_rule_is_kept():
+    """informe_16 (5 % second serves): a fault the opponent hit back reads «rally»; the same score read at both serves
+    says second serve before the ball does. A shot of hers in between says the point was played. With no reading, her
+    serve 4-12 s after another at the same end is her second (an ace before it is not a fault)."""
+    from tennisbio.rally_links import serve_order
+
+    a, b = _serve(100.0, outcome="rally"), _serve(112.0, k=2, n=2)          # returned fault, then her second serve
+    assert serve_order([a, b], [_reading(98.0), _reading(110.0)]) == 2
+    assert b["technique"]["classes"]["serve_order"] == "segundo saque" and b["serve_order_rule"] == "mismo marcador"
+    a, b = _serve(100.0, outcome="out"), _serve(110.0)
+    fh = {"match_time_s": 103.0, "stroke": "forehand", "shot_in_point": 3, "side": "near"}
+    assert serve_order([a, fh, b]) == 1                                      # she played the point in between
+    assert b["technique"]["classes"]["serve_order"] == "primer saque" and b["serve_order_rule"] == "jugó el punto"
+    a, b = _serve(100.0, outcome="net"), _serve(108.0, k=2, n=2)            # no reading: the gap alone
+    assert serve_order([a, b]) == 2 and b["serve_order_rule"] == "intervalo corto"
+    assert [s["technique"]["classes"]["serve_order"] for s in (a, b)] == ["primer saque", "segundo saque"]
+    a, b = _serve(100.0, outcome="winner"), _serve(108.0)                   # an ace is no fault
+    assert serve_order([a, b]) == 1 and b["technique"]["classes"]["serve_order"] == "primer saque"
+    a, b = _serve(100.0, outcome="net"), _serve(115.0)                      # longer than 12 s, nothing else known
+    assert serve_order([a, b]) == 0
+    a, b, c = _serve(100.0, outcome="net"), _serve(108.0, outcome="net"), _serve(116.0)  # never a third serve
+    assert serve_order([a, b, c]) == 2 and "serve_order" not in c["technique"]["classes"]
+
+
+def test_the_gaps_between_her_serves_and_the_rules_are_in_the_audit():
+    from tennisbio.audit import serve_order_item
+    from tennisbio.rally_links import serve_gaps
+
+    fh = {"match_time_s": 123.0, "stroke": "forehand", "shot_in_point": 3, "side": "near"}
+    rows = [_serve(100.0), _serve(108.0), _serve(120.0), fh, _serve(140.0), _serve(150.0, side="far"), _serve(190.0)]
+    assert serve_gaps(rows) == [8.0, 12.0]                 # 120→140 has her shot, 140→150 changes end, 150→190 > 30 s
+    sv = [{"stroke": "overhead", "serve_order_rule": "intervalo corto",
+           "technique": {"classes": {"serve_order": "segundo saque"}}}] * 3
+    it = serve_order_item(sv + [{"stroke": "overhead", "technique": {"classes": {"serve_order": "primer saque"}}}] * 30,
+                          [8.0, 9.0, 25.0])
+    assert "intervalo corto 3" in it["detail"] and "2 a ≤12 s y 1 a más" in it["detail"]

@@ -150,19 +150,34 @@ def groundstroke_swing(classes: dict, finish_wrist_vs_shoulder) -> bool | None:
     return not (fin in SHORT_FINISH and finish_wrist_vs_shoulder < FINISH_SHOULDER_PCT)
 
 
+# 06-12 (M6, informe_16): what describes a groundstroke and not a serve or a smash: the path of the swing (topspin or
+# slice, the hand's rise before contact) and the volley or half volley. Her serves came out «cortado» (the racket comes
+# down onto the ball) and «volea» (no bounce on her side): 17 of the 22 false slices and 17 of the 21 false volleys
+GROUNDSTROKE_ONLY = ("swing", "contact_type")
+
+
+def drop_groundstroke_only(stroke: str | None, classes: dict) -> int:
+    """Removes from an overhead's classes (serve or smash) those that describe a groundstroke. Returns how many."""
+    if stroke != "overhead" or not classes:
+        return 0
+    return sum(classes.pop(k, None) is not None for k in GROUNDSTROKE_ONLY)
+
+
 def apply(d: dict, overwrite: bool = True) -> dict:
     """Writes the situation classes into a stroke of strokes.json (technique.classes) and returns them.
-    overwrite=False (report, audit on older outputs): a class already there is kept."""
+    overwrite=False (report, audit on older outputs): a class already there is kept. An overhead never keeps a
+    groundstroke's class (GROUNDSTROKE_ONLY), also in outputs written before 06-12."""
     tech = d.get("technique")
     if tech is None:
         return {}
     cl = tech.setdefault("classes", {})
+    drop_groundstroke_only(d.get("stroke"), cl)
     m = d.get("metrics") or {}
     bti = m.get("bounce_to_impact_s")
     new = {"shot_angle": angled_shot(d.get("court_pos_m"), d.get("shot_bounce_m"), d.get("shot_in")),
            "net_ball": net_ball(d.get("court_pos_m"), m.get("contact_height_pct"), None if bti is None else True),
            "shot_kind": shot_kind(d.get("shot_bounce_m"), d.get("impact_to_shot_bounce_s"), d.get("ball_speed_avg_kmh"))}
-    if not overwrite and "contact_type" not in cl:
+    if not overwrite and "contact_type" not in cl and d.get("stroke") != "overhead":
         # the fine pass computes it inside technique (with the shape of the swing at each shifted phase,
         # for its repeatability); here only for strokes analysed before that never had it
         new["contact_type"] = contact_type(

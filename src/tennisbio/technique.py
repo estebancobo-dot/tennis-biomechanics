@@ -962,6 +962,8 @@ def stroke_technique(img: np.ndarray, conf: np.ndarray, sk: Skeleton, fps: float
             c["stance_role"] = (f"{st_} defensivo" if st_ in ("abierto", "semiabierto") and fast_run else
                                 f"{st_} de ataque" if c.get("intent") == "ataque" or st_ in ("neutro", "cerrado") else
                                 f"{st_} neutro")
+    from .situations import drop_groundstroke_only
+    drop_groundstroke_only(stroke, c)               # 06-12 (M6): a serve or a smash is not topspin, slice or a volley
     if feet_check:
         out["feet_check"] = feet_check
     return out

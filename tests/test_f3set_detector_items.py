@@ -131,3 +131,26 @@ def test_the_techniques_are_recomputed_from_the_saved_rows(tmp_path):
     assert "otros 0 golpes con esa etiqueta" in by["Tipo de golpe frente a F3Set: remate"]["detail"]
     assert "0 de 0 anotados" in by["Tipo de golpe frente a F3Set: volea"]["detail"]          # the excluded match is out
     assert "25 de 30 anotados" in by["Tipo de golpe frente a F3Set: subida a la red"]["detail"]
+
+
+def test_a_serve_is_never_a_slice_or_a_volley_in_the_saved_rows(tmp_path):
+    """informe_16: 17 of the 22 false slices and 17 of the 21 false volleys were her serves («overhead: swing cortado»,
+    «contact_type volea fuera de la línea de saque»). The comparison reads the labels as the report shows them, also
+    from the rows saved before 06-12; the approach's measure says where the annotated ones fall."""
+    from tennisbio.audit import technique_items
+    from tennisbio.validation.recall_eval import technique_summary
+
+    def row(shot, tech, stroke, dy=None, approach=None, **cl):
+        return {"shot": shot, "technique": tech, "step": "encontrado", "pred_stroke": stroke, "pred_classes": cl,
+                "pred_recovery_dy_m": dy, "approach": approach}
+
+    attr = ([row("serve", "-", "overhead", swing="cortado (de arriba abajo)", contact_type="volea fuera de la línea de saque")] * 17
+            + [row("stroke", "slice", "backhand", swing="cortado (de arriba abajo)")] * 6
+            + [row("stroke", "gs", "forehand", dy=v) for v in (0.1, 0.3, 0.5, 0.8)]
+            + [row("stroke", "gs", "forehand", dy=v, approach=True) for v in (1.1, 2.0)])
+    bt = technique_summary(attr)
+    assert bt["slice"]["false_labels"] == 0 and bt["slice"]["precision"] == 1.0
+    assert bt["volley"]["false_labels"] == 0
+    assert bt["approach"]["measure"] == {"key": "recovery_dy_m", "annotated": [1.1, 2.0], "others": [0.25, 0.4, 0.57]}
+    it = {i["name"]: i for i in technique_items({"by_technique": bt})}["Tipo de golpe frente a F3Set: subida a la red"]
+    assert "recovery_dy_m en las anotadas: 1.1, 2" in it["detail"] and "0.25 / 0.4 / 0.57" in it["detail"]

@@ -329,3 +329,21 @@ def test_how_to_check_never_fixes_a_direction_her_value_may_contradict():
     from tennisbio.audit import checks_follow_her_item
     it = checks_follow_her_item()
     assert it["status"] == "ok" and "#211" in it["name"]
+
+
+def test_a_serve_or_smash_never_keeps_a_groundstroke_class():
+    """M6 (informe_16): her serves came out «cortado» (the racket comes down onto the ball) and «volea» (no bounce on her
+    side) against F3Set. An overhead loses both classes, in old outputs too, and never gets a contact type added."""
+    from tennisbio.situations import GROUNDSTROKE_ONLY, apply, drop_groundstroke_only
+
+    assert set(GROUNDSTROKE_ONLY) == {"swing", "contact_type"}
+    sv = {"stroke": "overhead", "court_pos_m": [0.0, 7.0], "impact_source": "ball+pose", "metrics": {"contact_height_pct": 120},
+          "technique": {"classes": {"swing": "cortado (de arriba abajo)", "contact_type": "volea", "intent": "neutra"}}}
+    apply(sv, overwrite=False)
+    cl = sv["technique"]["classes"]
+    assert "swing" not in cl and "contact_type" not in cl and cl["intent"] == "neutra"
+    fh = {"stroke": "forehand", "technique": {"classes": {"swing": "liftado (de abajo arriba)", "contact_type": "tras el bote"}}}
+    apply(fh, overwrite=False)
+    assert fh["technique"]["classes"]["swing"].startswith("liftado") and fh["technique"]["classes"]["contact_type"]
+    assert drop_groundstroke_only("forehand", {"swing": "plano"}) == 0
+    assert drop_groundstroke_only("overhead", {"swing": "plano", "contact_type": "volea"}) == 2

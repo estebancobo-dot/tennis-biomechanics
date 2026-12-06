@@ -121,38 +121,80 @@ def _score_near(readings: list[dict], t: float):
     return repr(best["games"]), repr(best["points"])
 
 
+# 06-12 (informe_16): from a fault to her second serve she only picks a ball and bounces it; between points the 25 s
+# rule and the walk back. A serve of hers this soon after another at the same end, with no shot of hers in between, is
+# her second serve; the audit shows how the gaps fall (serve_order_item) so the bound is checked on her own matches
+SECOND_GAP_S = 12.0
+SERVE_RULES = {"jugó el punto": "a shot of hers between both serves: the point was played",
+               "mismo marcador": "the same score read at both serves",
+               "marcador distinto": "a different score read at both serves",
+               "intervalo corto": f"4-{SECOND_GAP_S:.0f} s after her serve at the same end",
+               "saque anterior jugado": "the serve before was played (its ball: rally or winner)"}
+
+
 def serve_order(rows: list[dict], readings: list[dict] | None = None) -> int:
-    """#224: her first or second serve (technique.classes.serve_order, never overwritten), from her serves in time
-    order, each against the one before it (the broadcast shows no «2nd serve» banner to read):
-      - the one before was played (outcome «rally» or «winner», within 2 min): this one starts a new point, a first serve;
+    """#224: her first or second serve (technique.classes.serve_order, never overwritten; the rule that decided it in
+    serve_order_rule), from her serves in time order, each against the one before it (the broadcast shows no
+    «2nd serve» banner to read). The strongest evidence first:
+      - a shot of hers between both (not a serve): the point was played, this one is a first serve;
       - 4-30 s after the one before, at the same end, with the same score read on the scoreboard at both (games and
-        points, each read within 6 s of its serve), and that one not a second serve already: a fault and then her
-        second serve (that one is her first);
-      - a different score read at both: a first serve. Anything else stays unknown (no fresh reading, no serve before).
+        points, each read within 6 s of its serve): a fault and then her second serve (that one is her first);
+      - a different score read at both: a first serve;
+      - 4-12 s after the one before at the same end (SECOND_GAP_S), that one not an ace: her second serve;
+      - the one before was played (outcome «rally» or «winner», within 2 min): a first serve.
+    A serve after one that is already a second serve is never a second one. Anything else stays unknown.
     readings: the match's scoreboard readings (score.json). Returns how many classes were set."""
     readings = readings or []
-    serves = sorted((r for r in rows if _is_serve(r) and _num(r.get("match_time_s"))), key=lambda r: r["match_time_s"])
+    timed = sorted((r for r in rows if _num(r.get("match_time_s"))), key=lambda r: r["match_time_s"])
+    serves = [r for r in timed if _is_serve(r)]
 
-    def put(s, v) -> int:
+    def put(s, v, rule) -> int:
         cl = s.setdefault("technique", {}).setdefault("classes", {})
         if "serve_order" in cl:
             return 0
         cl["serve_order"] = v
+        s["serve_order_rule"] = rule
         return 1
+
+    def order(s):
+        return ((s.get("technique") or {}).get("classes") or {}).get("serve_order")
+
+    def second(prev, b, rule) -> int:
+        if order(prev) == "segundo saque":
+            return 0
+        return put(b, "segundo saque", rule) + put(prev, "primer saque", rule)
 
     n = 0
     for prev, b in zip(serves, serves[1:]):
-        dt = b["match_time_s"] - prev["match_time_s"]
-        kb, kp = _score_near(readings, b["match_time_s"]), _score_near(readings, prev["match_time_s"])
-        if prev.get("outcome") in ("rally", "winner") and dt <= 120:
-            n += put(b, "primer saque")
-        elif (SERVE_GAP_S[0] <= dt <= SERVE_GAP_S[1] and prev.get("side", "near") == b.get("side", "near")
-              and kb is not None and kb == kp):
-            if ((prev.get("technique") or {}).get("classes") or {}).get("serve_order") != "segundo saque":
-                n += put(b, "segundo saque") + put(prev, "primer saque")
+        t0, t1 = prev["match_time_s"], b["match_time_s"]
+        dt = t1 - t0
+        same_end = prev.get("side", "near") == b.get("side", "near")
+        kb, kp = _score_near(readings, t1), _score_near(readings, t0)
+        if any(t0 + GAP_S[0] < r["match_time_s"] < t1 - GAP_S[0] and not _is_serve(r) for r in timed):
+            n += put(b, "primer saque", "jugó el punto")
+        elif SERVE_GAP_S[0] <= dt <= SERVE_GAP_S[1] and same_end and kb is not None and kb == kp:
+            n += second(prev, b, "mismo marcador")
         elif kb is not None and kp is not None and kb != kp:
-            n += put(b, "primer saque")
+            n += put(b, "primer saque", "marcador distinto")
+        elif SERVE_GAP_S[0] <= dt <= SECOND_GAP_S and same_end and prev.get("outcome") != "winner":
+            n += second(prev, b, "intervalo corto")
+        elif prev.get("outcome") in ("rally", "winner") and dt <= 120:
+            n += put(b, "primer saque", "saque anterior jugado")
     return n
+
+
+def serve_gaps(rows: list[dict]) -> list[float]:
+    """Seconds from each serve of hers to her next one at the same end with no shot of hers in between (4-30 s): a
+    fault and her second serve fall short, a played point (an ace, a return missed) long. For the audit."""
+    timed = sorted((r for r in rows if _num(r.get("match_time_s"))), key=lambda r: r["match_time_s"])
+    serves = [r for r in timed if _is_serve(r)]
+    out = []
+    for prev, b in zip(serves, serves[1:]):
+        t0, t1 = prev["match_time_s"], b["match_time_s"]
+        if (SERVE_GAP_S[0] <= t1 - t0 <= SERVE_GAP_S[1] and prev.get("side", "near") == b.get("side", "near")
+                and not any(t0 + GAP_S[0] < r["match_time_s"] < t1 - GAP_S[0] and not _is_serve(r) for r in timed)):
+            out.append(round(t1 - t0, 1))
+    return out
 
 
 PAUSE_S = (5.0, 60.0)
