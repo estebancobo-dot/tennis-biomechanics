@@ -55,6 +55,9 @@ METRICS = {
     "trophyTilt": ("body", "Inclinación de hombros en el trofeo", "saque: + hombro del brazo de lanzamiento más alto", "°", 0, 5, 3, "serve_shoulder_tilt_trophy_deg"),
     "toss": ("body", "Brazo de lanzamiento", "saque: altura de la mano en el trofeo, % de altura", "%", 0, 4, 3, "serve_toss_arm_height_pct"),
     "landing": ("feet", "Aterrizaje", "saque: m dentro de la pista tras el impacto", "m", 2, 0.15, 3, None),
+    # #198 (06-12): her routine between points, from the cheap pass's hits (rally_links.time_before_serve)
+    "pause": ("feet", "Tiempo entre puntos", "saque: s del último golpe del punto anterior a su primer saque", "s", 1, 0.5, 2,
+              "time_before_serve_s"),
     "shotDepth": ("feet", "Profundidad de su golpe", "m desde la línea de fondo rival al bote (− = larga)", "m", 1, 0.3, 3, None),
     "ballKmh": ("feet", "Velocidad media de su bola", "km/h en horizontal, del impacto al bote (no la de salida)", "km/h", 0, 5, 2, None),
     "shotQ": ("feet", "Calidad del golpe (indicador propio)", "0-100: profundidad, anchura y velocidad media", "", 0, 6, 2, None),
@@ -71,7 +74,7 @@ REL_KEY = {"xf": "loaded.x_factor", "sh": "loaded.shoulder_turn", "elbow": "impa
            "rFaceImp": "impact.face_tilt", "rFaceFin": "finish.face_tilt", "knee": "stroke.hip_drop_cm"}
 NET_Y = 11.885
 # metrics that stay reliable when she is at the far end (small, facing the camera)
-FAR_OK = {"contactH", "disp", "shotDepth", "landing", "ballKmh", "shotQ"}
+FAR_OK = {"contactH", "disp", "shotDepth", "landing", "ballKmh", "shotQ", "pause"}
 # estimates, not measurements (the racket is blurred at contact): shown, never used as findings
 ESTIMATED = {"rFaceImp", "rYawImp"}
 

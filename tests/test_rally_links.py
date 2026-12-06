@@ -156,3 +156,45 @@ def test_the_serve_order_is_a_situation_audited_and_told():
     assert "40 de 45 saques con su orden: 30 primeros y 10 segundos (25% segundos" in it["detail"]
     assert serve_order_item([sv("segundo saque")] * 30)["status"] == "aviso"
     assert serve_order_item([sv("primer saque")] * 5)["status"] == "pocos datos"
+
+
+def test_the_time_between_points_before_her_first_serve():
+    """#198: from the last hit of anybody before her first serve (her own serve's hit, within 1 s, is not it); only
+    5-60 s (shorter: the same point; longer: a change of ends or the camera away); second serves get nothing."""
+    from tennisbio.rally_links import time_before_serve
+
+    def fs(t, order="primer saque"):
+        return {**_serve(t), "technique": {"classes": {"serve_order": order}}, "metrics": {}}
+
+    a, b, c, d = fs(100.0), fs(200.0), fs(300.0), fs(400.0, "segundo saque")
+    hits = [{"t": 78.4}, {"t": 99.8}, {"t": 120.0}, {"t": 196.0}, {"t": 230.0}, {"t": 390.0}]
+    assert time_before_serve([a, b, c, d], hits) == 1
+    assert a["metrics"]["time_before_serve_s"] == 21.6
+    assert "time_before_serve_s" not in b["metrics"]            # 4 s: the same point
+    assert "time_before_serve_s" not in c["metrics"]            # 70 s: a change of ends or the camera away
+    assert "time_before_serve_s" not in d["metrics"]
+    assert time_before_serve([a], [{"t": 90.0}]) == 0 and a["metrics"]["time_before_serve_s"] == 21.6
+
+
+def test_the_time_between_points_is_a_serve_metric_compared_under_pressure():
+    """The serve report shows it (and the far end too: it is a time, not a pose); the audit compares it with and
+    without pressure only beyond the bootstrap uncertainty of the difference of medians."""
+    import yaml
+
+    from tennisbio.audit import PETITIONS, between_points_item
+    from tennisbio.findings import MEANING
+    from tennisbio.report import FAR_OK, METRICS
+
+    assert METRICS["pause"][-1] == "time_before_serve_s" and "pause" in FAR_OK and "pause" in MEANING
+    assert "pause" in yaml.safe_load(open("config/strokes/overhead.yaml", encoding="utf-8"))["report_metrics"]
+
+    def sv(t, p):
+        return {"metrics": {"time_before_serve_s": t}, "score": {"pressure": p}}
+    calm = [sv(18.0 + 0.1 * i, False) for i in range(20)]
+    tense = [sv(24.0 + 0.1 * i, True) for i in range(15)]
+    it = between_points_item(calm + tense)
+    assert it["status"] == "ok" and re.search(PETITIONS[198], it["name"])
+    assert "20 sin presión y 15 con presión" in it["detail"] and "se toma más tiempo" in it["detail"]
+    same = between_points_item(calm + [sv(18.0 + 0.1 * i, True) for i in range(20)])
+    assert "ninguna diferencia más allá de la incertidumbre" in same["detail"]
+    assert between_points_item(calm)["status"] == "pocos datos"

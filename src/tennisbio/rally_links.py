@@ -17,6 +17,9 @@ its «out», «net» or «winner» becomes «rally» and the ball's reading stay
 serve of hers is no evidence: a fault and her second serve, or the next point in the same camera shot.
 
 #224: her first or second serve, from her serves themselves (serve_order).
+
+#198: her routine between points, the time from the last hit of the previous point to her first serve
+(time_before_serve), read from the cheap pass's hits of both players.
 """
 from __future__ import annotations
 
@@ -152,19 +155,52 @@ def serve_order(rows: list[dict], readings: list[dict] | None = None) -> int:
     return n
 
 
+PAUSE_S = (5.0, 60.0)
+
+
+def time_before_serve(rows: list[dict], hits: list[dict]) -> int:
+    """#198: before each of her first serves, the time since the last hit of anybody before it (the previous point's
+    last shot; cheap-pass candidates, both players): metrics.time_before_serve_s, never overwritten. Only 5-60 s:
+    shorter is the same point, longer a change of ends, a break or the camera away (no hit seen). Returns how many."""
+    import bisect
+
+    ts = sorted(float(h["t"]) for h in hits if _num(h.get("t")))
+    n = 0
+    for r in rows:
+        if ((r.get("technique") or {}).get("classes") or {}).get("serve_order") != "primer saque" \
+                or not _num(r.get("match_time_s")):
+            continue
+        m = r.setdefault("metrics", {})
+        t = r["match_time_s"]
+        k = bisect.bisect_left(ts, t - 1.0)            # her own serve's hit (within 1 s) is not the previous one
+        if "time_before_serve_s" in m or not k:
+            continue
+        gap = t - ts[k - 1]
+        if PAUSE_S[0] <= gap <= PAUSE_S[1]:
+            m["time_before_serve_s"] = round(gap, 1)
+            n += 1
+    return n
+
+
+def _match_file(match_dir, name: str, key: str | None):
+    """A JSON file of the match folder (its `key` when given), [] when missing or unreadable."""
+    import json
+
+    from . import match_files
+    f = match_files.at(match_dir, name)
+    try:
+        got = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+    except (OSError, ValueError):     # esperado: sin ese fichero no se enlazan los saques (orden y tiempo entre puntos)
+        return []
+    got = got.get(key) if key and isinstance(got, dict) else got
+    return got if isinstance(got, list) else []
+
+
 def link_all(rows: list[dict], match_dir=None) -> None:
     """The links between one match's strokes, as the report and the audit both apply them (every stroke type, before
-    keeping one): #176 split_again, #244 rally_went_on, #224 serve_order (with the match's scoreboard readings)."""
+    keeping one): #176 split_again, #244 rally_went_on, #224 serve_order (with the match's scoreboard readings) and
+    #198 time_before_serve (with the cheap pass's hits)."""
     split_again(rows)
     rally_went_on(rows)
-    readings = []
-    if match_dir is not None:
-        import json
-
-        from . import match_files
-        f = match_files.at(match_dir, "score.json")
-        try:
-            readings = json.loads(f.read_text(encoding="utf-8")).get("readings") or [] if f.exists() else []
-        except (OSError, ValueError):     # esperado: sin marcador legible no se deduce el orden del saque
-            readings = []
-    serve_order(rows, readings)
+    serve_order(rows, _match_file(match_dir, "score.json", "readings") if match_dir is not None else [])
+    time_before_serve(rows, _match_file(match_dir, "candidates.json", None) if match_dir is not None else [])

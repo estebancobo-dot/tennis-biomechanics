@@ -38,6 +38,7 @@ MEANING = {
     "trophyTilt": ("más inclinación de hombros en el trofeo", "hombros más horizontales en el trofeo"),
     "toss": ("brazo de lanzamiento más alto", "brazo de lanzamiento más bajo"),
     "landing": ("aterriza más dentro de la pista", "aterriza más atrás"),
+    "pause": ("se toma más tiempo entre puntos antes de sacar", "saca más deprisa entre puntos"),
 }
 
 PHASES = [("ready", "Espera", "Espera / split step"), ("takeback", "Preparación", "Inicio del takeback"),

@@ -356,7 +356,7 @@ def audit(match_dirs: list[Path], report_dir: Path | None, stroke: str = "foreha
         items.append(_item(1, "Situaciones", label, "falta", why))
     items += situation_items(near, MIN_N)
     items += [audio_item(near, manifests), court_distance_item(near, report_dir), takeback_bounce_item(), checks_follow_her_item(),
-              point_outcome_item(strokes), serve_order_item(serves)]
+              point_outcome_item(strokes), serve_order_item(serves), between_points_item(serves)]
     for label, fk in VARIANTS_ASKED.items():
         if not fk:
             items.append(_item(1, "Situaciones", label, "falta",
@@ -1630,6 +1630,31 @@ def serve_order_item(serves: list[dict]) -> dict:
     return _item(3, "Situaciones", name, "ok" if ok else "aviso", det)
 
 
+def between_points_item(serves: list[dict], min_n: int = 12) -> dict:
+    """#198 (06-12): her routine between points (rally_links.time_before_serve: from the previous point's last hit to
+    her first serve), with and without pressure on the scoreboard; the difference is told only beyond its uncertainty
+    (bootstrap of the difference of medians)."""
+    import numpy as np
+
+    name = "Tiempo entre puntos (rutina) bajo presión (#198)"
+    v = [((s.get("metrics") or {}).get("time_before_serve_s"), bool((s.get("score") or {}).get("pressure")))
+         for s in serves]
+    v = [(t, p) for t, p in v if isinstance(t, (int, float))]
+    a = np.array([t for t, p in v if not p], float)
+    b = np.array([t for t, p in v if p], float)
+    det = f"{len(v)} primeros saques con su tiempo antes de sacar: {len(a)} sin presión y {len(b)} con presión"
+    if len(a) < min_n or len(b) < min_n:
+        return _item(3, "Situaciones", name, "pocos datos", det + f" (se compara con ≥ {min_n} en cada grupo)")
+    rng = np.random.default_rng(0)
+    d = [np.median(rng.choice(b, len(b))) - np.median(rng.choice(a, len(a))) for _ in range(400)]
+    lo, hi = np.percentile(d, [5, 95])
+    diff = float(np.median(b) - np.median(a))
+    told = "se toma más tiempo" if lo > 0 else "saca más deprisa" if hi < 0 else "ninguna diferencia más allá de la incertidumbre"
+    det += (f"; mediana {np.median(a):.1f} s sin presión y {np.median(b):.1f} s con presión ({diff:+.1f} s, 90 %: "
+            f"{lo:+.1f} a {hi:+.1f}): {told}")
+    return _item(3, "Situaciones", name, "ok", det)
+
+
 def _learn_scarce(shots_dir: Path) -> dict:
     """{"condition=level": {"n", "few", "said", "min"}} from the browser check of «Aprende» (capturas.json)."""
     try:
@@ -2015,6 +2040,7 @@ PETITIONS.update({
     # the gaze is not seen from behind (matrix «Mirada» ✘): the coaches' «how» is told as not measurable
     189: r"2\. Cuerpo · Mirada$|^Medida · footwork\.split_landing_vs_opp_s · ",
     224: r"^Primer o segundo saque \(#224\)",
+    198: r"^Tiempo entre puntos \(rutina\) bajo presión \(#198\)",
     # only the side view of her practice videos shows them (practice.side_metrics); the matrix rows say how many
     196: r"Codo por delante de la cadera en el impacto \(vista lateral\)|Inclinación del tronco en la espera \(vista lateral\)",
     216: _measures(r"Codo al terminar|Terminación «hacia adelante»|Forma del armado", "finish.elbow_dom_vs_shoulder",

@@ -3,4 +3,4 @@
 name: Saque / remate
 hitting_face: palm
 front_foot: non_dominant
-report_metrics: [trophyKnee, trophyTilt, toss, contactH, elbow, head, rHead, rElevImp, rFaceImp, baseM, landing]
+report_metrics: [trophyKnee, trophyTilt, toss, contactH, elbow, head, rHead, rElevImp, rFaceImp, baseM, landing, pause]
