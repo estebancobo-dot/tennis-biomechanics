@@ -135,7 +135,8 @@
     },
     "informe_19": {
      "estimado_usd": 0.15,
-     "llamada": "fc-01M96B0Y010NWPW858FH76N0QE"
+     "llamada": "fc-01M96B0Y010NWPW858FH76N0QE",
+     "coste_usd": 0.08
     }
    }
   }
@@ -396,7 +397,7 @@
   "usadas_h": 0.0,
   "total_h": 30.0,
   "renueva": "2026-12-12 00:00:00",
-  "ts": 1796583859.9311888
+  "ts": 1796584160.9424367
  },
  "aviso_ocioso_ts": 1796466844.7595596
 }
