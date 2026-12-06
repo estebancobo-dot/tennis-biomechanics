@@ -488,3 +488,6 @@ trabajos:
   - {id: medidas_cache4, accion: medir, prueba: medidas, sondear: false, donde: modal,
      partidos: "us-open-2026-r4-naomi-osaka-elena-rybakina,zheng-qinwen-elena-rybakina,elena-rybakina-jessica-pegula-miami-2026-quarter-final,zverev-alexander-sinner-jannik-indian-wells-2026-semi-final"}
   - {id: informe_17, accion: informe, donde: modal, tras: medidas_cache4, espera_tambien: [informe_16]}
+  # 06-12: informe_17 still had the old rules: her first or second serve (#224, 5 % second serves) with the strongest
+  # evidence first, and no groundstroke label on a serve (M6, read again from the saved F3Set rows); report-time, no GPU
+  - {id: informe_18, accion: informe, donde: modal, tras: informe_17}
