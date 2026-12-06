@@ -72,6 +72,9 @@ encima de la cabeza) y R15 (doble flexión).
 Estado: ✔ medido y explicado · ◐ parcial (dato sin frase, o aproximado) · ✘ falta pero es medible
 desde la tele · ✘✘ no observable desde la tele.
 
+**Puesto al día el 06-12 (#217)** contra el código: lo que en octubre era «añadir …» y ya se mide dice ahora su clave.
+La referencia viva de cada medida es `docs/matriz_cobertura.md`; esta lista guarda de dónde salió cada punto.
+
 ### Espera y split step
 | Punto que miran | Quién lo dice | Estado | Clave / qué añadir |
 |---|---|---|---|
@@ -84,8 +87,8 @@ desde la tele · ✘✘ no observable desde la tele.
 ### Desplazamiento y primer paso
 | Punto | Quién | Estado | Clave / qué añadir |
 |---|---|---|---|
-| Girar mientras corre (no correr y girar al final) | SZ1Y8z-c9Qk 2:47-3:12; _m5Lmb84i6g 0:50 | ◐ | `stroke.takeback_after_opp` y `footwork.first_step_s` existen por separado; añadir `takeback_vs_first_step` (s) y frase "gira mientras corre" |
-| Desplazarse bajo ("stay down when you move") | SZ1Y8z-c9Qk 1:19 | ◐ | curva `hip` en `technique.stroke_curves`; añadir `approach.hip_height` (media durante el desplazamiento) |
+| Girar mientras corre (no correr y girar al final) | SZ1Y8z-c9Qk 2:47-3:12; _m5Lmb84i6g 0:50 | ✔ | `stroke.takeback_vs_first_step` (s), con frase y punto de control |
+| Desplazarse bajo ("stay down when you move") | SZ1Y8z-c9Qk 1:19 | ◐ | curva `hip` en `technique.stroke_curves` y «Bajar y subir»; falta la altura media de la cadera durante el desplazamiento |
 | Colocarse detrás de la bola; distancia correcta | jTsLtU4vRSg 1:43; g9T7zSq_iBE 1:09-1:25 | ✔ | `impact.wrist_dom_lateral`, `footwork.adjustment_steps` |
 
 ### Preparación (giro unitario)
@@ -93,20 +96,20 @@ desde la tele · ✘✘ no observable desde la tele.
 |---|---|---|---|
 | Giro de hombros primero, temprano, antes del bote | YQDx7xiZCSE 1:38; js3SPxF5eV0 1:29; _m5Lmb84i6g 0:50 | ✔ | `stroke.takeback_vs_bounce`, `takeback.shoulder_turn`, `takeback.hands_apart` |
 | Mano libre en la garganta llevando la raqueta atrás | _m5Lmb84i6g 1:01 | ✔ | `takeback.hands_apart` |
-| Mano libre más allá de la línea media | jTsLtU4vRSg 2:38 | ◐ | `wrist_non_lateral` existe sin frase ni COACH |
+| Mano libre más allá de la línea media | jTsLtU4vRSg 2:38 | ✔ | `impact.wrist_non_lateral` y `extension.wrist_non_lateral` («catch»), con frase |
 | Tamaño del armado: compacto vs amplio; altura máxima de la mano | Un4Bpskjimc 7:36-8:03; AWgTZBADqoo 2:43-3:30 | ✔ | `class.takeback`, `stroke.takeback_path`, `stroke.takeback_peak_vs_shoulder` |
 
 ### Armado ("set / power position")
 | Punto | Quién | Estado | Clave / qué añadir |
 |---|---|---|---|
 | Armado completo cuando bota la bola | jTsLtU4vRSg 0:32; _m5Lmb84i6g 0:52 | ✔ | `stroke.loaded_vs_bounce` |
-| Hombros perpendiculares a la línea de fondo; hombro izquierdo "mira" la bola; barbilla junto al hombro | _m5Lmb84i6g 1:09-1:20; jTsLtU4vRSg 2:54 | ◐ | `loaded.shoulder_turn` (2D) |
+| Hombros perpendiculares a la línea de fondo; hombro izquierdo "mira" la bola; barbilla junto al hombro | _m5Lmb84i6g 1:09-1:20; jTsLtU4vRSg 2:54 | ◐ | `loaded.shoulder_turn` (2D) y su giro 3D estimado (RTMW3D); profundidad: estimación |
 | Brazo libre extendido, paralelo a la línea de fondo | YQDx7xiZCSE 2:11; _m5Lmb84i6g 1:29 | ✔ | `loaded.elbow_non`, `loaded.shoulder_abd_non` |
-| Punta de la raqueta por encima de la cabeza / a la altura del hombro (Sinner) / muy alta (Del Potro) | YQDx7xiZCSE 3:20; AWgTZBADqoo 2:43-3:12 | ◐ | `racket_tip_height` y `body_height` existen; añadir `loaded.tip_vs_head` (= diferencia) y frase |
-| Raqueta vertical (Djokovic) u horizontal con la punta hacia la valla lateral (Sinner) | AWgTZBADqoo 0:55-1:30 | ◐ | `loaded.racket_angle` existe sin frase; dirección 3D en `racket3d` |
-| Punta hacia la valla lateral, no hacia el fondo ("late hitting concept") | Un4Bpskjimc 3:08-3:52 | ✘ | añadir `loaded.tip_points_to` (lateral / fondo / cielo) desde `racket3d` o desde el escorzo de la raqueta (punta hacia la cámara = raqueta corta en imagen) |
-| Codo de atrás alto (ATP, "throwing") vs bajo y pegado a la cadera (WTA) | YQDx7xiZCSE 3:39; WZ-AJ1QDP0U 2:02-3:15, 5:12 | ✘ | añadir `loaded.elbow_vs_shoulder` (vertical, % altura) y `loaded.elbow_lateral` (respecto a la cadera); medible bien desde detrás |
-| Romper el plano: la raqueta pasa detrás de la espalda (WTA) o se queda a su lado (ATP) | WZ-AJ1QDP0U 0:17; xiglYZXz9L8 0:20-0:50; 1pRz1QqEKsM 0:23, 6:06 | ✘ | **la cámara de detrás es ideal**: punta de la raqueta respecto a la línea vertical del hombro dominante en el marco del cuerpo; añadir `loaded.tip_lateral` y clase `takeback_plane` ("al lado del cuerpo" / "detrás de la espalda") |
+| Punta de la raqueta por encima de la cabeza / a la altura del hombro (Sinner) / muy alta (Del Potro) | YQDx7xiZCSE 3:20; AWgTZBADqoo 2:43-3:12 | ✔ | `loaded.tip_vs_head`, con frase |
+| Raqueta vertical (Djokovic) u horizontal con la punta hacia la valla lateral (Sinner) | AWgTZBADqoo 0:55-1:30 | ✔ | `class.racket_plane` (raqueta al final del armado) y `loaded.racket_angle` |
+| Punta hacia la valla lateral, no hacia el fondo ("late hitting concept") | Un4Bpskjimc 3:08-3:52 | ✘ | falta `loaded.tip_points_to` (lateral / fondo / cielo; petición #100, necesita rehacer la pasada fina) |
+| Codo de atrás alto (ATP, "throwing") vs bajo y pegado a la cadera (WTA) | YQDx7xiZCSE 3:39; WZ-AJ1QDP0U 2:02-3:15, 5:12 | ✔ | `loaded.elbow_dom_vs_shoulder` y `loaded.elbow_dom_lateral` (el codo alto se marca cuando depende de la cámara, #190) |
+| Romper el plano: la raqueta pasa detrás de la espalda (WTA) o se queda a su lado (ATP) | WZ-AJ1QDP0U 0:17; xiglYZXz9L8 0:20-0:50; 1pRz1QqEKsM 0:23, 6:06 | ✔ | clase `racket_plane`: «al lado del cuerpo», «por detrás de la espalda» o «a la altura del hombro» |
 | Cara de la raqueta al final del armado (cerrada, "pat the dog"; ATP cierra por fuera) | 1pRz1QqEKsM 3:36; AWgTZBADqoo 1:30 | ✔ | `loaded.face_tilt`, `class.takeback_face`, `strings` |
 | Carga en la pierna de atrás / exterior | YQDx7xiZCSE 4:21; _m5Lmb84i6g 1:46; js3SPxF5eV0 3:07 | ✔ | `loaded.com_over_feet`, `footwork.weight_loaded_to_non`, `loaded.hip_height` |
 | Pausa / sincronía con la bola | Un4Bpskjimc 3:56 ("until a very last second") | ✔ | `stroke.pause_at_loaded`, `stroke.loaded_vs_top` |
@@ -115,12 +118,12 @@ desde la tele · ✘✘ no observable desde la tele.
 | Punto | Quién | Estado | Clave / qué añadir |
 |---|---|---|---|
 | Caída de la raqueta por debajo de la bola / de la cadera | YQDx7xiZCSE 4:36; js3SPxF5eV0 3:58 | ◐ | `acceleration.racket_head_vs_wrist`, `stroke.wrist_drop`; falta comparar la punta más baja con la altura del contacto (`acceleration.tip_below_contact`) |
-| Empezar la caída cuando la bola sube tras el bote | YQDx7xiZCSE 4:12 | ◐ | derivable de `t_acceleration` y el bote; añadir `stroke.acceleration_vs_bounce` |
+| Empezar la caída cuando la bola sube tras el bote | YQDx7xiZCSE 4:12 | ✔ | `stroke.acceleration_vs_bounce`, con frase |
 | Retraso (lag), "whip", tapón del mango hacia la bola, punta hacia el fondo | _m5Lmb84i6g 2:03-2:31; Un4Bpskjimc 4:04-4:30; AWgTZBADqoo 1:30-1:52 | ◐ | `acceleration.racket_forearm` (proyectado, fiab. media-baja) |
 | "Flip" de la raqueta (de punta lateral a detrás) al iniciar el swing | Un4Bpskjimc 4:04-4:25; AWgTZBADqoo 1:35 | ✘ | cambio de `racket_angle`/dirección 3D entre armado y aceleración (desenfoque parcial: fiab. baja) |
 | Cadena cinética: piernas → cadera → tronco → brazo; "pull out of the slot", no empujar con el brazo | g9T7zSq_iBE 4:00, 5:57; WZ-AJ1QDP0U 3:20 | ✔ | `chain` (orden) |
-| Separación cadera–hombros | g9T7zSq_iBE 10:29; jTsLtU4vRSg 2:26 | ◐ | `loaded.x_factor` (2D) |
-| Impulso de piernas "sit down and up" | Un4Bpskjimc 12:15; AWgTZBADqoo 3:57; -VnCO7JgFHI 6:40 | ◐ | curvas de cadera; añadir `stroke.hip_rise` (subida de la cadera del punto más bajo al impacto, % altura) |
+| Separación cadera–hombros | g9T7zSq_iBE 10:29; jTsLtU4vRSg 2:26 | ◐ | `loaded.x_factor` (2D) y X-factor 3D estimado; validarlo con una referencia es la petición #254 |
+| Impulso de piernas "sit down and up" | Un4Bpskjimc 12:15; AWgTZBADqoo 3:57; -VnCO7JgFHI 6:40 | ✔ | `stroke.hip_rise` y la vista «Bajar y subir» |
 | Brazo relajado / mano blanda | YQDx7xiZCSE 2:02; Un4Bpskjimc 9:52 | ✘✘ | |
 | Pronación tras el contacto, rotación interna, músculos | -VnCO7JgFHI 5:10; oLFfMNPy1tI | ✘✘ | |
 
@@ -131,8 +134,8 @@ desde la tele · ✘✘ no observable desde la tele.
 | Distancia lateral (≈1 m, "spacing") | SZ1Y8z-c9Qk 7:45; g9T7zSq_iBE 1:09 | ✔ | `impact.wrist_dom_lateral` |
 | Contacto delante (30-40 cm; 45° hacia el poste) | _m5Lmb84i6g 2:52; SZ1Y8z-c9Qk 7:55 | ✘✘ | profundidad (posible estimación futura con `ball3d`/`racket3d`, no prioritaria) |
 | Brazo recto vs doble flexión | YQDx7xiZCSE 5:30; -VnCO7JgFHI 3:20; 1pRz1QqEKsM 0:31 | ✔ | `impact.elbow_dom`, `class.arm` |
-| Codo cerca del cuerpo (WTA) vs separado (ATP) | 1pRz1QqEKsM 6:23-6:43 | ✘ | añadir `impact.elbow_lateral` (codo respecto a la cadera/hombro, % altura) |
-| Hombros de cara a la red en el contacto, y que dejen de girar justo antes ("no sobre-rotar") | _m5Lmb84i6g 2:33; Un4Bpskjimc 12:36-13:07 | ◐ | `impact.shoulder_turn`; añadir "frenado de hombros": velocidad de giro de hombros en el impacto / su pico (`stroke.shoulder_brake`) |
+| Codo cerca del cuerpo (WTA) vs separado (ATP) | 1pRz1QqEKsM 6:23-6:43 | ◐ | `impact.elbow_dom_vs_shoulder` (altura del codo); la separación lateral en el impacto, no |
+| Hombros de cara a la red en el contacto, y que dejen de girar justo antes ("no sobre-rotar") | _m5Lmb84i6g 2:33; Un4Bpskjimc 12:36-13:07 | ✔ | `impact.shoulder_turn` y `stroke.shoulder_brake` (frase solo si supera el ruido) |
 | Cabeza quieta | _m5Lmb84i6g 0:31, 3:16; js3SPxF5eV0 5:19 | ✔ | `stroke.head_motion_cm` |
 | Trayectoria de abajo arriba **y hacia delante** | -VnCO7JgFHI 0:51-2:30; 5_lg1EVXKUg 1:52 | ✔ | `stroke.swing_low_to_high`, `class.swing` (el "hacia delante" es profundidad ✘✘) |
 | Cara en el impacto (8°, 30°, "casi hacia abajo"…) | -VnCO7JgFHI 1:13; _m5Lmb84i6g 2:59; YQDx7xiZCSE 6:13 | ✘✘ | solo estimación interpolada; las cifras de los entrenadores ni siquiera coinciden entre sí |
@@ -147,7 +150,7 @@ desde la tele · ✘✘ no observable desde la tele.
 | Terminación sobre el hombro; hombro dominante bajo la barbilla | YQDx7xiZCSE 6:37; _m5Lmb84i6g 3:34 | ✔ | `class.finish`, `finish.wrist_dom_vs_shoulder` |
 | Brazo libre doblado y siguiendo al hombro; codo libre alto ("show your bicep", revés) | _m5Lmb84i6g 2:37; js3SPxF5eV0 6:19 | ◐ | `finish.elbow_non` existe como descriptor, sin frase |
 | Pierna de atrás pasa adelante; peso hacia delante | YQDx7xiZCSE 8:18-8:38; _m5Lmb84i6g 3:45 | ✔ | `footwork.rear_leg_step_after` |
-| Base ancha al terminar (~0,5 m) para salir rápido | _m5Lmb84i6g 3:52 | ◐ | `impact.base_m`; falta en la terminación |
+| Base ancha al terminar (~0,5 m) para salir rápido | _m5Lmb84i6g 3:52 | ✔ | `finish.base_width` y `finish.base_court_m` (vista «Base») |
 | Recuperación | (casi no la tratan) | ✔ | `footwork.recovery_*` |
 
 ### Ritmo, estilo y transversales
@@ -157,7 +160,7 @@ desde la tele · ✘✘ no observable desde la tele.
 | Estilo ATP vs WTA (plano, codo, contacto, tamaño del armado) | WZ-AJ1QDP0U; xiglYZXz9L8; 1pRz1QqEKsM | ✘ | clase compuesta `fh_style` a partir de `tip_lateral`, `elbow_vs_shoulder`, `elbow_lateral`, `class.takeback`, `class.arm` (descriptiva, nunca "mejor/peor") |
 | Armado ajustado a la velocidad de la bola (compacto con bolas rápidas) | Un4Bpskjimc 7:52-8:11; AWgTZBADqoo 4:41 | ✔ | variantes `ball_speed` × `class.takeback`/`takeback_path` |
 | Golpe a golpe vs presión ("se rompe en momentos importantes") | YQDx7xiZCSE 0:15 | ✔ | variante de presión |
-| Ganadores/errores por golpe | _m5Lmb84i6g 0:13 | ◐ | `point_won`, `shot_in` |
+| Ganadores/errores por golpe | _m5Lmb84i6g 0:13 | ◐ | `point_won`, `outcome` (ganador, fuera, red; #187) frente al marcador (#244, en la auditoría) |
 | Precisión → consistencia → potencia; riesgo de lesión | 5_lg1EVXKUg 6:03; AWgTZBADqoo 6:06 | ✘✘ | fuera de alcance |
 
 ---
@@ -233,23 +236,25 @@ desde la tele · ✘✘ no observable desde la tele.
 
 ## 4. Huecos y mejoras priorizados (solo lo viable con la cámara de TV)
 
-| # | Mejora | Tipo | Esfuerzo | Por qué importa |
-|---|---|---|---|---|
-| 1 | **Líneas del entrenador sobre el fotograma clave**: línea de hombros y de cadera; horizontal a la altura de la cabeza para ver la punta en el armado; horizontal en la mano del armado para ver la caída; vertical por el hombro dominante ("el plano") | Presentación (`render.py` / plantilla) | bajo-medio | Es la herramienta que usan para casi todo; convierte números en algo que se ve |
-| 2 | **Dónde está la raqueta en el armado: al lado del cuerpo o detrás de la espalda** (`loaded.tip_lateral` respecto al hombro dominante, marco del cuerpo) + dirección de la punta (`loaded.tip_points_to`: lateral / fondo / cielo, desde `racket3d` o el escorzo) + clase `takeback_plane` | Medida nueva + frase + COACH | medio | Es *el* debate ATP/WTA y el "late hitting concept"; desde detrás se ve muy bien; resuelve R19 |
-| 3 | **Altura y separación del codo** en el armado y el impacto (`elbow_vs_shoulder`, `elbow_lateral`) | Medida nueva + frase | bajo | Codo alto (ATP) vs bajo y pegado (WTA); "codo de atrás alto" (R8); contacto con el codo cerca del cuerpo |
-| 4 | **Punta respecto a la cabeza en el armado** (`loaded.tip_vs_head` = `racket_tip_height` − `body_height`) y frase con `racket_angle` ("raqueta vertical / tumbada") | Clave derivada + frase | bajo | Ítem R8 del examen; distingue armados tipo Del Potro / Djokovic / Sinner sin nombrarlos |
-| 5 | **Transferencia de peso** en una frase: `com_over_feet` del armado al impacto + `rear_leg_step_after` | Frase (datos existentes) | bajo | Lo repiten todos (R21); hoy está repartido en dos sitios sin conectar |
-| 6 | **Impulso de piernas "bajar y subir"**: `stroke.hip_rise` (de la cadera más baja al impacto) | Medida nueva (de curvas existentes) | bajo | Lo citan 3 vídeos; el informe dice cuánto baja, no cuánto sube |
-| 7 | **Ritmo con la bola en lenguaje de entrenador**: "cuando bota, la raqueta está arriba y atrás", "deja caer la raqueta cuando la bola sube" (`stroke.acceleration_vs_bounce`) como frase principal del resumen | Clave derivada + resumen | bajo | Es el ítem más claro del examen (R10, R9) y el consejo nº 1 de Meike Babel |
-| 8 | **Frenado de los hombros antes del contacto** (velocidad de giro de hombros en el impacto / su pico; `stroke.shoulder_brake`) | Medida nueva | medio | "No sobre-rotar" (OTI); el orden de la cadena ya se mide, falta este remate. Fiabilidad media: frase solo si supera el ruido |
-| 9 | **Caída por debajo de la bola**: punta más baja en la aceleración frente a la altura del contacto (`acceleration.tip_below_contact`) | Medida nueva | medio | R13; base del liftado; fiabilidad baja por desenfoque → presentar como estimación |
-| 10 | **"Gira mientras corre"**: `takeback_vs_first_step` y frase | Clave derivada + frase | bajo | Consejo de posicionamiento repetido; une pies y preparación |
-| 11 | **Frases que faltan con datos existentes**: mano libre cruzando la línea media (`wrist_non_lateral`), brazo libre en la terminación (`finish.elbow_non`), base al terminar, desplazamiento bajo (cadera media en el desplazamiento) | Frases + COACH | bajo | Puntos de la lista que ya se miden pero no se dicen |
-| 12 | **Pantalla/sección "Lo que la distingue"**: los 2-3 rasgos con mayor distancia a la referencia de la literatura (p. ej. % de apoyo cerrado frente al 84 % abierto; armado respecto al bote) con su vídeo | Presentación + lógica | medio | Es como empiezan todos los análisis; da el "gancho" sin inventar nada |
-| 13 | **Consigna "para imitarla" y error que evita** por fase (tercera columna junto a `PHASE_FOCUS` y `COACH`), redactada desde las fuentes ya citadas | Texto | bajo-medio | Requisito 1 ("qué hay que hacer para pegar como X"); estructura qué→por qué→cómo |
-| 14 | **Clase descriptiva de estilo** (`fh_style`: "al lado del cuerpo, codo alto" / "alrededor de la espalda, codo bajo" / mixto) combinando 2-3, nunca como juicio de calidad | Clase compuesta | bajo (tras 2-3) | Vocabulario que el usuario va a oír en todos los análisis; los entrenadores insisten en que ninguno es "mejor" |
-| 15 | **Examen interno de las afirmaciones de entrenadores** (este documento, sección 1) como test/validación en `docs/validacion.md`: para cada ítem, regla de confirmación y resultado tras los 4 partidos. **Nunca en el informe** | Validación | medio | Comprueba que las medidas "ven" lo que ve un experto; detecta medidas que no discriminan |
+Estado de cada mejora al 06-12 (#217) en la última columna.
+
+| # | Mejora | Tipo | Esfuerzo | Por qué importa | Estado (06-12) |
+|---|---|---|---|---|---|
+| 1 | **Líneas del entrenador sobre el fotograma clave**: línea de hombros y de cadera; horizontal a la altura de la cabeza para ver la punta en el armado; horizontal en la mano del armado para ver la caída; vertical por el hombro dominante ("el plano") | Presentación (`render.py` / plantilla) | bajo-medio | Es la herramienta que usan para casi todo; convierte números en algo que se ve | ◐ líneas de hombros y de cadera sobre el fotograma (`coachLines` del informe); faltan la horizontal de la punta y la vertical del plano |
+| 2 | **Dónde está la raqueta en el armado: al lado del cuerpo o detrás de la espalda** (`loaded.tip_lateral` respecto al hombro dominante, marco del cuerpo) + dirección de la punta (`loaded.tip_points_to`: lateral / fondo / cielo, desde `racket3d` o el escorzo) + clase `takeback_plane` | Medida nueva + frase + COACH | medio | Es *el* debate ATP/WTA y el "late hitting concept"; desde detrás se ve muy bien; resuelve R19 | ◐ `class.racket_plane` ✔; falta la dirección de la punta (`tip_points_to`, #100) |
+| 3 | **Altura y separación del codo** en el armado y el impacto (`elbow_vs_shoulder`, `elbow_lateral`) | Medida nueva + frase | bajo | Codo alto (ATP) vs bajo y pegado (WTA); "codo de atrás alto" (R8); contacto con el codo cerca del cuerpo | ✔ en el armado (`loaded.elbow_dom_vs_shoulder`, `loaded.elbow_dom_lateral`); en el impacto, solo la altura |
+| 4 | **Punta respecto a la cabeza en el armado** (`loaded.tip_vs_head` = `racket_tip_height` − `body_height`) y frase con `racket_angle` ("raqueta vertical / tumbada") | Clave derivada + frase | bajo | Ítem R8 del examen; distingue armados tipo Del Potro / Djokovic / Sinner sin nombrarlos | ✔ `loaded.tip_vs_head` |
+| 5 | **Transferencia de peso** en una frase: `com_over_feet` del armado al impacto + `rear_leg_step_after` | Frase (datos existentes) | bajo | Lo repiten todos (R21); hoy está repartido en dos sitios sin conectar | ◐ `loaded.com_over_feet` y `footwork.rear_leg_step_after` con frase cada una; sin una frase que las una |
+| 6 | **Impulso de piernas "bajar y subir"**: `stroke.hip_rise` (de la cadera más baja al impacto) | Medida nueva (de curvas existentes) | bajo | Lo citan 3 vídeos; el informe dice cuánto baja, no cuánto sube | ✔ `stroke.hip_rise` |
+| 7 | **Ritmo con la bola en lenguaje de entrenador**: "cuando bota, la raqueta está arriba y atrás", "deja caer la raqueta cuando la bola sube" (`stroke.acceleration_vs_bounce`) como frase principal del resumen | Clave derivada + resumen | bajo | Es el ítem más claro del examen (R10, R9) y el consejo nº 1 de Meike Babel | ✔ `stroke.acceleration_vs_bounce` y el ritmo con la bola en «Aprende» |
+| 8 | **Frenado de los hombros antes del contacto** (velocidad de giro de hombros en el impacto / su pico; `stroke.shoulder_brake`) | Medida nueva | medio | "No sobre-rotar" (OTI); el orden de la cadena ya se mide, falta este remate. Fiabilidad media: frase solo si supera el ruido | ✔ `stroke.shoulder_brake` |
+| 9 | **Caída por debajo de la bola**: punta más baja en la aceleración frente a la altura del contacto (`acceleration.tip_below_contact`) | Medida nueva | medio | R13; base del liftado; fiabilidad baja por desenfoque → presentar como estimación | ✘ sin hacer: la raqueta sale borrosa en la aceleración |
+| 10 | **"Gira mientras corre"**: `takeback_vs_first_step` y frase | Clave derivada + frase | bajo | Consejo de posicionamiento repetido; une pies y preparación | ✔ `stroke.takeback_vs_first_step` |
+| 11 | **Frases que faltan con datos existentes**: mano libre cruzando la línea media (`wrist_non_lateral`), brazo libre en la terminación (`finish.elbow_non`), base al terminar, desplazamiento bajo (cadera media en el desplazamiento) | Frases + COACH | bajo | Puntos de la lista que ya se miden pero no se dicen | ◐ mano libre (`wrist_non_lateral`) y base al terminar ✔; brazo libre al terminar y desplazamiento bajo, no |
+| 12 | **Pantalla/sección "Lo que la distingue"**: los 2-3 rasgos con mayor distancia a la referencia de la literatura (p. ej. % de apoyo cerrado frente al 84 % abierto; armado respecto al bote) con su vídeo | Presentación + lógica | medio | Es como empiezan todos los análisis; da el "gancho" sin inventar nada | ◐ las frases de la jugadora frente a lo habitual del circuito; sin pantalla propia «Lo que la distingue» |
+| 13 | **Consigna "para imitarla" y error que evita** por fase (tercera columna junto a `PHASE_FOCUS` y `COACH`), redactada desde las fuentes ya citadas | Texto | bajo-medio | Requisito 1 ("qué hay que hacer para pegar como X"); estructura qué→por qué→cómo | ✔ consigna por punto de control (`learn.LESSON_CUE`), por qué (`explain.COACH`) y síntomas de error (`learn.SYMPTOMS`) |
+| 14 | **Clase descriptiva de estilo** (`fh_style`: "al lado del cuerpo, codo alto" / "alrededor de la espalda, codo bajo" / mixto) combinando 2-3, nunca como juicio de calidad | Clase compuesta | bajo (tras 2-3) | Vocabulario que el usuario va a oír en todos los análisis; los entrenadores insisten en que ninguno es "mejor" | ✘ sin hacer (clase descriptiva, nunca juicio) |
+| 15 | **Examen interno de las afirmaciones de entrenadores** (este documento, sección 1) como test/validación en `docs/validacion.md`: para cada ítem, regla de confirmación y resultado tras los 4 partidos. **Nunca en el informe** | Validación | medio | Comprueba que las medidas "ven" lo que ve un experto; detecta medidas que no discriminan | ✔ `exam.py`: examen interno en la auditoría, nunca en el informe |
 
 Fuera de la lista a propósito (✘✘ o de valor dudoso): empuñadura exacta, brazo relajado, pronación,
 cara exacta en el impacto (las cifras de los entrenadores — 8°, 30°, "casi hacia abajo" — se

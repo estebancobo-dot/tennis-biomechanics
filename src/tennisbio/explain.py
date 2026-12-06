@@ -412,6 +412,7 @@ PRIMARY = {
 }
 STRINGS_REL = {"ready": 3, "takeback": 3, "loaded": 3, "acceleration": 1, "impact": 1, "extension": 1, "finish": 3, "recovery": 2}
 CLASS_TEXT = {
+    "serve_order": "Su saque (primero o segundo)",
     "stance_loaded": "Apoyo al armar", "stance_impact": "Apoyo en el impacto", "stance_role": "Función del apoyo",
     "takeback_face": "Cara al final del armado", "finish": "Terminación", "arm": "Brazo",
     "takeback": "Preparación", "ready_hands": "Manos en la espera", "movement": "Cómo llega a la bola", "feet_at_impact": "Pies en el impacto",
@@ -428,7 +429,7 @@ CLASS_PHASE = {"ready_hands": "ready", "takeback": "takeback", "stance_loaded": 
                "stance_impact": "impact", "stance_role": "impact",
                "arm": "impact", "finish": "finish", "finish_3x90": "finish", "movement": "impact", "feet_at_impact": "impact", "swing": "acceleration",
                "contact_type": "impact", "racket_plane": "loaded", "takeback_loop": "loaded",
-               "back_at_impact": "impact", "catch_racket": "finish"}
+               "back_at_impact": "impact", "catch_racket": "finish", "serve_order": "ready"}
 
 
 def _class_line(c: dict) -> str | None:
@@ -721,6 +722,9 @@ NOT_MEASURABLE = [
     "brazo, invisibles en la imagen.",
     "Momento exacto (en milisegundos) de cada pico de la cadena cinética: está por debajo de un fotograma; se da el orden.",
     "Mirada: se la ve de espaldas.",
+    # 06-12 (#224): her first or second serve is given (rally_links.serve_order); the spin of the serve is not seen
+    "Tipo de saque (plano, cortado o liftado): el efecto de la bola no se ve desde la tele; se da si es su primer o "
+    "segundo saque.",
     # 06-12 (#189, entrenadores: Olivari): the «how» of phase 1, where she looks, is a coach's advice, not her measure
     "Hacia dónde mira en la espera (la raqueta de la rival): la mirada no se ve desde detrás; se mide cuándo cae del split "
     "step respecto a ese golpe.",

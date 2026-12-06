@@ -13,7 +13,10 @@ given from here (it would count hidden feet as no split step).
 
 #244 (M7): the same link checks the outcome read from the ball. A shot of hers followed by another confirmed shot of
 hers in the same point did not end it, whatever the ball seemed to say (a bounce read out, the net seen in the way):
-its «out», «net» or «winner» becomes «rally» and the ball's reading stays in outcome_ball.
+its «out», «net» or «winner» becomes «rally» and the ball's reading stays in outcome_ball. A serve followed by another
+serve of hers is no evidence: a fault and her second serve, or the next point in the same camera shot.
+
+#224: her first or second serve, from her serves themselves (serve_order).
 """
 from __future__ import annotations
 
@@ -81,7 +84,87 @@ def rally_went_on(rows: list[dict]) -> int:
         side = a.get("side", "near")
         if any(b is not a and b.get("side", "near") == side and b.get("shots_in_point") == a.get("shots_in_point")
                and b["shot_in_point"] > a["shot_in_point"] and 0.8 < b["match_time_s"] - a["match_time_s"] < POINT_S
+               and not _later_serve(a, b)                # her serve after it: a new point or her second serve
                for b in pts):
             a["outcome_ball"], a["outcome"] = a["outcome"], "rally"
             n += 1
     return n
+
+
+SERVE_GAP_S = (4.0, 30.0)
+FRESH_S = 6.0                       # the scoreboard is read every 5 s of main-camera play (stages.st_score)
+
+
+def _is_serve(r: dict) -> bool:
+    """Her serve: an overhead that is her first or second hit of the point seen (a smash comes later in the rally)."""
+    k = r.get("shot_in_point")
+    return r.get("stroke") == "overhead" and (not _num(k) or k <= 2)
+
+
+def _later_serve(a: dict, b: dict) -> bool:
+    """b, a serve of hers at least SERVE_GAP_S[0] after a (a smash after a lob comes sooner)."""
+    return _is_serve(b) and b["match_time_s"] - a["match_time_s"] >= SERVE_GAP_S[0]
+
+
+def _score_near(readings: list[dict], t: float):
+    """(games, points) of the latest scoreboard reading at most FRESH_S before t (or 1 s after): read at that serve,
+    never an old one carried over (the stroke's own score can be 40 s old)."""
+    best = None
+    for r in readings:
+        if _num(r.get("t")) and t - FRESH_S <= r["t"] <= t + 1.0:
+            best = r
+    if best is None or not best.get("games") or not best.get("points"):
+        return None
+    return repr(best["games"]), repr(best["points"])
+
+
+def serve_order(rows: list[dict], readings: list[dict] | None = None) -> int:
+    """#224: her first or second serve (technique.classes.serve_order, never overwritten), from her serves in time
+    order, each against the one before it (the broadcast shows no «2nd serve» banner to read):
+      - the one before was played (outcome «rally» or «winner», within 2 min): this one starts a new point, a first serve;
+      - 4-30 s after the one before, at the same end, with the same score read on the scoreboard at both (games and
+        points, each read within 6 s of its serve), and that one not a second serve already: a fault and then her
+        second serve (that one is her first);
+      - a different score read at both: a first serve. Anything else stays unknown (no fresh reading, no serve before).
+    readings: the match's scoreboard readings (score.json). Returns how many classes were set."""
+    readings = readings or []
+    serves = sorted((r for r in rows if _is_serve(r) and _num(r.get("match_time_s"))), key=lambda r: r["match_time_s"])
+
+    def put(s, v) -> int:
+        cl = s.setdefault("technique", {}).setdefault("classes", {})
+        if "serve_order" in cl:
+            return 0
+        cl["serve_order"] = v
+        return 1
+
+    n = 0
+    for prev, b in zip(serves, serves[1:]):
+        dt = b["match_time_s"] - prev["match_time_s"]
+        kb, kp = _score_near(readings, b["match_time_s"]), _score_near(readings, prev["match_time_s"])
+        if prev.get("outcome") in ("rally", "winner") and dt <= 120:
+            n += put(b, "primer saque")
+        elif (SERVE_GAP_S[0] <= dt <= SERVE_GAP_S[1] and prev.get("side", "near") == b.get("side", "near")
+              and kb is not None and kb == kp):
+            if ((prev.get("technique") or {}).get("classes") or {}).get("serve_order") != "segundo saque":
+                n += put(b, "segundo saque") + put(prev, "primer saque")
+        elif kb is not None and kp is not None and kb != kp:
+            n += put(b, "primer saque")
+    return n
+
+
+def link_all(rows: list[dict], match_dir=None) -> None:
+    """The links between one match's strokes, as the report and the audit both apply them (every stroke type, before
+    keeping one): #176 split_again, #244 rally_went_on, #224 serve_order (with the match's scoreboard readings)."""
+    split_again(rows)
+    rally_went_on(rows)
+    readings = []
+    if match_dir is not None:
+        import json
+
+        from . import match_files
+        f = match_files.at(match_dir, "score.json")
+        try:
+            readings = json.loads(f.read_text(encoding="utf-8")).get("readings") or [] if f.exists() else []
+        except (OSError, ValueError):     # esperado: sin marcador legible no se deduce el orden del saque
+            readings = []
+    serve_order(rows, readings)

@@ -86,3 +86,73 @@ def test_an_outcome_that_ends_the_point_becomes_rally_when_she_hits_again_in_it(
     assert a["outcome"] == "rally" and a["outcome_ball"] == "out"
     assert b["outcome"] == "net" and c["outcome"] == "winner" and d["outcome"] == "out"
     assert rally_went_on([a, b, c, d]) == 0
+
+
+def _serve(t, k=1, n=1, side="near", outcome=None):
+    return {"match_time_s": t, "shot_in_point": k, "shots_in_point": n, "side": side, "stroke": "overhead",
+            "outcome": outcome, "technique": {"classes": {}}}
+
+
+def _reading(t, games=(2, 1), points=("15", "0")):
+    return {"t": t, "games": list(games), "points": list(points)}
+
+
+def test_her_first_and_second_serve_from_her_serves_and_the_scoreboard():
+    """#224: a serve 12 s after another of hers, at the same end, with the same score read at both, is her second serve
+    (and the one before her first); the serve after a played one starts a new point (first serve); a different score
+    read at both is a first serve; with no fresh reading (the stroke's own score can be 40 s old) nothing is said."""
+    from tennisbio.rally_links import serve_order
+
+    a, b = _serve(100.0, outcome="out"), _serve(112.0, k=2, n=2)            # a fault, then her second serve
+    c = _serve(140.0, outcome="rally")                                       # next point (different score): first
+    d = _serve(170.0)                                                        # after a played serve: first
+    e = _serve(195.0)                                                        # 25 s after d, but no reading near it
+    rd = [_reading(98.0), _reading(110.0), _reading(138.5, points=("30", "0")), _reading(168.0, points=("40", "0"))]
+    assert serve_order([e, d, c, b, a], rd) == 4
+    cl = [s["technique"]["classes"].get("serve_order") for s in (a, b, c, d, e)]
+    assert cl == ["primer saque", "segundo saque", "primer saque", "primer saque", None]
+    assert serve_order([a, b, c, d, e], rd) == 0                             # never overwritten
+
+
+def test_no_second_serve_from_a_stale_score_another_end_or_a_smash():
+    """The same score only counts when read at each serve: two first serves 25 s apart with one old reading are not a
+    fault and a second serve; nor two serves at different ends, nor a smash (her third hit of the point)."""
+    from tennisbio.rally_links import serve_order
+
+    a, b = _serve(100.0, outcome="out"), _serve(125.0)
+    assert serve_order([a, b], [_reading(97.0)]) == 0                        # read 28 s before b: not fresh
+    a, b = _serve(100.0, outcome="out"), _serve(112.0, side="far")
+    assert serve_order([a, b], [_reading(98.0), _reading(110.0)]) == 0
+    a, b = _serve(100.0, outcome="out"), {**_serve(112.0, k=3, n=3)}
+    assert serve_order([a, b], [_reading(98.0), _reading(110.0)]) == 0
+
+
+def test_a_serve_fault_keeps_its_outcome_when_her_second_serve_follows():
+    """#244 with #224: her serve read «out» followed 12 s later by her second serve in the same camera shot was a fault:
+    its «out» stands (a later serve is no evidence the point went on); followed by her smash 2.5 s later it was not."""
+    from tennisbio.rally_links import rally_went_on
+
+    a, b = _serve(100.0, k=1, n=2, outcome="out"), _serve(112.0, k=2, n=2)
+    assert rally_went_on([a, b]) == 0 and a["outcome"] == "out"
+    a, b = _serve(100.0, k=1, n=2, outcome="out"), _serve(102.5, k=2, n=2)  # a smash after a lob, sooner than 4 s
+    assert rally_went_on([a, b]) == 1 and a["outcome"] == "rally"
+
+
+def test_the_serve_order_is_a_situation_audited_and_told():
+    """The class is a situation of her serve (first or second) with its label and phase; the audit item judges the
+    share of second serves; the serve's spin is told as not measurable."""
+    from tennisbio.audit import PETITIONS, serve_order_item
+    from tennisbio.explain import CLASS_PHASE, CLASS_TEXT, NOT_MEASURABLE
+    from tennisbio.model import CLASS_KEYS, FACTORS
+
+    assert "serve_order" in CLASS_KEYS and FACTORS["serve_order"][1] == ["primer saque", "segundo saque"]
+    assert "serve_order" in CLASS_TEXT and CLASS_PHASE["serve_order"] == "ready"
+    assert any(x.startswith("Tipo de saque (plano, cortado o liftado)") for x in NOT_MEASURABLE)
+
+    def sv(v):
+        return {"stroke": "overhead", "technique": {"classes": {"serve_order": v}}}
+    it = serve_order_item([sv("primer saque")] * 30 + [sv("segundo saque")] * 10 + [sv(None)] * 5)
+    assert it["status"] == "ok" and re.search(PETITIONS[224], it["name"])
+    assert "40 de 45 saques con su orden: 30 primeros y 10 segundos (25% segundos" in it["detail"]
+    assert serve_order_item([sv("segundo saque")] * 30)["status"] == "aviso"
+    assert serve_order_item([sv("primer saque")] * 5)["status"] == "pocos datos"

@@ -232,13 +232,14 @@ def audit(match_dirs: list[Path], report_dir: Path | None, stroke: str = "foreha
     from .model import FACTORS, MIN_N
 
     strokes, manifests, errors = [], {}, 0
+    serves: list[dict] = []
     for d in match_dirs:
         f = _mf.at(d, "strokes.json")
         if f.exists():
             every = json.loads(f.read_text(encoding="utf-8"))
-            from .rally_links import rally_went_on, split_again
-            split_again(every)                     # #176, #244: as the report does, before keeping one stroke type
-            rally_went_on(every)
+            from .rally_links import link_all
+            link_all(every, d)                     # #176, #244, #224: as the report does, before keeping one stroke type
+            serves += [s for s in every if s.get("stroke") == "overhead"]
             strokes += [s for s in every if s.get("stroke") == stroke]
         if (_mf.at(d, "manifest.json")).exists():
             manifests[d.name] = json.loads((_mf.at(d, "manifest.json")).read_text(encoding="utf-8"))
@@ -355,7 +356,7 @@ def audit(match_dirs: list[Path], report_dir: Path | None, stroke: str = "foreha
         items.append(_item(1, "Situaciones", label, "falta", why))
     items += situation_items(near, MIN_N)
     items += [audio_item(near, manifests), court_distance_item(near, report_dir), takeback_bounce_item(), checks_follow_her_item(),
-              point_outcome_item(strokes)]
+              point_outcome_item(strokes), serve_order_item(serves)]
     for label, fk in VARIANTS_ASKED.items():
         if not fk:
             items.append(_item(1, "Situaciones", label, "falta",
@@ -1607,6 +1608,28 @@ def point_outcome_item(strokes: list[dict]) -> dict:
                  "ok" if agree / len(rows) >= POINT_AGREE_MIN else "falta", det)
 
 
+# 06-12 (#224): second serves among her serves with a known order. With 55-65 % of first serves in on the tour, a third
+# to a half of the points need a second serve: 25-40 % of all serves; a wide range, since a missed fault hides one
+SERVE2_SHARE = (0.15, 0.5)
+
+
+def serve_order_item(serves: list[dict]) -> dict:
+    """#224 (06-12): her first or second serve (rally_links.serve_order: her serves in order, the scoreboard and the
+    ball). No annotated truth: coherence, the share of second serves inside what serving at her level gives."""
+    name = "Primer o segundo saque (#224)"
+    cl = [((s.get("technique") or {}).get("classes") or {}).get("serve_order") for s in serves]
+    first, second = cl.count("primer saque"), cl.count("segundo saque")
+    n = first + second
+    det = f"{n} de {len(serves)} saques con su orden: {first} primeros y {second} segundos"
+    if n < POINT_AGREE_N:
+        return _item(3, "Situaciones", name, "pocos datos", det)
+    share = second / n
+    ok = SERVE2_SHARE[0] <= share <= SERVE2_SHARE[1]
+    det += (f" ({share:.0%} segundos; esperable {SERVE2_SHARE[0]:.0%}-{SERVE2_SHARE[1]:.0%}). Sin verdad anotada: "
+            "coherencia, no validación. El efecto del saque (plano, cortado, liftado) no se ve desde la tele")
+    return _item(3, "Situaciones", name, "ok" if ok else "aviso", det)
+
+
 def _learn_scarce(shots_dir: Path) -> dict:
     """{"condition=level": {"n", "few", "said", "min"}} from the browser check of «Aprende» (capturas.json)."""
     try:
@@ -1991,6 +2014,7 @@ PETITIONS.update({
     176: _measures(r"Nuevo split step antes del siguiente golpe", "footwork.split_again_vs_opp_s", "footwork.split_again_after_impact_s"),
     # the gaze is not seen from behind (matrix «Mirada» ✘): the coaches' «how» is told as not measurable
     189: r"2\. Cuerpo · Mirada$|^Medida · footwork\.split_landing_vs_opp_s · ",
+    224: r"^Primer o segundo saque \(#224\)",
     # only the side view of her practice videos shows them (practice.side_metrics); the matrix rows say how many
     196: r"Codo por delante de la cadera en el impacto \(vista lateral\)|Inclinación del tronco en la espera \(vista lateral\)",
     216: _measures(r"Codo al terminar|Terminación «hacia adelante»|Forma del armado", "finish.elbow_dom_vs_shoulder",
