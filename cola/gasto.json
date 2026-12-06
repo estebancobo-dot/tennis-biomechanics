@@ -99,7 +99,8 @@
     },
     "medidas_sondeo": {
      "estimado_usd": 0.3,
-     "llamada": "fc-01M959HZZ2CV5JXB2XGP2DX04F"
+     "llamada": "fc-01M959HZZ2CV5JXB2XGP2DX04F",
+     "coste_usd": 0.01
     }
    }
   }
@@ -360,7 +361,7 @@
   "usadas_h": 0.0,
   "total_h": 30.0,
   "renueva": "2026-12-12 00:00:00",
-  "ts": 1796547854.8433135
+  "ts": 1796548503.9819446
  },
  "aviso_ocioso_ts": 1796466844.7595596
 }
