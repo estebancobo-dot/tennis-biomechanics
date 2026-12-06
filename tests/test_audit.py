@@ -131,7 +131,7 @@ def test_each_measure_has_its_own_item_and_the_measure_requests_point_at_real_me
                          179, 181, 190, 212)
              for k in re.findall(r"\^Medida · ([\w.\\]+) · ", audit.PETITIONS[n])}
     named = {k.replace("\\", "") for k in named}
-    assert named and named <= taught, named - taught
+    assert named and named <= taught | set(audit.JUDGED_TOO), named - taught
     rx = re.compile(audit.PETITIONS[166])
     assert rx.search("Medida · loaded.x_factor · cámara") and not rx.search("Medida · loaded.x_factor_b · cámara")
 
@@ -260,3 +260,49 @@ def test_lob_and_drop_shot_from_her_own_ball():
     assert shot_kind([0.0, 20.0], 1.1, 70) == "otro"
     assert shot_kind([2.0, 13.5], 0.9, None) == "otro"        # slow not known: not called a drop shot
     assert shot_kind(None, 1.0, 40) is None and shot_kind([1, 20], None, 40) is None
+
+
+def test_the_users_example_with_no_exact_stroke_passes_only_if_the_screen_says_so(tmp_path):
+    """06-12 (M5, #69): her five-condition example has no exact stroke in the six matches; that is honest only when
+    «Aprende» says so (checked in the browser), never by inventing values."""
+    from tennisbio.audit import _screens
+
+    def item(ex):
+        meta = {"screens": [], "learn": {"failures": [], "combinations": 1, "checkpoints_checked": 1,
+                                         "with_exact_strokes": 0, "example": ex}}
+        (tmp_path / "capturas.json").write_text(json.dumps(meta), encoding="utf-8")
+        return next(i for i in _screens(tmp_path) if i["name"].startswith("Tu ejemplo"))
+
+    base = {"exact": 0, "near": 1, "rows": 90, "valued": 48, "bad": [], "min": 12}
+    said = item({**base, "few": True, "said": True})
+    assert said["status"] == "ok" and "la pantalla lo dice" in said["detail"]
+    assert item({**base, "few": True, "said": False})["status"] == "pocos datos"
+    assert item({**base, "exact": 20, "few": False, "said": False})["status"] == "ok"
+    assert item({**base, "bad": ["x"], "few": True, "said": True})["status"] == "falta"
+    assert item({k: v for k, v in base.items() if k not in ("min",)})["status"] == "pocos datos"   # older captures
+
+
+def test_where_her_ball_bounced_counts_as_shown_from_the_stroke_fields():
+    """06-12 (#38): the bounce is on the stroke screen and in «Pista · Destino» (shotY, shotIn, m.shotDepth)."""
+    from tennisbio.audit import shown_keys
+
+    got = shown_keys({"strokes": [{"shotY": 20.1, "shotIn": True, "m": {"shotDepth": 3.7}}]})
+    assert {"shot_bounce_m", "shot_in", "shot_depth_m"} <= got
+    assert not {"shot_bounce_m", "shot_in", "shot_depth_m"} & shown_keys({"strokes": [{"shotY": None, "m": {}}]})
+
+
+def test_the_first_step_type_gets_its_own_reliability_item():
+    """06-12 (#171): the type of first step (feet panel of «Su derecha», not a checkpoint of «Aprende») is judged like a
+    class: how often it flips when the phase instants move 1-2 frames; its request points at that item."""
+    import re
+
+    from tennisbio import audit
+    from tennisbio.reliability import assess
+
+    raw = [{"technique": {"footwork": {"first_step_type": "lateral" if i % 3 else "cruzado"},
+                          "jitter": {"footwork.first_step_type": 0.0 if i % 5 else 0.25}}} for i in range(30)]
+    rel = assess(raw, dict(audit.JUDGED_TOO))
+    assert rel["footwork.first_step_type"]["verdict"] == "fiable" and rel["footwork.first_step_type"]["n"] == 30
+    item = audit.measure_items(rel)[0]
+    assert item["name"] == "Medida · footwork.first_step_type · fiabilidad" and item["status"] == "ok"
+    assert re.search(audit.PETITIONS[171], item["name"])

@@ -460,3 +460,47 @@ def test_symptoms_show_her_late_signs_and_errors(tmp_path, n_err):
         assert "de 8 errores; resultado conocido en 30 de 40 golpes" in net
     else:
         assert "pocos datos: solo 3 errores" in net and "a la red (" not in net
+
+
+def test_the_free_arm_at_the_acceleration_and_the_impact_is_taught():
+    """#193 (guía Ivanovic, hueco 10): the free arm folds at the acceleration and does not cross at the impact. Both are
+    measured per phase (technique), taught as checkpoints with her value, a check pointing at it, why it matters and a
+    short cue; the sideways measures speak of sides, never of a height («por encima de la cadera» was wrong)."""
+    import re
+
+    from tennisbio.audit import PETITIONS
+    from tennisbio.explain import COACH
+    from tennisbio.learn import CHECKS, LESSON, LESSON_CUE, TARGETS, content
+
+    by = {p["key"]: p for ph in content()["phases"] for p in ph["checkpoints"]}
+    for k in ("acceleration.elbow_non", "impact.wrist_non_lateral"):
+        assert k in by and k in TARGETS and k in CHECKS and k in COACH and k in LESSON_CUE, k
+        assert k in LESSON[k.split(".")[0]][1]
+        assert re.search(PETITIONS[193], f"Medida · {k} · fiabilidad")
+    assert re.search(PETITIONS[193], "2. Cuerpo · Mano libre en la aceleración y el impacto: se pliega y no cruza")
+    for k in ("impact.wrist_non_lateral", "extension.wrist_non_lateral"):
+        assert all("encima" not in t and "debajo" not in t for t in TARGETS[k]) and "de lado" in by[k]["read"]
+
+
+def test_the_elbow_at_the_finish_is_taught_and_the_forward_finish_is_told_as_not_from_tv():
+    """#192, #216 (guía Ivanovic, hueco 9): «codo hacia la red y a la altura de la barbilla al terminar». Its height is
+    seen from behind: a checkpoint with her value; the «hacia adelante» finish and the elbow pointing at the net are
+    depth, told as not measurable from TV in «Aprende» and in the report, with the matrix row that says why."""
+    import re
+
+    from tennisbio.audit import PETITIONS, parse_matrix
+    from tennisbio.explain import COACH, NOT_MEASURABLE
+    from tennisbio.learn import CHECKS, LESSON, LESSON_CUE, NOT_FROM_TV, TARGETS, content
+
+    k = "finish.elbow_dom_vs_shoulder"
+    by = {p["key"]: p for ph in content()["phases"] for p in ph["checkpoints"]}
+    assert k in by and k in TARGETS and k in CHECKS and k in COACH and k in LESSON_CUE and k in LESSON["finish"][1]
+    assert any(w.startswith("Terminación «hacia adelante»") for w, _ in NOT_FROM_TV)
+    assert any(t.startswith("Terminación «hacia adelante»") for t in NOT_MEASURABLE)
+    rows = {r["element"]: r for r in parse_matrix()}
+    assert rows["Terminación «hacia adelante» y codo apuntando a la red"]["status"] == "✘"
+    assert rows["Codo al terminar: a la altura de la barbilla"]["ids"] == [k]
+    for n in (192, 216):
+        assert re.search(PETITIONS[n], f"Medida · {k} · fiabilidad")
+        assert re.search(PETITIONS[n], "2. Cuerpo · Terminación «hacia adelante» y codo apuntando a la red")
+    assert re.search(PETITIONS[190], "Medida · loaded.racket_tip_vs_head · fiabilidad")

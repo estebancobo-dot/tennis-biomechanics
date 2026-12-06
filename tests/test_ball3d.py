@@ -110,3 +110,20 @@ def test_bounce_higher_than_the_limit_is_not_measured():
         assert ("apex_height_m" in out) is shown, (vz, out)
         if shown:
             assert BALL_APEX_M[0] <= out["apex_height_m"] <= BALL_APEX_M[1]
+
+
+def test_the_top_of_the_bounce_carries_its_own_error():
+    """06-12 (#184): the fit gives the error of the top's instant (its own and, larger, the hand not being the ball);
+    the true top lies within it, and a contact long before the top (fewer points of the rise) knows it worse."""
+    fps = 50.0
+    v_out = np.array([0.4, -9.0, 4.0])
+    true_top = 40 + v_out[2] / G * fps
+    sds = {}
+    for fi in (52, 72):                              # rising early / falling
+        for noise in (1.0, 6.0):
+            P, H, track, zc, _ = _rally(v_out, 40, fi, noise=noise, seed=3)
+            out = flights(track, fps, H, (1080, 1920), 40, fi, 5, zc)
+            assert 0 < out["apex_sd_s"] < 0.1, out
+            assert abs(out["apex_frame"] - true_top) / fps <= 1.0 / fps + 2 * out["apex_sd_s"]
+            sds[fi] = out["apex_sd_s"]
+    assert sds[52] > sds[72]

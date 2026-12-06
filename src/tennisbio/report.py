@@ -738,7 +738,9 @@ def build(matches: list[Match], out_root: Path, dest: Path | None = None, stroke
     # the conditions built from technique (the kind of return) pass the same gate: a class that flips
     # with the phase instants (noise) is not offered as hers
     gated = ("class.return_type",)
-    data["reliability"] = assess([s for s in raw if s.get("side") != "far"], {**units, **{k: "" for k in gated}})
+    from .audit import JUDGED_TOO              # 06-12 (#171): shown outside «Aprende», judged the same way
+    data["reliability"] = assess([s for s in raw if s.get("side") != "far"],
+                                 {**JUDGED_TOO, **units, **{k: "" for k in gated}})
     for k in gated:
         if (data["reliability"].get(k) or {}).get("verdict") in ("ruido", "sesgo"):
             for r in data["strokes"]:

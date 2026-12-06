@@ -365,3 +365,18 @@ def test_head_still_after_impact_uses_the_ears_not_the_nose():
     assert head_after_impact(body, SK, T - 3, fps) is None       # the window runs past the clip
     nh = stroke_technique(kp, np.ones((T, 17)), SK, fps, np.full(T, h), impact, phases, "forehand")
     assert "head_still_after_cm" not in nh["stroke"]
+
+
+def test_contact_vs_top_carries_its_noise_from_the_contact_and_the_fit():
+    """06-12 (#184): moving the phases' instants never moves contact_vs_top (audit: «no comprobable», noise 0.0); its
+    noise is the contact's instant (±1-2 frames) and the top's own error from the fit, recorded as its jitter."""
+    fps, T, impact = 50.0, 100, 60
+    phases = {"ready": 10, "takeback": 20, "loaded": 45, "acceleration": 55, "impact": impact, "finish": 75}
+    ctx = {"ball": {"apex_frame": 66, "apex_sd_s": 0.02}}
+    tech = stroke_technique(standing(T=T), np.ones((T, 17)), SK, fps, np.full(T, 400.0), impact, phases, "forehand",
+                            context=ctx)
+    assert tech["stroke"]["contact_vs_top"] == -0.12                     # 6 frames before the top: rising
+    assert tech["jitter"]["stroke.contact_vs_top"] == round(float(np.hypot(0.03, 0.02)), 3)
+    old = stroke_technique(standing(T=T), np.ones((T, 17)), SK, fps, np.full(T, 400.0), impact, phases, "forehand",
+                           context={"ball": {"apex_frame": 66}})          # strokes analysed before: no noise invented
+    assert "stroke.contact_vs_top" not in (old.get("jitter") or {})

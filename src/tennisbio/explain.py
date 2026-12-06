@@ -89,6 +89,7 @@ def _lines():
     L["acceleration"] = [
         ("stroke.t_acceleration", lambda t: f"Empieza a acelerar {fmt(t['median'], 2)} s antes del impacto."),
         ("stroke.wrist_drop", lambda t: f"Antes deja caer la mano un {fmt(t['median'])} % de su altura ({_rng(t)} %)."),
+        ("acceleration.elbow_non", lambda t: f"Al empezar a acelerar, el codo del brazo libre está a {fmt(t['median'])}° ({_rng(t)}°; 180° = estirado)."),
         ("acceleration.racket_head_vs_wrist", lambda t: (f"La cabeza de la raqueta cae por debajo de la mano ({fmt(-t['median'])} %)." if t["median"] < -2 else
                                                          "La cabeza de la raqueta sigue a la altura de la mano o por encima.")),
         ("acceleration.racket_forearm", lambda t: f"Ángulo antebrazo–raqueta de {fmt(t['median'])}° (retraso de la muñeca)."),
@@ -108,6 +109,8 @@ def _lines():
         ("impact.wrist_dom_height", lambda t: f"Golpea con la mano a un {fmt(t['median'])} % de su altura ({_rng(t)} %)."),
         ("impact.wrist_dom_vs_hip", lambda t: (f"Contacto {fmt(abs(t['median']))} % de su altura {'por encima' if t['median'] > 0 else 'por debajo'} de la cadera.")),
         ("impact.wrist_dom_lateral", lambda t: f"Separada del cuerpo: la mano a {fmt(t['median'])} % de su altura de la cadera."),
+        ("impact.wrist_non_lateral", lambda t: f"La mano libre, a un {fmt(abs(t['median']))} % de su altura de la cadera hacia "
+                                               f"{'el lado de la raqueta' if t['median'] > 0 else 'su lado'} ({_rng(t)} %)."),
         ("impact.elbow_dom", lambda t: f"Codo a {fmt(t['median'])}° ({'brazo casi recto' if t['median'] >= 150 else 'brazo flexionado'})."),
         ("stroke.contact_vs_top", lambda t: (f"Toma la bola subiendo, {fmt(abs(t['median']), 2)} s antes de lo más alto del bote ({_rng(t, 2)} s)."
                                              if t["median"] < -0.05 else f"Toma la bola cayendo, {fmt(t['median'], 2)} s después de lo más alto del bote."
@@ -136,6 +139,7 @@ def _lines():
     L["finish"] = [
         ("stroke.t_finish", lambda t: f"Termina {fmt(t['median'], 2)} s después del impacto."),
         ("finish.wrist_dom_vs_shoulder", lambda t: f"Mano {'por encima' if t['median'] > 0 else 'por debajo'} del hombro ({fmt(abs(t['median']))} %)."),
+        ("finish.elbow_dom_vs_shoulder", lambda t: f"Codo {'por encima' if t['median'] > 0 else 'por debajo'} del hombro ({fmt(abs(t['median']))} %)."),
         ("finish.wrist_dom_lateral", lambda t: f"Mano al {'lado contrario' if t['median'] < 0 else 'lado de su brazo'} del cuerpo."),
         ("finish.head_over_base", lambda t: ("Termina en equilibrio: la cabeza sobre los pies." if abs(t["median"]) < 6 else
                                              f"Termina con la cabeza desplazada {fmt(abs(t['median']))} % de su altura hacia su {'lado del brazo' if t['median'] > 0 else 'lado contrario'}.")),
@@ -271,6 +275,8 @@ COACH = {
     "stroke.swing_rise_after": ("La mano sigue subiendo tras el contacto: el swing termina el efecto liftado.", "Takahashi"),
     "stroke.t_finish": ("Una terminación completa indica que no frenó el brazo.", "Tennis Australia"),
     "finish.wrist_dom_vs_shoulder": ("Terminar con la mano por encima del hombro es la terminación clásica de una derecha con efecto.", "Tennis Australia"),
+    "finish.elbow_dom_vs_shoulder": ("El codo alto al terminar dice que el brazo acompañó el giro del tronco hasta el final, sin frenarse tras el contacto.",
+                                     "Tennis Australia; guía de la derecha estilo Ivanovic"),
     "finish.wrist_dom_lateral": ("Cruzar el brazo al otro lado del cuerpo indica que el tronco ha girado del todo.", "Tennis Australia"),
     "finish.face_tilt": ("La cara de la raqueta al terminar refleja cómo ha girado el antebrazo.", "Elliott 1997"),
     "class.finish": ("Sobre el hombro en golpes largos; limpiaparabrisas en bolas con más efecto o abiertas.", "Tennis Australia"),
@@ -328,6 +334,13 @@ COACH = {
     "stroke.hip_rise": ("Subir con las piernas al golpear inicia la cadena cinética desde el suelo y ayuda al efecto liftado.", "Elliott 2006; Reid 2013"),
     "stroke.weight_shift": ("Pasar el peso hacia delante (o de la pierna exterior a la otra en apoyo abierto) lleva la energía del suelo a la bola.", "Tennis Australia"),
     "extension.wrist_non_lateral": ("Recoger el brazo libre contra el pecho («catch») frena el lado del brazo libre y acelera el giro del tronco.", "Tennis Australia; ITF"),
+    # 06-12 (#193): the free arm between the loaded position and the catch
+    "acceleration.elbow_non": ("El brazo libre, que señalaba la bola en el armado, se pliega hacia el cuerpo al empezar el swing: al acercarlo al eje, "
+                               "el tronco gira más rápido; rígido y estirado frena el giro, suelto antes de tiempo abre el tronco.",
+                               "Elliott 2006; Tennis Australia; guía de la derecha estilo Ivanovic"),
+    "impact.wrist_non_lateral": ("En el contacto, la mano libre plegada cerca del cuerpo mantiene el giro bajo control: lejos hacia atrás, el tronco "
+                                 "se ha abierto de más; cruzada delante, el tronco no ha girado.",
+                                 "Tennis Australia; guía de la derecha estilo Ivanovic"),
     "loaded.racket_tip_vs_head": ("La punta de la raqueta arriba al final del armado es el principio del bucle: luego cae por debajo de la bola.", "ITF (Crespo, Reid); análisis de entrenadores de su derecha (R8)"),
     "loaded.elbow_dom": ("El codo doblado y separado del cuerpo al armar deja espacio al brazo para acelerar; la altura varía entre estilos.", "ITF (Crespo, Reid); Tennis Australia"),
     "class.takeback_loop": ("Bucle continuo, loop falso o recto atrás son las tres formas de armar que distinguen los entrenadores; el bucle continuo aprovecha el estiramiento de los músculos.", "Elliott 2006; ITF"),
@@ -697,6 +710,8 @@ NOT_MEASURABLE = [
     "brazo, invisibles en la imagen.",
     "Momento exacto (en milisegundos) de cada pico de la cadena cinética: está por debajo de un fotograma; se da el orden.",
     "Mirada: se la ve de espaldas.",
+    "Terminación «hacia adelante» (hacia el objetivo) y codo apuntando a la red al terminar: es la dirección hacia la "
+    "cámara; se da la altura de la mano y del codo al terminar.",
     "Pausa arriba (si la raqueta se para al final del armado): la mano quieta no dice si la raqueta se para "
     "(validación con 48 golpes de TV); la quietud de su mano se da solo como dato.",
     "Fuerzas y cargas en las articulaciones: solo se mide el movimiento.",

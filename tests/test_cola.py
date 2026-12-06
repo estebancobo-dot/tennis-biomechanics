@@ -973,6 +973,25 @@ def test_the_f3set_validation_may_run_on_modal_in_its_own_folder():
     assert 'from_name(APP, "f3set").spawn(tag=j["id"]' in src
 
 
+def test_the_measures_from_saved_windows_run_on_modal_probe_first():
+    """06-12 (task #44): «medir» «medidas» (cloud/modal_app.py medidas) goes to Modal in its own folder; the probe (the
+    default) costs pennies, the recompute its own estimate."""
+    on = {"modal": {"ok": True}, "kaggle": {"ok": False, "motivo": "sin sesiones"}}
+    spend: dict = {}
+    cola.set_base(spend, {"2026-12": 0.0})
+    probe = {"id": "medidas_sondeo", "accion": "medir", "prueba": "medidas", "donde": "modal"}
+    full = {"id": "medidas_6", "accion": "medir", "prueba": "medidas", "sondear": False, "donde": "modal"}
+    now = time.mktime((2026, 12, 6, 12, 0, 0, 0, 0, 0))
+    d = {i: (src, why) for i, src, why in cola.plan([probe, full], {}, spend, on, now)}
+    assert d["medidas_sondeo"][0] == "modal" and d["medidas_6"][0] == "modal"
+    assert cola.estimate_usd(probe) == cola.USD_MEDIDAS["sondear"] < cola.estimate_usd(full)
+    assert cola.run_path(full, "modal") == "/runs/medidas_6/estado.json"
+    assert cola.check_queue([probe, full]) == []
+    src = (ROOT / "cloud" / "cola.py").read_text(encoding="utf-8")
+    assert 'from_name(APP, "medidas").spawn(tag=j["id"], sondear=' in src
+    assert "def medidas(tag" in (ROOT / "cloud" / "modal_app.py").read_text(encoding="utf-8")
+
+
 def test_the_kaggle_inventory_lists_our_notebooks_and_deletes_the_stuck_ones(tmp_path):
     """05-12 (#314): every notebook of ours with Kaggle's state; with borrar_atascados, the queued or running ones that no
     running job owns are deleted (never tennisbio-cola, never a running job's own)."""

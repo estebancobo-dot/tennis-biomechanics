@@ -69,7 +69,7 @@ LOST = [k for k in STEPS if k not in FOUND]
 
 # 06-12 (M6): each technique F3Set annotates, against how the analysis labels the stroke it found. None = the
 # analysis has no label for it (said, never guessed). Lob and drop shot: situations.shot_kind (06-12, #209, #210)
-TECHNIQUE_KEYS = ("swing", "contact_type", "play", "shot_kind")
+TECHNIQUE_KEYS = ("swing", "contact_type", "play", "shot_kind", "approach")
 TECHNIQUES = {
     "serve": ("saque", lambda e: e.get("shot") == "serve", lambda r: r.get("pred_stroke") in ("serve", "overhead")),
     "return": ("resto", lambda e: e.get("shot") == "return", lambda r: (r.get("pred_classes") or {}).get("play") == "resto"),
@@ -81,6 +81,9 @@ TECHNIQUES = {
     "lob": ("globo", lambda e: e.get("technique") == "lob", lambda r: (r.get("pred_classes") or {}).get("shot_kind") == "globo"),
     "drop": ("dejada", lambda e: e.get("technique") == "drop",
              lambda r: (r.get("pred_classes") or {}).get("shot_kind") == "dejada"),
+    # 06-12 (M6, #186): the approach shot (F3Set's «approach»; ours: she moves towards the net, technique «approach»)
+    "approach": ("subida a la red", lambda e: e.get("approach") is True and e.get("shot") != "serve",
+                 lambda r: (r.get("pred_classes") or {}).get("approach") is True),
 }
 
 
@@ -101,6 +104,57 @@ def technique_summary(attr: list[dict]) -> dict:
                      precision=_rate(same, same + false))
         out[k] = d
     return out
+
+
+# 06-12 (M7): the point around each found stroke. F3Set annotates every shot of the point and its outcome (in / winner /
+# forced-err / unforced-err): the rally length (#185) and winner / error, forced or not (#187), against the analysis
+POINT_KEYS = ("outcome", "shot_in_point", "shots_in_point", "intent")
+OUTCOME_OURS = {"out": "error", "net": "error", "winner": "winner", "rally": "in"}
+OUTCOME_GT = {"in": "in", "winner": "winner", "forced-err": "error", "unforced-err": "error"}
+
+
+def forced_by_situation(intent: str | None) -> bool | None:
+    """The proposal measured here for «forced or not» (#187): an error in defence is forced, otherwise unforced. Shown
+    only if it agrees with F3Set's annotation (audit «Ganador / error, forzado o no, frente a F3Set»)."""
+    return None if intent is None else intent == "defensa"
+
+
+def rally_summary(attr: list[dict]) -> dict:
+    """Her shots in the point and her shot number, among the found strokes where the analysis counted them (it does only
+    when the point is seen from its start): exact and within one shot."""
+    rows = [r for r in attr if r["step"] == "encontrado" and r.get("her_n") is not None]
+    n = [r for r in rows if r.get("pred_shots_in_point") is not None]
+    k = [r for r in rows if r.get("pred_shot_in_point") is not None]
+    return {"found": len(rows), "counted": len(n), "coverage": _rate(len(n), len(rows)),
+            "length_exact": _rate(sum(r["pred_shots_in_point"] == r["her_n"] for r in n), len(n)),
+            "length_within_1": _rate(sum(abs(r["pred_shots_in_point"] - r["her_n"]) <= 1 for r in n), len(n)),
+            "number_exact": _rate(sum(r["pred_shot_in_point"] == r["her_k"] for r in k), len(k)),
+            "median_abs_error": (float(np.median([abs(r["pred_shots_in_point"] - r["her_n"]) for r in n])) if n else None)}
+
+
+def outcome_summary(attr: list[dict]) -> dict:
+    """Her shot's outcome (ours: error / winner / in) against the annotated one, among the found strokes; per class its
+    recall and precision; and, among the errors both call errors, forced or not by the situation (forced_by_situation)."""
+    rows = [r for r in attr if r["step"] == "encontrado" and OUTCOME_GT.get(r.get("outcome"))]
+    known = [r for r in rows if OUTCOME_OURS.get(r.get("pred_outcome"))]
+    gt = lambda r: OUTCOME_GT[r["outcome"]]
+    ours = lambda r: OUTCOME_OURS[r["pred_outcome"]]
+    conf = {}
+    for r in known:
+        key = f"{gt(r)}->{ours(r)}"
+        conf[key] = conf.get(key, 0) + 1
+    per = {}
+    for c in ("error", "winner", "in"):
+        tp = sum(gt(r) == c and ours(r) == c for r in known)
+        per[c] = {"gt": sum(gt(r) == c for r in rows), "recall": _rate(tp, sum(gt(r) == c for r in known)),
+                  "precision": _rate(tp, sum(ours(r) == c for r in known))}
+    errs = [r for r in known if gt(r) == ours(r) == "error" and forced_by_situation(r.get("pred_intent")) is not None]
+    forced_ok = sum(forced_by_situation(r["pred_intent"]) == (r["outcome"] == "forced-err") for r in errs)
+    return {"annotated": len(rows), "known": len(known), "coverage": _rate(len(known), len(rows)),
+            "agreement": _rate(sum(gt(r) == ours(r) for r in known), len(known)), "by_class": per,
+            "confusion": dict(sorted(conf.items())),
+            "forced": {"errors": len(errs), "agree": forced_ok, "agreement": _rate(forced_ok, len(errs)),
+                       "annotated_forced": sum(r["outcome"] == "forced-err" for r in errs)}}
 
 
 def stroke_kind(shot: str, hand: str, technique: str) -> str:
@@ -128,7 +182,11 @@ def player_points(clips: list[dict], player: str) -> list[dict]:
             her = (g.side == "near") == near_is_her
             evs.append({"frame": a + g.frame, "side": g.side, "who": "target" if her else "opponent",
                         "kind": stroke_kind(g.shot, g.hand, g.technique), "shot": g.shot, "technique": g.technique,
-                        "label": e["label"]})
+                        "outcome": g.outcome, "approach": g.approach, "label": e["label"]})
+        # 06-12 (M7, #185): her shot number in the point and her shots in it (what the analysis counts)
+        mine = sorted((e for e in evs if e["who"] == "target"), key=lambda e: e["frame"])
+        for k, e in enumerate(mine, 1):
+            e["her_k"], e["her_n"] = k, len(mine)
         out.append({"id": c["video"], "video": name, "a": a, "b": b, "fps": float(c["fps"]),
                     "near_is_target": near_is_her, "opponent": c["far_name"] if near_is_her else c["near_name"],
                     "events": evs})
@@ -254,7 +312,8 @@ def attribute(events: list[dict], out: Outputs, tol: float = 0.2, cand_tol: floa
         if i in matched:
             s = out.strokes[matched[i]]
             res.append({**info, "step": "encontrado", "pred_stroke": s.get("stroke"), "dt": round(s["t"] - t, 3),
-                        "pred_classes": {k: v for k, v in (s.get("classes") or {}).items() if k in TECHNIQUE_KEYS}})
+                        "pred_classes": {k: v for k, v in (s.get("classes") or {}).items() if k in TECHNIQUE_KEYS},
+                        **{f"pred_{k}": s.get(k) for k in POINT_KEYS}})
             continue
         if i in doubt:
             s = out.doubtful[doubt[i]]
@@ -338,6 +397,8 @@ def summarize(attr: list[dict], events: list[dict], out_strokes: list[dict], spa
             conf[key] = conf.get(key, 0) + 1
     s["kind_confusion"] = dict(sorted(conf.items()))
     s["by_technique"] = technique_summary(attr)
+    s["rally"] = rally_summary(attr)
+    s["outcome"] = outcome_summary(attr)
     s["identity"] = identity_summary(attr, runs or [], point_spans or [])
     return s
 
@@ -456,8 +517,12 @@ def load_outputs(mdir: Path, hand: str = "right", window_log: Path | None = None
     o.runs = runs
     o.cands = rd("candidates.json") or []
     # 06-12 (M6): with its classes, to judge each annotated technique (slice, volley, return…) against ours
+    # 06-12 (M7): and its outcome, its place in the point and the situation (winner / error, rally length)
     o.strokes = [{"t": s["match_time_s"], "side": s.get("side", "near"), "stroke": s.get("stroke"),
-                  "classes": ((s.get("technique") or {}).get("classes")) or {}}
+                  "classes": ((s.get("technique") or {}).get("classes")) or {},
+                  "outcome": s.get("outcome"), "shot_in_point": s.get("shot_in_point"),
+                  "shots_in_point": s.get("shots_in_point"),
+                  "intent": (((s.get("technique") or {}).get("classes")) or {}).get("intent")}
                  for s in rd("strokes.json") or []]
     o.doubtful = [{"t": s["match_time_s"], "side": s.get("side", "near"), "stroke": s.get("stroke")}
                   for s in rd("strokes_doubtful.json") or []]
@@ -568,6 +633,17 @@ def to_markdown(res: dict) -> str:
         for d in bt.values():
             L.append(f"| {d['name']} | {d['gt']} | {d['found']} ({_pct(d['recall'])}) | "
                      + (f"{d['agree']} ({_pct(d['agreement'])}) | {d['false_labels']} |" if d.get("labels") else "sin clasificar | — |"))
+    ry, oc = s.get("rally") or {}, s.get("outcome") or {}
+    if ry.get("found"):
+        L += ["", "## El punto de cada golpe frente a F3Set (06-12, M7)", "",
+              f"- Longitud del peloteo (sus golpes en el punto): contada en {ry['counted']} de {ry['found']} encontrados "
+              f"({_pct(ry['coverage'])}); exacta {_pct(ry['length_exact'])}, ±1 golpe {_pct(ry['length_within_1'])}; "
+              f"su número de golpe exacto {_pct(ry['number_exact'])}"]
+    if oc.get("annotated"):
+        L.append(f"- Resultado de su golpe: decidido en {oc['known']} de {oc['annotated']} ({_pct(oc['coverage'])}); "
+                 f"acuerdo {_pct(oc['agreement'])}; " + ", ".join(
+                     f"{c} recall {_pct(d['recall'])} precisión {_pct(d['precision'])}" for c, d in oc["by_class"].items())
+                 + f"; forzado o no (error en defensa = forzado): {oc['forced']['agree']} de {oc['forced']['errors']}")
     return "\n".join(L) + "\n"
 
 

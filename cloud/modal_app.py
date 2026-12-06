@@ -507,6 +507,73 @@ def informe(tag: str = "informe") -> dict:
     return est
 
 
+@app.function(**SPEC, timeout=8 * 3600)
+def medidas(tag: str = "medidas", sondear: bool = True, partidos: str = "") -> dict:
+    """06-12 (task #44): the measures of the analysed matches again with today's code, from each window's saved pose,
+    ball and racket (scripts/recalcular_medidas_nube.py). `sondear`: nothing runs, only whether each match's video and
+    window caches are there with today's key (pennies, before spending GPU time); a match whose windows would all be
+    posed again is refused by the script. On the GPU: whatever window has no cache runs as in the match."""
+    import json
+    import subprocess
+    import sys
+    import threading
+    import time
+
+    import yaml
+
+    import nube
+
+    _prepare()
+    run = DATA / "runs" / tag
+    smi = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], capture_output=True, text=True,
+                         timeout=60)
+    gpu = nube.gpu_key(smi.stdout)
+    reg_f = DATA / "pc" / "registro_partidos.json"
+    registry = nube.read_registry(DATA) if reg_f.exists() else []
+    cat = nube.cloud_catalog(registry, DATA / "biblioteca")
+    done = nube.analysed_matches(cat["matches"], DATA / "output")
+    Path("/repo/config/matches.yaml").write_text(yaml.safe_dump({"matches": done}, allow_unicode=True, sort_keys=False),
+                                                 encoding="utf-8")
+    est = {"tag": tag, "estado": "en curso", "sondeo": sondear, "inicio": time.strftime("%Y-%m-%d %H:%M:%S"),
+           "partidos": [m["id"] for m in done]}
+    _save(run, est)
+    vol.commit()
+    stop = threading.Event()
+
+    def committer():
+        while not stop.wait(120):
+            try:
+                vol.commit()
+            except Exception as e:  # noqa: BLE001 — the next one commits
+                print(f"AVISO nube: commit ({e})")
+    threading.Thread(target=committer, daemon=True).start()
+    out = run / "medidas.json"
+    cmd = [sys.executable, "/repo/scripts/recalcular_medidas_nube.py", "--out", str(out)]
+    if sondear:
+        cmd.append("--sondear")
+    if partidos:
+        cmd += ["--partidos", partidos]
+    t0 = time.time()
+    with open(run / "log.txt", "a", encoding="utf-8") as lg:
+        p = subprocess.Popen(cmd, cwd="/repo", stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        for line in p.stdout:
+            lg.write(line)
+            lg.flush()
+            print(line, end="")
+        rc = p.wait()
+    secs = time.time() - t0
+    est.update(estado="hecho" if rc == 0 else "error", codigo=rc, segundos=round(secs),
+               coste_usd=nube.cost(secs, gpu, CORES, GIB), gpu=gpu, fin=time.strftime("%Y-%m-%d %H:%M:%S"))
+    if out.exists():
+        est["resultado"] = {k: {x: v.get(x) for x in ("veredicto", "clips", "caches_now", "caches_other", "desfasadas",
+                                                      "resultado", "segundos", "ventanas_rehechas")}
+                            for k, v in json.loads(out.read_text(encoding="utf-8")).get("partidos", {}).items()}
+    _save(run, est)
+    stop.set()
+    vol.commit()
+    return est
+
+
 @app.function(**SPEC, timeout=3 * 3600)
 def prueba(match_id: str, inicio_s: int = 600, duracion_s: int = 600) -> dict:
     """13-11 (the user: «¿un smoke test antes que un partido entero?»): `duracion_s` of a match from `inicio_s`, cut

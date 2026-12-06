@@ -176,6 +176,10 @@ def shown_keys(data: dict) -> set[str]:
     # the court of each stroke's match (stroke screen, «Pista»)
     if any(s.get("surface") for s in data.get("strokes", [])):
         shown.add("surface")
+    # 06-12 (#38): where her ball bounced, read straight from the stroke (stroke screen «Su golpe» and «Pista · Destino»)
+    for raw, field in (("shot_bounce_m", "shotY"), ("shot_in", "shotIn"), ("shot_depth_m", "shotDepth")):
+        if any(s.get(field) is not None or (s.get("m") or {}).get(field) is not None for s in data.get("strokes", [])):
+            shown.add(raw)
     # «Sus pies en este golpe» (stroke screen): every footwork value of each stroke
     for s in data.get("strokes", []):
         for k, v in (s.get("feet") or {}).items():
@@ -346,7 +350,7 @@ def audit(match_dirs: list[Path], report_dir: Path | None, stroke: str = "foreha
     for label, why in VARIANTS_NOT_BUILT.items():
         items.append(_item(1, "Situaciones", label, "falta", why))
     items += situation_items(near, MIN_N)
-    items += [audio_item(near, manifests), court_distance_item(near, report_dir), takeback_bounce_item(),
+    items += [audio_item(near, manifests), court_distance_item(near, report_dir), takeback_bounce_item(), checks_follow_her_item(),
               point_outcome_item(strokes)]
     for label, fk in VARIANTS_ASKED.items():
         if not fk:
@@ -413,6 +417,7 @@ def audit(match_dirs: list[Path], report_dir: Path | None, stroke: str = "foreha
     from .learn import content
     from .reliability import assess, summary
     units = {c["key"]: c.get("unit") for ph in content()["phases"] for c in ph["checkpoints"] if not c["key"].startswith("practice.")}
+    units.update({k: u for k, u in JUDGED_TOO.items() if k not in units})
     rel = assess(near, units)
     if rel:
         sm = summary(rel)
@@ -756,7 +761,7 @@ def f3set_detector_items(out_root: Path) -> list[dict]:
     srv = [x for x in pairs if x[0] == "serve"]
     if not grd or not srv:
         out.append(_item(1, "Golpes", F3SET_KIND_ITEM, "aviso", f"sin la confusión de tipos en {f} (kind_confusion)"))
-        return out
+        return out + point_items(s, f)
     g_ok, g_n = sum(n for a, b, n in grd if a == b), sum(n for _, _, n in grd)
     s_ok, s_n = sum(n for _, b, n in srv if b == "overhead"), sum(n for _, _, n in srv)
     ga, sa = g_ok / g_n, s_ok / s_n
@@ -765,7 +770,7 @@ def f3set_detector_items(out_root: Path) -> list[dict]:
                      f"derecha/revés con su tipo {g_ok} de {g_n} ({ga:.1%}), saques {s_ok} de {s_n} ({sa:.1%}); objetivo ≥ "
                      f"{F3SET_KIND_MIN:.0%}" + (f"; confusiones: {', '.join(f'{k} {n}' for n, k in worst[:4])}" if worst else "")
                      + f" ({f})"))
-    out += technique_items(s, f)
+    out += technique_items(s, f) + point_items(s, f)
     return out
 
 
@@ -794,6 +799,49 @@ def technique_items(s: dict, f: str = "") -> list[dict]:
             st = "ok" if min(ag or 0, 1 if pr is None else pr) >= F3SET_TECHNIQUE_MIN else "falta"
         out.append(_item(1, "Golpes", name, st, det))
     return out
+
+
+# M7 (06-12): the point around each stroke against F3Set, which annotates every shot of the point and its outcome.
+# Thresholds set by Claude before the first result (06-12), written in each item's detail
+F3SET_RALLY_MIN = 0.80        # her shots in the point within one of the annotated count
+F3SET_OUTCOME_MIN = 0.85      # her shot's outcome (error / winner / in) as annotated, where the analysis decides it
+F3SET_FORCED_MIN = 0.70       # forced or not by the situation (error in defence = forced), among the errors
+F3SET_POINT_N = 20            # strokes needed to judge (10 for the forced errors)
+
+
+def point_items(s: dict, f: str = "") -> list[dict]:
+    """#185 rally length, #187 winner / error (forced or not) against F3Set (recall_eval.rally_summary/outcome_summary)."""
+    out, sfx = [], (f" ({f})" if f else "")
+    ry = s.get("rally") or {}
+    if ry.get("found"):
+        n = ry.get("counted") or 0
+        det = (f"contada en {n} de {ry['found']} golpes suyos encontrados (solo cuando el punto se ve desde el principio); "
+               f"exacta {_pct(ry.get('length_exact'))}, ±1 golpe {_pct(ry.get('length_within_1'))}, "
+               f"su número de golpe exacto {_pct(ry.get('number_exact'))}; objetivo ±1 ≥ {F3SET_RALLY_MIN:.0%}" + sfx)
+        st = "pocos datos" if n < F3SET_POINT_N else "ok" if (ry.get("length_within_1") or 0) >= F3SET_RALLY_MIN else "falta"
+        out.append(_item(1, "Situaciones", "Longitud del peloteo frente a F3Set (#185)", st, det))
+    oc = s.get("outcome") or {}
+    if oc.get("annotated"):
+        k = oc.get("known") or 0
+        det = (f"decidido en {k} de {oc['annotated']} golpes suyos anotados ({_pct(oc.get('coverage'))}); acuerdo "
+               f"{_pct(oc.get('agreement'))}; " + ", ".join(f"{c}: recall {_pct(d.get('recall'))}, precisión "
+                                                          f"{_pct(d.get('precision'))}" for c, d in (oc.get('by_class') or {}).items())
+               + f"; objetivo ≥ {F3SET_OUTCOME_MIN:.0%}" + sfx)
+        st = "pocos datos" if k < F3SET_POINT_N else "ok" if (oc.get("agreement") or 0) >= F3SET_OUTCOME_MIN else "falta"
+        out.append(_item(1, "Situaciones", "Ganador / error frente a F3Set (#187)", st, det))
+        fo = oc.get("forced") or {}
+        ne = fo.get("errors") or 0
+        ok = ne >= F3SET_POINT_N // 2 and (fo.get("agreement") or 0) >= F3SET_FORCED_MIN
+        det = (f"{fo.get('agree', 0)} de {ne} errores ({_pct(fo.get('agreement'))}; {fo.get('annotated_forced', 0)} forzados "
+               f"según F3Set) con la regla «error en defensa = forzado»; objetivo ≥ {F3SET_FORCED_MIN:.0%}"
+               + ("" if ok else "; no se enseña: «forzado o no» queda como no medible desde la tele") + sfx)
+        out.append(_item(1, "Situaciones", "Error forzado o no frente a F3Set (#187)",
+                         "pocos datos" if ne < F3SET_POINT_N // 2 else "ok" if ok else "aviso", det))
+    return out
+
+
+def _pct(x) -> str:
+    return "—" if x is None else f"{x:.0%}"
 
 
 # --- package B4 (08-11): the requests that had no check of their own on the outputs --------------------------------
@@ -1123,6 +1171,9 @@ def _board_drops(dropped: list[dict] | None) -> dict:
 # and its requests are judged on their own measures, not on the whole set. «no comprobable» (the measure does not
 # depend on the phases' instant) is not validated by this test: a warning, never «ok»
 MEASURE = "Medida · {key} · {what}"
+# 06-12 (#171): measures the report shows outside «Aprende» (the feet panel of «Su derecha») that a request is judged on:
+# each gets its own reliability item too (a class: how often it flips when the phase instants move 1-2 frames)
+JUDGED_TOO = {"footwork.first_step_type": ""}
 RELIABILITY_STATUS = {"fiable": "ok", "dudosa": "aviso", "ruido": "falta", "sesgo": "falta", "sin juzgar": "pocos datos",
                       "no comprobable": "aviso", "cámara": "aviso"}
 
@@ -1463,6 +1514,24 @@ def takeback_bounce_item() -> dict:
                  + (f"; contradicen: {' / '.join(hits[:3])}" if hits else ": ningún texto dice «armado completo antes del bote»"))
 
 
+# 06-12 (#211): a «Cómo comprobarlo» that fixes a side or a size her value may contradict
+_CHECK_FIXED = re.compile(r"por (debajo|encima) (del|de la|de tu)\b|o justo antes|\bo más\b|entre la cintura y el pecho|"
+                          r"más separados que")
+
+
+def checks_follow_her_item() -> dict:
+    """#211 (06-12): «Cómo comprobarlo» of every measure with a sign (TARGETS gives a cue for each side) points at her
+    value, never at one side («la mano por debajo de la línea del hombro» whatever hers was)."""
+    from .learn import CHECKS, TARGETS
+    keys = [k for k, v in TARGETS.items() if isinstance(v, tuple) and k in CHECKS] + [
+        k for k in ("impact.wrist_dom_vs_hip", "ready.base_width") if k in CHECKS]
+    bad = {k: CHECKS[k] for k in keys if _CHECK_FIXED.search(CHECKS[k])}
+    return _item(1, "Aprende su derecha", "«Cómo comprobarlo» sigue su valor, sin un lado fijo (#211)",
+                 "falta" if bad else "ok",
+                 f"{len(keys)} comprobaciones de medidas con signo o con su altura" + (
+                     f"; con un lado fijo: {', '.join(sorted(bad))}" if bad else ": todas remiten a su valor («Cómo hacerlo tú»)"))
+
+
 POINT_AGREE_MIN = 0.85    # 06-12 (M7): her shot's outcome against who won the point on the scoreboard
 POINT_AGREE_N = 20
 
@@ -1673,10 +1742,15 @@ def _screens(shots_dir: Path) -> list[dict]:
                                + (f"; FALLOS en {len(f)}: " + "; ".join(f"{x['sel']}: {', '.join(x['bad'][:2])}" for x in f[:4]) if f else "")))
         ex = lr.get("example")
         if ex:
+            # 06-12 (M5, #69): with fewer exact strokes than a summary needs, it passes only if the screen says so
+            # (and shows the closest ones); nothing is made up for a combination she has not played
+            few = ex.get("few", not ex.get("exact"))
+            st = "falta" if ex.get("bad") else "ok" if not few or ex.get("said") else "pocos datos"
             items.append(_item(1, "Aprende su derecha", "Tu ejemplo: derecha paralela, apoyo cerrado, parada, plana, lado de su derecha",
-                               "falta" if ex.get("bad") else "ok" if ex.get("exact") else "pocos datos",
-                               f"{ex.get('exact', 0)} golpes exactos, {ex.get('near', 0)} parecidos; "
+                               st, f"{ex.get('exact', 0)} golpes exactos, {ex.get('near', 0)} parecidos; "
                                f"{ex.get('valued', 0)} de {ex.get('rows', 0)} puntos con su valor medido"
+                               + (f"; menos de {ex.get('min')} exactos y la pantalla lo dice (comprobado en el navegador)"
+                                  if few and ex.get("said") else "")
                                + (f"; FALLOS: {', '.join(ex['bad'][:3])}" if ex.get("bad") else "")))
         if "signature" in lr:
             items.append(_item(1, "Aprende su derecha", "Lo que la distingue: su firma (rasgos que repite) con vídeo",
@@ -1843,7 +1917,7 @@ PETITIONS.update({
                   "footwork.first_step_s"),
     169: _measures(r"Transferencia de peso del armado al impacto", "stroke.weight_shift"),
     170: _measures(r"Empuje de piernas", "stroke.hip_drop_cm", "stroke.hip_rise"),
-    171: _measures(r"Primer paso: tipo", "footwork.first_step_s"),
+    171: _measures(r"Primer paso: tipo", "footwork.first_step_s", "footwork.first_step_type"),
     172: _measures(r"Cada paso nombrado", "footwork.crossover_steps", "footwork.adjustment_steps"),
     173: _measures(r"Frenado: último paso largo", "footwork.braking_step"),
     174: _measures(r"Patada atrás \(tijera\)", "footwork.rear_leg_step_after"),
@@ -1853,10 +1927,19 @@ PETITIONS.update({
     178: _measures(r"Pivote sobre la punta del pie de atrás", "footwork.back_heel_lift", "footwork.back_heel_lift_s"),
     236: _measures(r"Número de pasos hasta la bola|Cada paso nombrado", "footwork.adjustment_steps"),
     167: _measures(r"Cabeza quieta", "stroke.head_still_after_cm", "stroke.head_motion_cm"),
-    192: _measures(r"Terminación sobre el hombro", "class.finish", "class.catch_racket"),
+    192: _measures(r"Terminación sobre el hombro|Codo al terminar|Terminación «hacia adelante»", "class.finish", "class.catch_racket",
+                   "finish.elbow_dom_vs_shoulder"),
     179: _measures(r"Raqueta al lado del cuerpo o por detrás", "loaded.racket_head_lateral"),
+    # 06-12: the same measure the user asked for again from the coaches' videos (swing plane in the takeback)
+    255: _measures(r"Raqueta al lado del cuerpo o por detrás", "loaded.racket_head_lateral"),
+    # 06-12: the free arm at the acceleration and the impact (its own matrix row and checkpoints)
+    193: _measures(r"Mano libre en la aceleración y el impacto", "acceleration.elbow_non", "impact.wrist_non_lateral"),
+    216: _measures(r"Codo al terminar|Terminación «hacia adelante»|Forma del armado", "finish.elbow_dom_vs_shoulder",
+                   "loaded.racket_tip_vs_head"),
     181: _measures(r"Cara de la raqueta en el impacto|Cara en el impacto", "impact.face_tilt"),
-    190: _measures(r"Forma del armado", "class.takeback_loop"),
+    # 06-12: «punta arriba» is the tip against her head (reliable); «codo alto» at the loaded position follows the camera
+    # (it explains a third of its spread), so it is marked, never given as hers
+    190: _measures(r"Forma del armado", "class.takeback_loop", "loaded.racket_tip_vs_head"),
     212: _measures(r"Cara de la raqueta en el impacto|Cara en el impacto", "impact.face_tilt", "acceleration.face_tilt"),
 })
 # requests checked by their own tests run on the PC (module_tests_items), 03-11: they replace the notes above
@@ -1965,6 +2048,16 @@ PETITIONS.update({
     # 06-12 (M6, M7)
     244: r"^Resultado del golpe coherente con el marcador \(#244\)",
     245: r"^Lista de partidos: rival, torneo, ronda y fecha",
+    # 06-12 (M6): each kind of stroke the user named, against F3Set's annotation of it
+    186: r"^Tipo de golpe frente a F3Set: (resto|globo|dejada|volea|subida a la red)$",
+    207: r"^Tipo de golpe frente a F3Set: (volea|remate|cortado)$",
+    209: r"^Tipo de golpe frente a F3Set: globo$",
+    210: r"^Tipo de golpe frente a F3Set: dejada$",
+    223: r"^Tipo de golpe frente a F3Set: cortado$",
+    # 06-12 (M7): the point around her stroke against F3Set (every shot of the point and its outcome annotated)
+    211: r"^«Cómo comprobarlo» sigue su valor, sin un lado fijo \(#211\)$",
+    185: r"^Longitud del peloteo frente a F3Set \(#185\)$",
+    187: r"^Ganador / error frente a F3Set \(#187\)$|^Error forzado o no frente a F3Set \(#187\)$",
 })
 ORDER = {"falta": 0, "aviso": 1, "pocos datos": 2, "ok": 3}
 # hours of processing per hour of video. The user's requirement 9 is «un partido en horas, no días»; the former

@@ -116,7 +116,8 @@ def check_page(pg, pairs: bool = True, extra: list[dict] | None = None, part: in
         if not sel:
             extra_out.update(rows_all=r["rows"], valued_all=r["valued"], targeted_all=r["targeted"], glossed_all=r["gloss"], signature=r["sig"], style=r["style"])
         if sel == USER_EXAMPLE:
-            extra_out["example"] = {"exact": r["exact"], "near": r["near"], "rows": r["rows"], "valued": r["valued"], "bad": r["bad"]}
+            extra_out["example"] = {"exact": r["exact"], "near": r["near"], "rows": r["rows"], "valued": r["valued"], "bad": r["bad"],
+                                    "few": r["few"], "said": r["said"], "min": r["min"]}
         if len(sel) == 1:            # each condition alone: how many strokes and whether the screen says they are few
             (d, lv), = sel.items()
             scarce[f"{d}={lv}"] = {"n": r["exact"], "few": r["few"], "said": r["said"], "min": r["min"]}

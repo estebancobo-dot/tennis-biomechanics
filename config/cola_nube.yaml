@@ -473,4 +473,12 @@ trabajos:
   # 06-12 (M6): F3Set entero con el código de hoy, en Modal (Kaggle no da GPU): tipo de golpe por técnica anotada y la
   # prueba principal de B4 en la auditoría de la nube; datos públicos de F3Set, no un partido
   - {id: f3set_m6, accion: medir, prueba: f3set, donde: modal, tras: informe_14}
+  # 06-12 (M6, M7): F3Set again with the new evaluation (rally length, winner / error forced or not, approach shot) and the
+  # noise of contact_vs_top (#184); f3set_m6 was already running (a Modal job cannot be stopped from the queue)
+  - {id: f3set_m7, accion: medir, prueba: f3set, donde: modal, tras: f3set_m6}
   - {id: informe_15, accion: informe, donde: modal, tras: f3set_m6}
+  # 06-12: informe_15 ran before this code was pushed (it followed f3set_m6): the audit that judges the new checks is informe_16
+  - {id: informe_16, accion: informe, donde: modal, tras: f3set_m7}
+  # 06-12 (task #44): first only the probe: is each match's video still on the volume, and its windows' pose cached
+  # with today's key? The recompute (sondear: false) is queued only after reading it
+  - {id: medidas_sondeo, accion: medir, prueba: medidas, donde: modal}

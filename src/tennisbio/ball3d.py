@@ -24,6 +24,9 @@ import numpy as np
 
 G = 9.81
 NET_Y = 11.885
+# the ball at contact is on the strings, not in her hand: its height is the hand's ± this (the error the fit is tested
+# with, tests/test_ball3d.py); it bounds the error of the top of the bounce (#184)
+HAND_BALL_M = 0.15
 COURT_LEN = 23.77
 # where the opponent can hit from, in her court frame (her baseline at y = 0): beyond the net and at
 # most a few metres behind the far baseline or outside the doubles sidelines
@@ -125,36 +128,49 @@ def flights(track: np.ndarray, fps: float, H_img: np.ndarray, frame_shape, bounc
     # after the bounce: the contact point from her hand height, then heights frame by frame
     if contact_z_m is not None and 0.1 < contact_z_m < 3.0:
         seen = [k for k in range(impact_frame, max(bounce_frame, impact_frame - 4), -1) if np.isfinite(track[k, :2]).all()]
-        if seen:
-            kc = seen[0]
-            Cp = _at_z(P, track[kc, :2], contact_z_m)
-            ok_c = Cp is not None and (player_y_m is None or -1.5 <= Cp[1] - player_y_m <= 2.5)
-            tc_seen = (kc - bounce_frame) / fps
-            if ok_c and tc_seen > 0.06:
-                ts, zs = [], []
-                for k in range(bounce_frame + 1, kc + 1):
-                    if not np.isfinite(track[k, :2]).all():
-                        continue
-                    t = (k - bounce_frame) / fps
-                    y = B[1] + (Cp[1] - B[1]) * t / tc_seen          # straight on the court
-                    X = _at_y(P, track[k, :2], y)
-                    if X is not None:
-                        ts.append(t)
-                        zs.append(X[2])
-                ts, zs = np.array(ts), np.array(zs)
-                if len(ts) >= 4:
-                    vz = float(np.sum(ts * (zs + 0.5 * G * ts ** 2)) / np.sum(ts ** 2))   # z = vz t - g t²/2
-                    rms = float(np.sqrt(np.mean((zs - (vz * ts - 0.5 * G * ts ** 2)) ** 2)))
-                    if rms <= max_rms_m and vz > 0 and BALL_APEX_M[0] <= vz ** 2 / (2 * G) <= BALL_APEX_M[1]:
-                        t_apex = vz / G
-                        tc = (impact_frame - bounce_frame) / fps
-                        margin = max(0.05, 0.15 * t_apex)
-                        out.update(fit_rms_m=round(rms, 2), rise_speed_mps=round(vz, 2),
-                                   apex_frame=int(round(bounce_frame + t_apex * fps)),
-                                   apex_height_m=round(vz ** 2 / (2 * G), 2), bounce_to_apex_s=round(t_apex, 3),
-                                   contact_height_m=round(float(contact_z_m), 2),
-                                   contact_phase=("subiendo" if tc < t_apex - margin else "cayendo" if tc > t_apex + margin
-                                                  else "arriba"))
+        kc = seen[0] if seen else None
+        tc_seen = None if kc is None else (kc - bounce_frame) / fps
+
+        def rise(cz: float):
+            """The rise after the bounce with the contact at height cz: (vz, rms, Σt²) or None."""
+            Cp = _at_z(P, track[kc, :2], cz)
+            if Cp is None or (player_y_m is not None and not -1.5 <= Cp[1] - player_y_m <= 2.5) or tc_seen <= 0.06:
+                return None
+            ts, zs = [], []
+            for k in range(bounce_frame + 1, kc + 1):
+                if not np.isfinite(track[k, :2]).all():
+                    continue
+                t = (k - bounce_frame) / fps
+                y = B[1] + (Cp[1] - B[1]) * t / tc_seen          # straight on the court
+                X = _at_y(P, track[k, :2], y)
+                if X is not None:
+                    ts.append(t)
+                    zs.append(X[2])
+            ts, zs = np.array(ts), np.array(zs)
+            if len(ts) < 4:
+                return None
+            vz = float(np.sum(ts * (zs + 0.5 * G * ts ** 2)) / np.sum(ts ** 2))   # z = vz t - g t²/2
+            return vz, float(np.sqrt(np.mean((zs - (vz * ts - 0.5 * G * ts ** 2)) ** 2))), float(np.sum(ts ** 2))
+
+        r = rise(contact_z_m) if kc is not None else None
+        if r is not None:
+            vz, rms, st2 = r
+            if rms <= max_rms_m and vz > 0 and BALL_APEX_M[0] <= vz ** 2 / (2 * G) <= BALL_APEX_M[1]:
+                t_apex = vz / G
+                tc = (impact_frame - bounce_frame) / fps
+                margin = max(0.05, 0.15 * t_apex)
+                # 06-12 (#184): the error of the top's instant, for the noise of contact_vs_top: the fit's own
+                # (one-parameter least squares: sd(vz) = rms / √Σt², t_top = vz / g) and, larger, her hand not being
+                # the ball (±HAND_BALL_M moves the contact point and with it every height)
+                alt = [x[0] / G for x in (rise(contact_z_m - HAND_BALL_M), rise(contact_z_m + HAND_BALL_M)) if x]
+                spread = max(abs(a - t_apex) for a in alt) if alt else 0.0
+                apex_sd = float(np.hypot(rms / np.sqrt(st2) / G, spread))
+                out.update(fit_rms_m=round(rms, 2), rise_speed_mps=round(vz, 2), apex_sd_s=round(apex_sd, 3),
+                           apex_frame=int(round(bounce_frame + t_apex * fps)),
+                           apex_height_m=round(vz ** 2 / (2 * G), 2), bounce_to_apex_s=round(t_apex, 3),
+                           contact_height_m=round(float(contact_z_m), 2),
+                           contact_phase=("subiendo" if tc < t_apex - margin else "cayendo" if tc > t_apex + margin
+                                          else "arriba"))
     # before the bounce: the opponent's contact (~1 m high) to the bounce, straight on the court
     if opp_frame is not None and 0 <= opp_frame < bounce_frame:
         so = [k for k in range(opp_frame, min(bounce_frame, opp_frame + 4)) if np.isfinite(track[k, :2]).all()]

@@ -312,3 +312,20 @@ def test_audit_item_names_match_the_register_rules():
     names = list(S.ASKED)
     for n in (132, 157, 158, 159, 16):
         assert any(re.search(PETITIONS[n], x) for x in names), n
+
+
+def test_how_to_check_never_fixes_a_direction_her_value_may_contradict():
+    """06-12 (#211): «Cómo comprobarlo» said «la mano por debajo de la línea del hombro» whatever her value was; a check
+    of a measure with a sign (two cues in TARGETS, above / below) never names one side: it points at her value."""
+    import re
+
+    from tennisbio.learn import CHECKS, TARGETS
+
+    signed = [k for k, v in TARGETS.items() if isinstance(v, tuple) and k in CHECKS]
+    assert "loaded.wrist_dom_vs_shoulder" in signed and "finish.wrist_dom_vs_shoulder" in signed
+    side = re.compile(r"por (debajo|encima) (del|de la|de tu)\b|o justo antes|\bo más\b|entre la cintura y el pecho|más separados que")
+    bad = {k: CHECKS[k] for k in signed + ["impact.wrist_dom_vs_hip", "ready.base_width"] if side.search(CHECKS[k])}
+    assert not bad, bad
+    from tennisbio.audit import checks_follow_her_item
+    it = checks_follow_her_item()
+    assert it["status"] == "ok" and "#211" in it["name"]

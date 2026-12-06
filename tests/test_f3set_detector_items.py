@@ -59,3 +59,45 @@ def test_each_annotated_technique_against_the_analysis_label(tmp_path):
     assert by["Tipo de golpe frente a F3Set: resto"]["status"] == "ok"
     assert by["Tipo de golpe frente a F3Set: volea"]["status"] == "pocos datos"
     assert by["Tipo de golpe frente a F3Set: globo"]["status"] == "pocos datos"      # 4 annotated: too few to judge
+
+
+def test_rally_length_and_outcome_against_f3set(tmp_path):
+    """06-12 (M7, #185 #187): her shots in the point and her shot's outcome (winner / error, forced or not) against
+    F3Set, which annotates every shot of the point and its outcome; only where the analysis decides them."""
+    from tennisbio.validation.recall_eval import outcome_summary, player_points, rally_summary
+
+    clip = {"video": "m_100_400", "fps": 25, "near_name": "Elena Rybakina", "far_name": "X",
+            "events": [{"frame": 10, "label": "near_deuce_serve_fh_gs_T_-_in"},
+                       {"frame": 40, "label": "far_ad_return_bh_gs_CC_-_in"},
+                       {"frame": 70, "label": "near_deuce_stroke_fh_gs_DL_approach_in"},
+                       {"frame": 99, "label": "far_ad_stroke_fh_gs_CC_-_in"},
+                       {"frame": 130, "label": "near_deuce_stroke_fh_volley_CC_-_winner"}]}
+    p, = player_points([clip], "Rybakina")
+    mine = [e for e in p["events"] if e["who"] == "target"]
+    assert [(e["her_k"], e["her_n"]) for e in mine] == [(1, 3), (2, 3), (3, 3)]
+    assert mine[1]["approach"] is True and mine[2]["outcome"] == "winner"
+
+    def row(n, k, gt, ours, intent=None, step="encontrado"):
+        return {"step": step, "her_n": n, "her_k": k, "outcome": gt, "pred_outcome": ours, "pred_intent": intent,
+                "pred_shots_in_point": n if ours != "rally" else n + 1, "pred_shot_in_point": k}
+    attr = ([row(3, 1, "in", "rally")] * 10 + [row(4, 4, "winner", "winner")] * 8 + [row(2, 2, "unforced-err", "out", "neutra")] * 8
+            + [row(5, 5, "forced-err", "net", "defensa")] * 4 + [row(3, 3, "winner", None)] * 5 + [row(2, 1, "in", "out")] * 2)
+    ry, oc = rally_summary(attr), outcome_summary(attr)
+    assert ry["counted"] == 37 and ry["length_within_1"] == 1.0
+    assert oc["annotated"] == 37 and oc["known"] == 32 and oc["agreement"] == round(30 / 32, 3)
+    assert oc["by_class"]["error"]["precision"] == round(12 / 14, 3) and oc["forced"]["agreement"] == 1.0
+    reports = tmp_path / "datasets" / "reports"
+    reports.mkdir(parents=True)
+    (reports / "recall_validation_detector_m7.json").write_text(json.dumps({"summary_valid": {
+        "total": {"recall": 0.9, "found": 466, "gt": 517}, "kind_confusion": CONF, "rally": ry, "outcome": oc}}),
+        encoding="utf-8")
+    by = {i["name"]: i for i in f3set_detector_items(tmp_path / "output")}
+    assert by["Longitud del peloteo frente a F3Set (#185)"]["status"] == "ok"
+    assert by["Ganador / error frente a F3Set (#187)"]["status"] == "ok"
+    assert by["Error forzado o no frente a F3Set (#187)"]["status"] == "ok"          # 12 errors, all right
+    oc["forced"].update(agree=5, agreement=round(5 / 12, 3))
+    (reports / "recall_validation_detector_m7.json").write_text(json.dumps({"summary_valid": {
+        "total": {"recall": 0.9, "found": 466, "gt": 517}, "kind_confusion": CONF, "rally": ry, "outcome": oc}}),
+        encoding="utf-8")
+    fo = {i["name"]: i for i in f3set_detector_items(tmp_path / "output")}["Error forzado o no frente a F3Set (#187)"]
+    assert fo["status"] == "aviso" and "no medible desde la tele" in fo["detail"]

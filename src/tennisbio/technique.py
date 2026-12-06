@@ -735,6 +735,11 @@ def stroke_technique(img: np.ndarray, conf: np.ndarray, sk: Skeleton, fps: float
         s["takeback_vs_net"] = round((ev["takeback"] - bm["net_frame"]) / fps, 3)
     if bm.get("apex_frame") is not None:
         s["contact_vs_top"] = round((impact - bm["apex_frame"]) / fps, 3)
+        # 06-12 (#184): its noise, which moving the phases' instants cannot show (neither the contact nor the top
+        # moves with them): the contact known to ±1-2 frames (median 1.5) and the top from the fit's own error
+        if bm.get("apex_sd_s") is not None:
+            out.setdefault("jitter", {})["stroke.contact_vs_top"] = round(
+                float(np.hypot(1.5 / fps, bm["apex_sd_s"])), 3)
         if ev["loaded"] is not None:
             s["loaded_vs_top"] = round((ev["loaded"] - bm["apex_frame"]) / fps, 3)
     for k in ("contact_height_m", "apex_height_m", "bounce_to_apex_s"):

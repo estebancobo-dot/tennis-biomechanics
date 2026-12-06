@@ -35,6 +35,9 @@ Cámara: detrás del fondo y elevada; jugadora cercana de 300-400 px, 25-60 fps;
 | Separación cadera–hombros (X-factor) | Takahashi; Landlinger; TA | ◐ | `loaded.x_factor` (2D, media) |
 | Pausa entre armado y swing | Elliott 2006 | ✘ | si la **raqueta** se para no es medible desde la tele: la mano quieta (`stroke.pause_at_loaded`, corregida y validada en sintéticos) no detecta ninguna de las 5 paradas de la raqueta en 48 golpes de TV (`docs/validacion.md`, 18-10). Queda como dato de la mano en «Su patrón típico»; no es punto de control de «Cópiala» |
 | Brazo libre extendido y cruzado | Elliott; TA | ✔ | `loaded.elbow_non`, `shoulder_abd_non`, `wrist_non_*` |
+| Mano libre en la aceleración y el impacto: se pliega y no cruza | Guía Ivanovic (hueco 10); TA | ✔ | `acceleration.elbow_non`, `impact.wrist_non_lateral` |
+| Codo al terminar: a la altura de la barbilla | Guía Ivanovic (hueco 9) | ◐ | `finish.elbow_dom_vs_shoulder` (su altura; hacia dónde apunta, la red, es profundidad: no se ve desde detrás) |
+| Terminación «hacia adelante» y codo apuntando a la red | Guía Ivanovic (hueco 9) | ✘ | dirección hacia la red (profundidad): no se ve desde detrás; se dan la extensión y la altura de la mano y del codo al terminar |
 | Carga de la pierna exterior / descenso de cadera | TA; Nesbit 2008 | ✔ | `hip_height`, `knee_*` (2D, baja), `weight_loaded_to_non` |
 | Peso entre los pies / equilibrio | iTPA; TA | ✔ | `com_over_feet`, `head_over_base`, `trunk_tilt` |
 | Cadena cinética (orden pelvis → tronco → brazo → antebrazo) | Landlinger; Elliott | ✔ | orden de picos suavizados; **solo el orden** (los 18 ms que separan a la élite no se resuelven) |
