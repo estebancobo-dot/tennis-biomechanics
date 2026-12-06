@@ -3108,5 +3108,16 @@
    "coste_usd": 0.01,
    "segundos": 18
   }
+ },
+ "medidas_cache4": {
+  "estado": "en_marcha",
+  "donde": "modal",
+  "llamada": "fc-01M95E1G9NAND9DYVYQDDDD8QN",
+  "intentos": 1,
+  "lanzado_ts": 1796552559.359652,
+  "accion": "medir",
+  "partido": "",
+  "inicio": "2026-12-06 10:22",
+  "ruta": "/runs/medidas_cache4/estado.json"
  }
 }
