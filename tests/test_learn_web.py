@@ -504,3 +504,20 @@ def test_the_elbow_at_the_finish_is_taught_and_the_forward_finish_is_told_as_not
         assert re.search(PETITIONS[n], f"Medida · {k} · fiabilidad")
         assert re.search(PETITIONS[n], "2. Cuerpo · Terminación «hacia adelante» y codo apuntando a la red")
     assert re.search(PETITIONS[190], "Medida · loaded.racket_tip_vs_head · fiabilidad")
+
+
+def test_where_she_looks_in_the_ready_position_is_told_as_coach_advice_not_her_measure():
+    """#189 (entrenadores, Olivari): the «how» of phase 1, «mirando la raqueta de la rival». The gaze is not seen from
+    behind: «Aprende» gives it as a coach's advice among what TV does not show, pointing at the split step it does
+    measure; the report says it is not measurable; the audit checks the matrix row «Mirada» and the split step."""
+    import re
+
+    from tennisbio.audit import PETITIONS
+    from tennisbio.explain import NOT_MEASURABLE
+    from tennisbio.learn import NOT_FROM_TV
+
+    w, how = next((w, h) for w, h in NOT_FROM_TV if "raqueta de la rival" in w)
+    assert "Consejo de entrenador" in how and "split step" in how
+    assert any(t.startswith("Hacia dónde mira en la espera") for t in NOT_MEASURABLE)
+    assert re.search(PETITIONS[189], "2. Cuerpo · Mirada")
+    assert re.search(PETITIONS[189], "Medida · footwork.split_landing_vs_opp_s · fiabilidad")

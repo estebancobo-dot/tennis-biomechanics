@@ -462,6 +462,30 @@ def test_relaunch_gets_a_new_notebook_and_poc_results_reach_the_logs(tmp_path):
     assert cola.copy_poc_results(Vol(), state, tmp_path) == []                         # once
 
 
+def test_the_measures_job_verdict_per_match_reaches_the_logs_also_when_copied_before(tmp_path):
+    """06-12 (#44): the measures job writes per match whether it came from the cache; that verdict reaches nube-logs,
+    and a copy made before it was kept is made once more (only once)."""
+    files = {"runs/medidas_sondeo/estado.json": json.dumps(
+        {"estado": "hecho", "resultado": {"m1": {"veredicto": "desde la caché", "clips": 40}}, "secreto": 1}).encode()}
+    reads = []
+
+    class Vol:
+        def read_file(self, path):
+            reads.append(path)
+            if path not in files:
+                raise FileNotFoundError(path)
+            return [files[path]]
+    state = {"medidas_sondeo": {"accion": "medir", "estado": "hecho", "ruta": "/runs/medidas_sondeo/estado.json"}}
+    old = tmp_path / "pruebas" / "medidas_sondeo.json"
+    old.parent.mkdir(parents=True)
+    old.write_text(json.dumps({"estado": "hecho", "poc": None}), encoding="utf-8")       # copied before
+    assert cola.copy_poc_results(Vol(), state, tmp_path) == ["medidas_sondeo"]
+    got = json.loads(old.read_text(encoding="utf-8"))
+    assert got["resultado"]["m1"]["veredicto"] == "desde la caché" and "secreto" not in got
+    n = len(reads)
+    assert cola.copy_poc_results(Vol(), state, tmp_path) == [] and len(reads) == n      # once
+
+
 def test_a_queued_session_keeps_its_place_for_hours():
     """R46 (14-11): «queued» means Kaggle accepted the session and waits for a free GPU; relaunching it early only
     sends it to the back of Kaggle's queue."""

@@ -395,6 +395,13 @@ PHASES = [
             "Quedarte donde golpeaste mirando la bola.",
             "Golpe y vuelta: toca un cono en el centro antes de que el compañero golpee; 10 seguidas.",
             ["Pasos de recuperación (laterales o cruzados)"]),
+         # 06-12 (#176, Uzu 2009): read in her next shot of the same point (its own phase 1), rally_links.split_again
+         cp("footwork.split_again_vs_opp_s", "Nuevo split step", "s", 2,
+            "s del aterrizaje del nuevo split step respecto al siguiente golpe de la rival (+ después), visto en su golpe siguiente del punto",
+            "Tras recuperar, otro split step: cae justo cuando vuelve a golpear la rival.",
+            "Seguir corriendo hacia el centro cuando la rival ya está golpeando.",
+            "Golpe, recuperación y split step al «ya» del compañero cuando vuelve a golpear; 10 seguidas.",
+            ["Nuevo split step antes del siguiente golpe de la rival"]),
          cp("class.recovery_first_step", "Primer paso de vuelta", "", 0, "lateral / cruzado / hacia delante…",
             "Si estás lejos del centro, primer paso cruzado; si estás cerca, pasos laterales.", "Volver de espaldas o andando.",
             "Desde una esquina: un cruce y dos laterales hasta el centro; 10 repeticiones.", ["Pasos de recuperación (laterales o cruzados)"]),
@@ -582,6 +589,10 @@ NOT_FROM_TV = [
     ("Reacción al suelo, tasa de desarrollo de fuerza", "Se nota en el empuje de piernas (fase 4, medido)."),
     ("Pronación del antebrazo, flexión palmar, desviación de la muñeca", "Deja la muñeca relajada; la pronación sale sola tras el contacto si el brazo está suelto."),
     ("Mirada fija en el impacto (quiet eye)", "Ver «Cabeza quieta en el impacto» (fase 5)."),
+    # 06-12 (#189): the coaches' «how» of phase 1 (Olivari); the gaze is not seen from behind
+    ("Hacia dónde mira en la espera (la raqueta de la rival)",
+     "Consejo de entrenador: en la espera, mira la raqueta de la rival, no la bola; su golpe es la señal para caer del split step "
+     "(fase 1, eso sí se mide)."),
     ("Estabilidad lumbopélvica, activación de oblicuos, electromiografía", "Trabajo de core fuera de pista; en el golpe, «abre primero la cadera» (fase 4)."),
     ("Trayectoria de dentro a fuera (horizontal)", "Ver la dirección «invertida cruzada» (dentro-fuera)."),
     ("Relajación y tensión de la empuñadura", "Agarre suave (3 de 10) en la preparación y firme solo en el contacto."),
@@ -696,6 +707,8 @@ TARGETS = {
     "finish.head_over_base": "Termina con la cabeza a menos de un {h} del centro de los pies, como ella.",
     "finish.base_width": "Termina con los tobillos separados un {h}, como ella.",
     "footwork.recovery_start_s": "Da el primer paso de vuelta {v} después de golpear, como ella.",
+    "footwork.split_again_vs_opp_s": ("Tras recuperar, cae del nuevo split step {v} después del siguiente golpe de la rival, como ella.",
+                                      "Tras recuperar, cae del nuevo split step {v} antes del siguiente golpe de la rival, como ella."),
     "stroke.return_ready_depth_m": ("En el resto, espera {v} por delante de la línea de fondo, como ella.", "En el resto, espera {v} detrás de la línea de fondo, como ella."),
     "stroke.return_step_in_m": ("En el resto, entra {v} hacia la bola desde la espera, como ella.", "En el resto, ella retrocede {v} desde la espera: con saques muy rápidos, gana tiempo así."),
 }
@@ -802,6 +815,7 @@ LESSON_CUE = {
     "class.catch_racket": "Si ella lo hace, recoge la raqueta con la mano libre.",
     "footwork.recovery_to_centre_m": "Vuelve al centro antes de que la bola llegue a la rival.",
     "class.recovery_first_step": "Lejos del centro, paso cruzado; cerca, pasos laterales.",
+    "footwork.split_again_vs_opp_s": "Recupera y vuelve a caer del split al golpe rival.",
     "stroke.last_plant_vs_bounce": "Llega pronto: el último pie, firme cuando bota la bola.",
 }
 LESSON_CUE_MAX_WORDS = 12
@@ -814,7 +828,8 @@ LESSON = {
     "impact": ("base", ["impact.wrist_dom_lateral", "impact.wrist_dom_vs_hip", "impact.elbow_dom", "stroke.weight_shift", "stroke.head_motion_cm", "stroke.contact_vs_top", "impact.base_court_m", "impact.wrist_non_lateral"]),
     "extension": ("skel", ["extension.arm_extension", "stroke.swing_rise_after", "extension.wrist_non_lateral"]),
     "finish": ("hand", ["class.finish", "finish.wrist_dom_vs_shoulder", "finish.head_over_base", "class.finish_trunk", "class.catch_racket", "finish.elbow_dom_vs_shoulder"]),
-    "recovery": ("base", ["footwork.recovery_start_s", "footwork.recovery_to_centre_m", "class.recovery_first_step", "footwork.rear_leg_step_after"]),
+    "recovery": ("base", ["footwork.recovery_start_s", "footwork.recovery_to_centre_m", "class.recovery_first_step", "footwork.rear_leg_step_after",
+                          "footwork.split_again_vs_opp_s"]),
     "feet": ("base", ["footwork.first_step_s", "class.stance_impact", "footwork.adjustment_steps", "stroke.last_plant_vs_bounce", "class.approach_main", "footwork.crossover_steps"]),
 }
 # «Cómo comprobarlo»: how the user checks the key on court, without a lab (a partner, a mark, a phone). 06-12 (#211): never
@@ -859,6 +874,7 @@ CHECKS = {
     "class.finish_trunk": "Al terminar, mira hacia dónde apunta tu pecho y compáralo con el suyo.",
     "footwork.recovery_start_s": "Golpea y vuelve al centro antes de que el compañero golpee: si llegas, está bien.",
     "class.recovery_first_step": "Desde la esquina, cuenta tus pasos de vuelta: primero cruzado si estás lejos.",
+    "footwork.split_again_vs_opp_s": "Golpea y recupera; que el compañero diga «ya» al volver a golpear: ¿estás cayendo del salto? 8 de 10 = conseguido.",
     "footwork.rear_leg_step_after": "Tras golpear, ¿la pierna de atrás pasa adelante como en ella?",
     "footwork.adjustment_steps": "Cuenta tus pasos cortos justo antes de golpear: los suyos son la referencia.",
     "class.approach_main": "En bolas lejanas, ¿cruzas o corres? En cercanas, ¿pasos laterales?",

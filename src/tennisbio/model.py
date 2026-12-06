@@ -48,7 +48,8 @@ CLASS_KEYS = ["stance_loaded", "stance_impact", "stance_role", "finish", "finish
 FOOTWORK_KEYS = ["steps_to_impact", "adjustment_steps", "first_step_s", "first_step_length_m", "last_step_length_m",
                  "last_plant_before_impact_s", "approach_speed_mps", "path_m", "peak_speed_mps", "direction_changes",
                  "split_takeoff_vs_opp_s", "split_landing_vs_opp_s", "speed_pre_split_mps", "speed_post_split_mps",
-                 "recovery_to_centre_m", "off_centre_at_opp_hit_m", "weight_loaded_to_non", "back_heel_lift_s"]
+                 "recovery_to_centre_m", "off_centre_at_opp_hit_m", "weight_loaded_to_non", "back_heel_lift_s",
+                 "split_again_vs_opp_s", "split_again_after_impact_s"]
 FOOTWORK_NAMES = {
     "steps_to_impact": ("Pasos hasta el impacto", "", 3), "adjustment_steps": ("Pasos de ajuste (últimos 0,8 s)", "", 2),
     "first_step_s": ("Primer paso tras el split step", "s", 2), "last_plant_before_impact_s": ("Último apoyo antes del impacto", "s", 2),
@@ -63,6 +64,8 @@ FOOTWORK_NAMES = {
     "speed_pre_split_mps": ("Velocidad antes del split step", "m/s", 2), "speed_post_split_mps": ("Velocidad después del split step", "m/s", 2),
     "off_centre_at_opp_hit_m": ("Distancia al centro cuando la rival vuelve a golpear", "m", 3),
     "back_heel_lift_s": ("Talón de atrás arriba (pivote sobre la punta)", "s", 2),
+    "split_again_vs_opp_s": ("Nuevo split step respecto al siguiente golpe de la rival", "s", 2),
+    "split_again_after_impact_s": ("Del impacto al siguiente split step", "s", 2),
 }
 # minimum difference worth telling, by unit (below it, even a solid difference is not technique)
 MIN_DIFF = {"°": 4.0, "%": 2.5, "s": 0.04, "": 0.12, "m": 0.2, "m/s": 0.3, "cm": 3.0}

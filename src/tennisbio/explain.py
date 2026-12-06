@@ -184,6 +184,13 @@ LINES["impact"].append(("footwork.back_heel_lift_s", lambda t: (
     f"Levanta el talón de atrás y pivota sobre la punta {fmt(abs(t['median']), 2)} s "
     f"{'después' if t['median'] >= 0 else 'antes'} del impacto ({_rng(t, 2)} s).")))
 LINES["recovery"].append(("footwork.off_centre_at_opp_hit_m", lambda t: f"Cuando la rival vuelve a golpear está a {fmt(t['median'], 1)} m del centro."))
+# 06-12 (#176): the new split step, read in her next shot of the same point (rally_links)
+LINES["recovery"].append(("footwork.split_again_vs_opp_s", lambda t: (
+    "Tras recuperar, cae de otro split step justo cuando vuelve a golpear la rival." if abs(t["median"]) <= 0.08 else
+    f"Tras recuperar, cae de otro split step {fmt(abs(t['median']), 2)} s {'después' if t['median'] > 0 else 'antes'} "
+    f"del siguiente golpe de la rival.")))
+LINES["recovery"].append(("footwork.split_again_after_impact_s", lambda t: (
+    f"Desde que golpea hasta caer de ese split step pasan {fmt(t['median'], 2)} s ({_rng(t, 2)} s).")))
 
 # What each measurement means for the stroke, as a coach would say it, with where it comes from
 # (the sources of docs/matriz_cobertura.md). Shown under every sentence of «Su derecha».
@@ -283,6 +290,10 @@ COACH = {
     "class.finish_3x90": ("La terminación «3 × 90°» (hombro, codo y muñeca a unos 90°) es la referencia de los manuales.", "Reid 2013"),
     "footwork.recovery_to_centre_m": ("Volver hacia el centro tras golpear prepara la siguiente bola.", "Armstrong 2024"),
     "footwork.off_centre_at_opp_hit_m": ("Estar cerca del centro cuando golpea la rival reduce lo que tiene que correr.", "Armstrong 2024; Yandell"),
+    "footwork.split_again_vs_opp_s": ("Volver a hacer split step cuando golpea la rival, tras recuperar, deja lista la reacción a la bola siguiente: "
+                                      "sin él, la recuperación acaba en carrera y el primer paso llega tarde.", "Uzu 2009; Filipcic 2017"),
+    "footwork.split_again_after_impact_s": ("El tiempo entre su golpe y el siguiente split step es el que tiene para recuperar: "
+                                            "cuanto más corto respecto al vuelo de la bola, antes está lista.", "Uzu 2009; Armstrong 2024"),
     "strings": ("Hacia dónde miran las cuerdas en cada momento describe el bucle de la raqueta.", "Elliott y Marsh 1989"),
     "first_step_right_way": ("Que el primer paso vaya hacia la bola indica una lectura temprana.", "Mecheri"),
     "rear_leg_step_after": ("Pasar la pierna de atrás adelante tras golpear indica una rotación completa del tronco.", "Landlinger 2010"),
@@ -710,6 +721,9 @@ NOT_MEASURABLE = [
     "brazo, invisibles en la imagen.",
     "Momento exacto (en milisegundos) de cada pico de la cadena cinética: está por debajo de un fotograma; se da el orden.",
     "Mirada: se la ve de espaldas.",
+    # 06-12 (#189, entrenadores: Olivari): the «how» of phase 1, where she looks, is a coach's advice, not her measure
+    "Hacia dónde mira en la espera (la raqueta de la rival): la mirada no se ve desde detrás; se mide cuándo cae del split "
+    "step respecto a ese golpe.",
     "Terminación «hacia adelante» (hacia el objetivo) y codo apuntando a la red al terminar: es la dirección hacia la "
     "cámara; se da la altura de la mano y del codo al terminar.",
     "Pausa arriba (si la raqueta se para al final del armado): la mano quieta no dice si la raqueta se para "

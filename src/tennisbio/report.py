@@ -197,6 +197,7 @@ FEET_KEYS = ("steps_reliable", "steps", "split_takeoff_vs_opp_s", "split_landing
              "last_step_length_m", "braking_step", "airborne_at_impact", "one_foot_at_impact", "feet_at_impact", "sliding_at_impact",
              "weight_loaded_to_non", "rear_leg_step_after", "kick_back", "step_in", "drag_foot", "back_heel_lift", "back_heel_lift_s", "recovery_steps", "recovery_pattern", "recovery_first_step",
              "recovery_start_s", "recovery_to_centre_m", "recovery_dx_m", "recovery_dy_m", "off_centre_at_opp_hit_m",
+             "split_again_vs_opp_s", "split_again_after_impact_s",
              "moving_at_opp_hit_mps", "feet_still_share", "movement")
 
 
@@ -512,7 +513,10 @@ def collect(matches: list[Match], out_root: Path, stroke="forehand", player_id: 
         if not f.exists():
             continue
         dur = json.loads((_mf.at(d, "probe.json")).read_text(encoding="utf-8")).get("duration", 0) if (_mf.at(d, "probe.json")).exists() else 0
-        rows = [s for s in json.loads(f.read_text(encoding="utf-8")) if s.get("stroke") == stroke]
+        every = json.loads(f.read_text(encoding="utf-8"))
+        from .rally_links import split_again         # #176: her next split step, read in her next shot of the point
+        split_again(every)
+        rows = [s for s in every if s.get("stroke") == stroke]
         from .face_evidence import hide_unreliable_faces   # R50: no face without the 3D hand (analyses before the fix)
         from .read_limits import hide_impossible           # 28-11: a base wider than any person (a misplaced foot)
         for s in rows:

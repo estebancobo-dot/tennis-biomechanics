@@ -235,7 +235,10 @@ def audit(match_dirs: list[Path], report_dir: Path | None, stroke: str = "foreha
     for d in match_dirs:
         f = _mf.at(d, "strokes.json")
         if f.exists():
-            strokes += [s for s in json.loads(f.read_text(encoding="utf-8")) if s.get("stroke") == stroke]
+            every = json.loads(f.read_text(encoding="utf-8"))
+            from .rally_links import split_again     # #176: as the report does, before keeping one stroke type
+            split_again(every)
+            strokes += [s for s in every if s.get("stroke") == stroke]
         if (_mf.at(d, "manifest.json")).exists():
             manifests[d.name] = json.loads((_mf.at(d, "manifest.json")).read_text(encoding="utf-8"))
         if (_mf.at(d, "strokes_errores.json")).exists():
@@ -1202,7 +1205,7 @@ def _board_drops(dropped: list[dict] | None) -> dict:
 MEASURE = "Medida · {key} · {what}"
 # 06-12 (#171): measures the report shows outside «Aprende» (the feet panel of «Su derecha») that a request is judged on:
 # each gets its own reliability item too (a class: how often it flips when the phase instants move 1-2 frames)
-JUDGED_TOO = {"footwork.first_step_type": ""}
+JUDGED_TOO = {"footwork.first_step_type": "", "footwork.split_again_after_impact_s": "s"}
 RELIABILITY_STATUS = {"fiable": "ok", "dudosa": "aviso", "ruido": "falta", "sesgo": "falta", "sin juzgar": "pocos datos",
                       "no comprobable": "aviso", "cámara": "aviso"}
 
@@ -1963,6 +1966,9 @@ PETITIONS.update({
     255: _measures(r"Raqueta al lado del cuerpo o por detrás", "loaded.racket_head_lateral"),
     # 06-12: the free arm at the acceleration and the impact (its own matrix row and checkpoints)
     193: _measures(r"Mano libre en la aceleración y el impacto", "acceleration.elbow_non", "impact.wrist_non_lateral"),
+    176: _measures(r"Nuevo split step antes del siguiente golpe", "footwork.split_again_vs_opp_s", "footwork.split_again_after_impact_s"),
+    # the gaze is not seen from behind (matrix «Mirada» ✘): the coaches' «how» is told as not measurable
+    189: r"2\. Cuerpo · Mirada$|^Medida · footwork\.split_landing_vs_opp_s · ",
     216: _measures(r"Codo al terminar|Terminación «hacia adelante»|Forma del armado", "finish.elbow_dom_vs_shoulder",
                    "loaded.racket_tip_vs_head"),
     181: _measures(r"Cara de la raqueta en el impacto|Cara en el impacto", "impact.face_tilt"),

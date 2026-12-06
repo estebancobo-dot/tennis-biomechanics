@@ -1101,13 +1101,14 @@ def copy_poc_results(vol, state: dict, logs: Path) -> list[str]:
                 or st.get("estado") not in (*FINAL, "revisar") or not st.get("ruta"):
             continue
         f = logs / ("pruebas" if st["accion"] in ("medir", "investigar") else "ejecuciones") / f"{jid}.json"
-        if f.exists():
-            continue
+        if f.exists() and (st["accion"] != "medir" or "resultado" in (_read_local_json(f) or {})):
+            continue        # 06-12: a «medir» copied before its per-match verdict was kept is copied once more
         res = _read_json(vol, st["ruta"])
         if res is None:
             continue
         f.parent.mkdir(parents=True, exist_ok=True)
-        keep = (("estado", "poc", "kaggle", "horas_kaggle", "nota") if st["accion"] == "medir" else
+        # 06-12 (#44): the measures job's per-match verdict (from the cache or not, clips, stale caches) is kept
+        keep = (("estado", "poc", "resultado", "kaggle", "horas_kaggle", "nota") if st["accion"] == "medir" else
                 ("estado", "investigacion", "kaggle", "horas_kaggle", "nota") if st["accion"] == "investigar" else
                 # phase A (#287): where each second and each resource went, for every test and match
                 ("estado", "segundos", "horas_kaggle", "coste_usd", "gpu", "etapas", "recursos", "recursos_por_etapa",
@@ -1127,6 +1128,15 @@ def copy_poc_results(vol, state: dict, logs: Path) -> list[str]:
         f.write_text(json.dumps(row, ensure_ascii=False, indent=1), encoding="utf-8")
         out.append(jid)
     return out
+
+
+def _read_local_json(f: Path):
+    try:
+        return json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
 def copy_research(vol, state: dict, logs: Path, store=None) -> list[str]:
     """#304: a finished «investigar» job's folder (/runs/kaggle_<id>/investigacion: per video its info.json, what is
     said in dicho.txt and small frames) into nube-logs (cola/investigacion/<id>/), once; only texts and frames."""
