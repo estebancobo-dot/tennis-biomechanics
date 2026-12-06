@@ -192,7 +192,7 @@ COACH = {
     "footwork.split_landing_vs_opp_s": ("Caer del split step cuando golpea la rival permite reaccionar antes a la dirección de la bola.", "Uzu 2009; Filipcic 2017"),
     "ball_net.hip_height": ("Dónde está su cuerpo cuando la bola cruza la red dice si va por delante o por detrás de la bola.", "Tennis Australia"),
     "ball_net.shoulder_turn": ("Haber girado ya los hombros cuando la bola cruza la red indica una preparación temprana.", "ITF (Crespo, Reid)"),
-    "stroke.t_takeback": ("Preparar pronto da tiempo a armar del todo antes del bote.", "ITF (Crespo, Reid); Tennis Australia"),
+    "stroke.t_takeback": ("Preparar pronto da tiempo a tener el armado completo cuando bota la bola.", "ITF (Crespo, Reid); Tennis Australia"),
     "stroke.takeback_after_opp": ("Cuanto antes arranca tras el golpe de la rival, más tiempo tiene para colocarse.", "ITF (Crespo, Reid)"),
     "stroke.takeback_vs_bounce": ("Empezar a preparar antes del bote es lo que piden los manuales de técnica.", "Tennis Australia"),
     "stroke.takeback_vs_net": ("Empezar a preparar con la bola en el aire, antes de que cruce la red, es preparación temprana.", "ITF (Crespo, Reid)"),

@@ -291,6 +291,9 @@ function Pista({ a }: { a: Golpe[] }) {
       <div className="card"><h3>En la pista</h3>
         <div className="grid2" style={{ marginTop: 8 }}>
           <div className="stat"><b className="num">{fmt((100 * pos.filter((s) => (s.y as number) > HL).length) / Math.max(1, pos.length))} %</b><span>golpea detrás de la línea de fondo</span></div>
+          {/* 06-12 (#135): where she hits as two distances, from her feet on the court */}
+          <div className="stat"><b className="num">{pos.length ? `${fmt(Math.abs(mediana(pos.map((s) => s.y as number)) - HL), 1)} m` : "—"}</b><span>{pos.length && mediana(pos.map((s) => s.y as number)) < HL ? "delante" : "detrás"} de la línea de fondo (mediana al golpear)</span></div>
+          <div className="stat"><b className="num">{pos.length ? `${fmt(mediana(pos.map((s) => s.y as number)), 1)} m` : "—"}</b><span>a la red (mediana al golpear)</span></div>
           <div className="stat"><b className="num">{fmt((100 * pos.filter((s) => (s.x as number) > 0).length) / Math.max(1, pos.length))} %</b><span>en la mitad de su derecha</span></div>
           <div className="stat"><b className="num">{shots.length}</b><span>golpes con bote visto</span></div>
           <div className="stat"><b className="num">{fmt((100 * shots.filter((s) => s.shotIn === false).length) / Math.max(1, shots.length))} %</b><span>fuera</span></div>

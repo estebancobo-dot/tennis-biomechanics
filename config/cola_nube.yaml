@@ -469,3 +469,4 @@ trabajos:
   - {id: informe_12, accion: informe, donde: modal, tras: informe_11}
   # 05-12: la prueba de golpes equivalentes sí corre; la auditoría no enseñaba sus números cuando no pasa
   - {id: informe_13, accion: informe, donde: modal, tras: informe_12}
+  - {id: informe_14, accion: informe, donde: modal, tras: informe_13}

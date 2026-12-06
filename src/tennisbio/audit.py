@@ -346,6 +346,7 @@ def audit(match_dirs: list[Path], report_dir: Path | None, stroke: str = "foreha
     for label, why in VARIANTS_NOT_BUILT.items():
         items.append(_item(1, "Situaciones", label, "falta", why))
     items += situation_items(near, MIN_N)
+    items += [audio_item(near, manifests), court_distance_item(near, report_dir), takeback_bounce_item()]
     for label, fk in VARIANTS_ASKED.items():
         if not fk:
             items.append(_item(1, "Situaciones", label, "falta",
@@ -474,6 +475,7 @@ def audit(match_dirs: list[Path], report_dir: Path | None, stroke: str = "foreha
     # 2. what the user sees: every screen rendered, without errors (scripts/capturas_informe.py)
     if shots_dir:
         items += _screens(shots_dir)
+        scarce_said(items, _learn_scarce(shots_dir))
 
     # 5 and 9. automatic, errors, time
     failed = [f"{m}: {st}" for m, man in manifests.items() for st, e in man.items() if (e.get("summary") or {}).get("errors")]
@@ -1337,6 +1339,108 @@ def situation_items(strokes: list[dict], min_n: int) -> list[dict]:
     return out
 
 
+AUDIO_SHARE_MIN = 0.25   # the sound is a second signal (it comes 2-4 frames late: docs/validacion.md), never the only one
+
+
+def audio_item(near: list[dict], manifests: dict) -> dict:
+    """#131 (06-12): ball impacts by sound. Each match's sound pass found impacts (onsets per minute of the broadcast)
+    and the sound confirms a share of her strokes (fused with the ball and the wrist: impact_source)."""
+    rates, silent = {}, []
+    for m, man in manifests.items():
+        au, pr = ((man.get(k) or {}).get("summary") or {} for k in ("audio", "probe"))
+        dur = float(pr.get("duration_min") or 0)
+        if dur and au:
+            rates[m] = float(au.get("onsets") or 0) / dur
+        elif dur:
+            silent.append(m)
+    low = [m for m, r in rates.items() if r < INPUT_FLOORS["onsets_per_min"]]
+    heard = sum("audio" in (s.get("impact_source") or "") for s in near)
+    share = heard / len(near) if near else 0.0
+    det = (f"sonido en {len(rates)} partidos ({', '.join(f'{r:.0f}' for r in rates.values())} impactos/min); el sonido "
+           f"confirma {heard} de sus {len(near)} golpes del lado cercano ({100 * share:.0f} %; con la bola y la muñeca: el "
+           f"sonido llega 2-4 fotogramas tarde y es la señal secundaria)")
+    if silent:
+        det += f"; sin pasada de sonido: {', '.join(silent)}"
+    if low:
+        det += f"; menos de {INPUT_FLOORS['onsets_per_min']:.0f} impactos/min: {', '.join(low)}"
+    if not near:
+        return _item(1, "Golpes", "Impactos por el sonido (#131)", "pocos datos", det)
+    bad = silent or low or not rates or share < AUDIO_SHARE_MIN
+    return _item(1, "Golpes", "Impactos por el sonido (#131)", "falta" if bad else "ok",
+                 det + (f"; objetivo ≥ {100 * AUDIO_SHARE_MIN:.0f} % confirmados" if share < AUDIO_SHARE_MIN else ""))
+
+
+def court_distance_item(near: list[dict], report_dir: Path | None) -> dict:
+    """#135 (06-12): where she hits, as distance to her baseline and to the net, from her feet on the court
+    (homography, «Buena»); shown in «Dónde golpea» (condition) and on the court map (both distances)."""
+    pos = [s["court_pos_m"] for s in near if isinstance(s.get("court_pos_m"), (list, tuple)) and len(s["court_pos_m"]) == 2
+           and s["court_pos_m"][1] is not None]
+    from .situations import NET_Y
+    page = ""
+    if report_dir and (report_dir / "index.html").exists():
+        page = (report_dir / "index.html").read_text(encoding="utf-8", errors="ignore")
+    shown = "A la red" in page and "de la línea de fondo" in page
+    det = f"con su posición al golpear {len(pos)} de {len(near)} golpes del lado cercano"
+    if pos:
+        ys = sorted(float(p[1]) for p in pos)
+        med = ys[len(ys) // 2]
+        det += (f"; mediana {abs(med):.1f} m {'detrás' if med < 0 else 'delante'} de su línea de fondo, "
+                f"{NET_Y - med:.1f} m de la red")
+    det += "; en el mapa de la pista: distancia a la línea de fondo y a la red" if shown else "; el mapa no enseña las dos distancias"
+    if not near:
+        return _item(1, "Situaciones", "Distancia a la línea de fondo y a la red (#135)", "pocos datos", det)
+    st = "ok" if shown and len(pos) >= 0.5 * len(near) else "falta" if not shown else "pocos datos"
+    return _item(1, "Situaciones", "Distancia a la línea de fondo y a la red (#135)", st, det)
+
+
+# the full takeback goes WITH the bounce (Tennis Australia); preparing starts before it. A text saying the takeback is
+# complete «before the bounce» contradicts the rest (#215: «antes» or «al» bote depending on the screen)
+_TAKEBACK_BEFORE = re.compile(r"arm(?:ar|ado|ada)[^.]{0,30}(?:del todo|complet[oa])[^.]{0,30}antes del bote|"
+                              r"antes del bote[^.]{0,20}arm(?:ar|ado|ada)[^.]{0,10}(?:del todo|complet[oa])", re.I)
+
+
+def takeback_bounce_item() -> dict:
+    """#215 (06-12): every coaching text says the same thing: start preparing before the bounce, the full takeback
+    when the ball bounces; none says the takeback is complete «before the bounce»."""
+    from . import explain, learn
+    # the texts as written (coaching reasons, lines, lesson, page): lines are code (lambdas), so their source is read
+    texts = [Path(m.__file__).read_text(encoding="utf-8") for m in (explain, learn)]
+    texts.append((Path(learn.__file__).parent / "report_template.html").read_text(encoding="utf-8"))
+    hits = sorted({m.group(0)[:80] for t in texts for m in _TAKEBACK_BEFORE.finditer(t)})
+    return _item(1, "Aprende su derecha", "Armado completo «cuando bota la bola» en todos los consejos (#215)",
+                 "falta" if hits else "ok",
+                 "empezar a preparar antes del bote; armado completo cuando bota (Tennis Australia)"
+                 + (f"; contradicen: {' / '.join(hits[:3])}" if hits else ": ningún texto dice «armado completo antes del bote»"))
+
+
+def _learn_scarce(shots_dir: Path) -> dict:
+    """{"condition=level": {"n", "few", "said", "min"}} from the browser check of «Aprende» (capturas.json)."""
+    try:
+        meta = json.loads((shots_dir / "capturas.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):  # esperado: sin capturas o capturas a medias, nada que juzgar (la situación sigue «pocos datos»)
+        return {}
+    return ((meta.get("learn") or {}).get("scarce")) or {}
+
+
+def scarce_said(items: list[dict], scarce: dict) -> None:
+    """M5 (06-12): the package closes with each situation having enough strokes OR «pocos datos» said. A situation
+    with too few strokes passes only when the browser saw «Aprende» say so for every level of it (provisional values
+    with fewer than min_n strokes, or none exact); its count stays in the detail. Changes the items in place."""
+    from .situations import ASKED
+
+    for it in items:
+        if it.get("area") != "Situaciones" or it.get("status") != "pocos datos" or it.get("name") not in ASKED:
+            continue
+        key, levels = ASKED[it["name"]]
+        seen = [scarce.get(f"{key}={lv}") for lv in levels]
+        if seen and all(s and s.get("said") for s in seen):
+            it["status"] = "ok"
+            it["detail"] += ("; la pantalla lo dice: «Aprende» con esa situación marca «valores provisionales» o «ninguno "
+                             "exacto todavía» (comprobado en el navegador)")
+        elif any(s for s in seen):
+            it["detail"] += "; «Aprende» no dice que son pocos golpes"
+
+
 def _combination_items(model: dict, vals: list[dict], min_n: int, factors: dict) -> list[dict]:
     from .explain import LINES
 
@@ -1781,6 +1885,12 @@ PETITIONS.update({
     261: r"^Ninguna ventana vacía del análisis",
     # 13-11 (#274, R22): the dissolve fix is judged by F3Set: strokes found, precision and identity against the annotations
     274: r"^Golpes encontrados frente a F3Set|^Golpes inventados: precisión en F3Set|^Identidad frente a F3Set",
+    # 06-12 (M5): the four requests of the package that had no check on the outputs
+    131: r"^Impactos por el sonido \(#131\)",
+    135: r"^Distancia a la línea de fondo y a la red \(#135\)|^Bola corta / profunda$",
+    184: r"Altura de la bola en su vuelo|^Medida · class\.ball_phase · |^Medida · stroke\.contact_vs_top · |"
+         r"^Bola subiendo / arriba / cayendo$",
+    215: r"^Armado completo «cuando bota la bola» en todos los consejos \(#215\)|^Medida · stroke\.loaded_vs_bounce · ",
 })
 ORDER = {"falta": 0, "aviso": 1, "pocos datos": 2, "ok": 3}
 # hours of processing per hour of video. The user's requirement 9 is «un partido en horas, no días»; the former

@@ -92,6 +92,14 @@ paquetes:
     nombre: "Medidas · bola y situación del golpe"
     cierre: "Cada situación con golpes suficientes o «pocos datos» dicho; diferencias solo por encima del ruido"
     peticiones: [5, 27, 38, 39, 55, 59, 69, 70, 90, 91, 105, 131, 132, 135, 157, 158, 184, 215]
+    # 06-12: each situation asked, ok with enough strokes or with «pocos datos» said on screen (audit.scarce_said),
+    # and each measure judged technique or noise (a difference is shown only above its noise)
+    prueba: ["^Golpe angulado \\(#132\\)$", "^Bola corta baja cerca de la red \\(#157\\)$",
+             "^Bola corta alta cerca de la red \\(#158\\)$", "^Bola rápida / lenta$", "^Bola alta / baja$",
+             "^Bola corta / profunda$", "^Bola centrada / abierta$", "^Bola subiendo / arriba / cayendo$",
+             "^Ataque / defensa$", "^En carrera / parada / en salto$", "^Cada apoyo$", "^Dirección del golpe$",
+             "^Impactos por el sonido \\(#131\\)$", "^Distancia a la línea de fondo y a la red \\(#135\\)$",
+             "^Cada medida comprobada: técnica o ruido"]
   M6:
     nombre: "Medidas · tipos de golpe"
     cierre: "Recall por tipo con datos anotados"

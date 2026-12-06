@@ -194,3 +194,43 @@ def test_equivalent_strokes_judge_what_the_phase_instants_cannot():
     assert item["status"] == "ok" and "golpes equivalentes" in item["detail"]
     left = audit.measure_items({"footwork.crossover_steps": rel["footwork.crossover_steps"]})[0]
     assert left["status"] == "aviso" and "en golpes equivalentes cambia" in left["detail"]
+
+
+def test_a_situation_with_few_strokes_passes_only_when_the_screen_says_so():
+    """06-12 (M5): «cada situación con golpes suficientes o «pocos datos» dicho». A situation below min_n stays
+    «pocos datos» unless the browser saw «Aprende» say so for every level of it."""
+    from tennisbio.audit import scarce_said, situation_items
+
+    strokes = [{"technique": {"classes": {"shot_angle": "angulado", "contact_type": "media volea"}}}] * 3
+    items = situation_items(strokes, 12)
+    by = {i["name"]: i for i in items}
+    assert by["Golpe angulado (#132)"]["status"] == "pocos datos"
+    scarce = {"shot_angle=angulado": {"n": 3, "few": True, "said": True, "min": 12},
+              "contact_type=volea fuera de la línea de saque": {"n": 0, "few": True, "said": True, "min": 12},
+              "contact_type=volea de fondo a media pista": {"n": 0, "few": True, "said": False, "min": 12},
+              "net_ball=corta baja cerca de la red": {"n": 0, "few": True, "said": False, "min": 12}}
+    scarce_said(items, scarce)
+    assert by["Golpe angulado (#132)"]["status"] == "ok" and "3 golpes" in by["Golpe angulado (#132)"]["detail"]
+    assert "la pantalla lo dice" in by["Golpe angulado (#132)"]["detail"]
+    # every level must be said: one of the two volley levels is silent
+    assert by["Volea fuera de la línea de saque"]["status"] == "pocos datos"
+    assert "no dice que son pocos" in by["Bola corta baja cerca de la red (#157)"]["detail"]
+    assert by["Bola corta alta cerca de la red (#158)"]["status"] == "pocos datos"     # not checked in the browser
+
+
+def test_audio_court_distance_and_takeback_wording_items(tmp_path):
+    """06-12 (M5, #131 #135 #215): each has its own item on the outputs."""
+    from tennisbio.audit import audio_item, court_distance_item, takeback_bounce_item
+
+    man = {"m": {"probe": {"summary": {"duration_min": 100}}, "audio": {"summary": {"onsets": 6000}}}}
+    near = [{"impact_source": "ball+audio", "court_pos_m": [1.0, -1.0]}] * 3 + [{"impact_source": "ball"}]
+    a = audio_item(near, man)
+    assert a["status"] == "ok" and "60 impactos/min" in a["detail"] and "3 de sus 4" in a["detail"]
+    assert audio_item(near, {"m": {"probe": {"summary": {"duration_min": 100}}}})["status"] == "falta"   # no sound pass
+    assert audio_item([{"impact_source": "ball"}] * 4, man)["status"] == "falta"                      # sound confirms none
+    (tmp_path / "index.html").write_text("A la red · m detrás de la línea de fondo", encoding="utf-8")
+    c = court_distance_item(near, tmp_path)
+    assert c["status"] == "ok" and "1.0 m detrás" in c["detail"] and "12.9 m de la red" in c["detail"]
+    assert court_distance_item(near, None)["status"] == "falta"
+    t = takeback_bounce_item()
+    assert t["status"] == "ok", t["detail"]

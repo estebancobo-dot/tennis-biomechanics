@@ -20,6 +20,10 @@ _JS_CHECK = r"""([sel, expect]) => {
   if (!/golpes exactos/.test(res)) bad.push('sin recuento de golpes');
   const R = aResolve();
   if (R.dropped.length && !/se amplía quitando|Los más parecidos cumplen|no cumple ninguna/.test(res)) bad.push('amplía sin decir qué quita ni cuáles son los más parecidos');
+  // 06-12 (M5): a situation with fewer strokes than the lesson needs says so on screen (provisional or none exact)
+  const few = Object.keys(sel).length > 0 && R.exact.length < A_MIN;
+  const said = few && /valores provisionales: menos de \d+ golpes|Ninguno exacto todavía|Ninguno de sus golpes cumple/.test(res);
+  if (few && !said) bad.push(`${R.exact.length} golpes exactos (menos de ${A_MIN}) sin decir que son pocos`);
   // compared with what the code says the screen must have (not with the page itself)
   const cards = [...document.querySelectorAll('#a-phases .lcard')];
   const ids = cards.map(c => c.dataset.phase);
@@ -71,7 +75,7 @@ _JS_CHECK = r"""([sel, expect]) => {
   if (!document.querySelectorAll('#a-nottv li').length) bad.push('sin lo no medible');
   if (!document.getElementById('a-guide') || !/Empieza aquí/.test(document.getElementById('a-guide').textContent)) bad.push('sin guía de primer uso');
   if (document.querySelectorAll('#a-gloss dt').length < 20) bad.push('glosario incompleto');
-  return {bad, rows, valued, targeted, gloss: document.querySelectorAll('#a-phases abbr.gl').length, sig, style: document.getElementById('a-sig').querySelector('p').innerText, exact: R.exact.length, wider: R.wider.length, near: document.querySelectorAll('#a-res .athumbs button').length};
+  return {bad, rows, valued, targeted, gloss: document.querySelectorAll('#a-phases abbr.gl').length, sig, style: document.getElementById('a-sig').querySelector('p').innerText, exact: R.exact.length, wider: R.wider.length, few, said, min: A_MIN, near: document.querySelectorAll('#a-res .athumbs button').length};
 }"""
 
 
@@ -106,13 +110,16 @@ def check_page(pg, pairs: bool = True, extra: list[dict] | None = None, part: in
         special = [x for x in todo if not x or x == USER_EXAMPLE]
         rest = [x for x in todo if x and x != USER_EXAMPLE]
         todo = (special if part == 0 else []) + rest[part::parts]
-    fails, rows, with_strokes, extra_out = [], 0, 0, {}
+    fails, rows, with_strokes, extra_out, scarce = [], 0, 0, {}, {}
     for sel in todo:
         r = pg.evaluate(_JS_CHECK, [sel, expect])
         if not sel:
             extra_out.update(rows_all=r["rows"], valued_all=r["valued"], targeted_all=r["targeted"], glossed_all=r["gloss"], signature=r["sig"], style=r["style"])
         if sel == USER_EXAMPLE:
             extra_out["example"] = {"exact": r["exact"], "near": r["near"], "rows": r["rows"], "valued": r["valued"], "bad": r["bad"]}
+        if len(sel) == 1:            # each condition alone: how many strokes and whether the screen says they are few
+            (d, lv), = sel.items()
+            scarce[f"{d}={lv}"] = {"n": r["exact"], "few": r["few"], "said": r["said"], "min": r["min"]}
         rows += r["rows"]
         with_strokes += bool(r["exact"])
         if r["bad"]:
@@ -121,7 +128,8 @@ def check_page(pg, pairs: bool = True, extra: list[dict] | None = None, part: in
     for d, lv in missing.items():
         if lv:
             fails.append({"sel": {d: lv}, "bad": ["condición que el código define y la página no ofrece"]})
-    return {"combinations": len(todo), "with_exact_strokes": with_strokes, "checkpoints_checked": rows, "failures": fails, **extra_out}
+    return {"combinations": len(todo), "with_exact_strokes": with_strokes, "checkpoints_checked": rows, "failures": fails,
+            "scarce": scarce, **extra_out}
 
 
 _JS_LESSON = """async () => {

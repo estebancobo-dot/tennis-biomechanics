@@ -117,6 +117,39 @@ def test_the_learn_check_expects_no_target_on_a_measure_the_camera_explains(tmp_
     assert key and not r["failures"], r["failures"][:5]
 
 
+@pytest.mark.skipif(not CHROMIUM.exists(), reason="sin navegador para la prueba de la web")
+def test_a_situation_with_few_strokes_says_so_and_the_check_sees_it(tmp_path):
+    """06-12 (M5): a condition with fewer strokes than the lesson needs says «valores provisionales» or «ninguno
+    exacto» on screen; the check records it per condition, and fails when the screen keeps quiet."""
+    from playwright.sync_api import sync_playwright
+
+    from tennisbio.learn_check import check_page
+
+    d = tmp_path / "m1"
+    d.mkdir()
+    (d / "strokes.json").write_text(json.dumps(synthetic(n=40)), encoding="utf-8")   # few strokes per level
+    (d / "probe.json").write_text(json.dumps({"duration": 3600}))
+    html = build([Match("m1", None, Player("p", "P"))], tmp_path)
+    quiet = ("const _r = renderLearn; renderLearn = function () { _r(); const e = document.getElementById('a-res'); "
+             "e.innerHTML = e.innerHTML.replace(/valores provisionales: menos de \\d+ golpes|Ninguno exacto todavía|"
+             "Ninguno de sus golpes cumple/g, ''); }")
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=str(CHROMIUM), args=["--allow-file-access-from-files"])
+        pg = b.new_page()
+        pg.goto(html.resolve().as_uri())
+        pg.wait_for_timeout(500)
+        said = check_page(pg, part=0, parts=PARTS)
+        pg.evaluate(quiet)
+        hidden = check_page(pg, part=0, parts=PARTS)
+        b.close()
+    few = {k: v for k, v in said["scarce"].items() if v["few"]}
+    assert few and all(v["said"] for v in few.values()), few
+    assert any(v["n"] > 0 for v in few.values()), few
+    assert not any("sin decir que son pocos" in b for f in said["failures"] for b in f["bad"]), said["failures"][:3]
+    assert any("sin decir que son pocos" in b for f in hidden["failures"] for b in f["bad"]), hidden["failures"][:3]
+    assert not any(v["said"] for v in hidden["scarce"].values())
+
+
 def test_the_parts_cover_every_combination_once():
     from tennisbio.learn import content
     from tennisbio.learn_check import USER_EXAMPLE, combos
