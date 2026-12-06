@@ -36,6 +36,10 @@ SIDE_METRICS = {
                       "retraso de la raqueta respecto al antebrazo al empezar a acelerar (180° = en línea)"),
     "lag_pre_impact_deg": ("Ángulo antebrazo–raqueta antes del impacto", "°",
                            "el mismo ángulo ~50 ms antes del impacto: si ya está en línea mucho antes, suelta la muñeca pronto"),
+    # 06-12 (#196, guía Ivanovic, hueco 18): two more that only the side view shows
+    "elbow_in_front_impact_pct": ("Codo por delante de la cadera en el impacto", "% altura",
+                                  "distancia del codo del brazo de la raqueta por delante del centro de la cadera en el impacto"),
+    "trunk_lean_ready_deg": ("Tronco en la espera", "°", "+ inclinado hacia delante, − hacia atrás, en la espera (split step)"),
 }
 # per-stroke measurement of the front view (face visible): where the head points at contact
 FRONT_METRICS = {
@@ -58,6 +62,7 @@ MIN_N = 12
 LIMITS = {"contact_in_front_pct": (-40, 80), "swing_angle_deg": (-30, 80), "elbow_impact_deg": (60, 180),
           "back_knee_loaded_deg": (70, 180), "front_knee_impact_deg": (70, 180), "trunk_lean_impact_deg": (-35, 45),
           "racket_drop_below_contact_cm": (-40, 90), "lag_accel_deg": (40, 180), "lag_pre_impact_deg": (40, 180),
+          "elbow_in_front_impact_pct": (-40, 60), "trunk_lean_ready_deg": (-35, 45),
           "head_to_contact_idx": (-1.5, 1.5), "contact_in_front_3d_pct": (-40, 80), "swing_angle_3d_deg": (-30, 80),
           "elbow_impact_3d_deg": (60, 180), "back_knee_loaded_3d_deg": (70, 180), "trunk_lean_impact_3d_deg": (-35, 45)}
 
@@ -158,9 +163,12 @@ def side_metrics(img: np.ndarray, conf: np.ndarray, sk: Skeleton, fps: float, im
         out["back_knee_loaded_deg"] = _angle(img[ld, sk["dom_hip"]], img[ld, sk["dom_knee"]], img[ld, sk["dom_ankle"]])
     if min(conf[i, sk["non_hip"]], conf[i, sk["non_knee"]], conf[i, sk["non_ankle"]]) >= 0.4:
         out["front_knee_impact_deg"] = _angle(img[i, sk["non_hip"]], img[i, sk["non_knee"]], img[i, sk["non_ankle"]])
-    if np.isfinite(shc[i]).all() and np.isfinite(hipc[i]).all():
-        v = shc[i] - hipc[i]
-        out["trunk_lean_impact_deg"] = round(float(np.degrees(np.arctan2(v[0] * s, up(v)))), 1)
+    if conf[i, de] >= 0.4 and np.isfinite(img[i, de]).all() and np.isfinite(hipc[i]).all():
+        out["elbow_in_front_impact_pct"] = round(float((img[i, de, 0] - hipc[i, 0]) * s / height_px * 100), 1)
+    for key, f in (("trunk_lean_impact_deg", i), ("trunk_lean_ready_deg", phases.get("ready"))):
+        if f is not None and 0 <= f < len(img) and np.isfinite(shc[f]).all() and np.isfinite(hipc[f]).all():
+            v = shc[f] - hipc[f]
+            out[key] = round(float(np.degrees(np.arctan2(v[0] * s, up(v)))), 1)
     # racket: lowest head between the loading and contact, and the forearm–racket angle
     lo = ld if ld is not None else i - int(0.4 * fps)
     seen = {f: h for f, h in heads.items() if lo <= f < i and h is not None}

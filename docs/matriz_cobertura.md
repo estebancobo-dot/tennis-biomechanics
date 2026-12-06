@@ -225,6 +225,8 @@ de TV detrás del fondo (necesita laboratorio, sensores o varias cámaras) y el 
 | Ángulo real del swing de abajo arriba (+10° a +45°) | Matriz del usuario | ◐ | vista lateral de entrenamiento: `practice.side_metrics` (`swing_angle_deg`) |
 | Rodilla de atrás en la carga (110–130°) y de delante en el impacto | Matriz del usuario | ◐ | vista lateral de entrenamiento: `practice.side_metrics` (`back_knee_loaded_deg`, `front_knee_impact_deg`) |
 | Inclinación del tronco hacia delante o atrás en el impacto | Matriz del usuario | ◐ | vista lateral de entrenamiento: `practice.side_metrics` (`trunk_lean_impact_deg`) |
+| Codo por delante de la cadera en el impacto (vista lateral) | Guía Ivanovic | ◐ | no desde la tele (eje hacia la cámara); vista lateral de entrenamiento: `practice.side_metrics` (`elbow_in_front_impact_pct`) |
+| Inclinación del tronco en la espera (vista lateral) | Guía Ivanovic | ◐ | vista lateral de entrenamiento: `practice.side_metrics` (`trunk_lean_ready_deg`) |
 | Superficie de la pista | Matriz del usuario | ✔ | `surface` del partido (catálogo `config/matches.yaml`, también en las pruebas; si no, torneo o nombre del vídeo, o `--surface`), guardada en cada golpe y en su pantalla («Pista»); deslizar solo en tierra o hierba |
 | Aerodinámica, altitud, temperatura, humedad | Matriz del usuario | ✘ | no hay datos de la retransmisión |
 

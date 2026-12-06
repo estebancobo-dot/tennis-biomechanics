@@ -82,6 +82,26 @@ def test_side_metrics_racket_drop_and_lag():
     assert abs(m["lag_accel_deg"] - 90) < 1                         # racket at right angles to the forearm
 
 
+def test_side_metrics_elbow_in_front_and_trunk_in_the_ready_position():
+    """#196 (guía Ivanovic, hueco 18): the elbow of the racket arm ahead of the hips at contact (% of her height,
+    forward whichever way she faces) and the trunk's forward lean in the ready position (its phase frame)."""
+    for direction in (1, -1):
+        kp, cf = body(shoulder_w=8)
+        i, ready = 40, 10
+        kp[i - 10:i + 3, SK["dom_wrist"]] = (300 + direction * 100, 280)        # contact in front: sets «forward»
+        kp[i, SK["dom_elbow"]] = (300 + direction * 40, 250)                     # elbow 40 px (10 %) ahead of the hips
+        # in the ready position the shoulders lean forward: 140 px above the hips and 40 px ahead (~16°)
+        kp[ready, SK["left_shoulder"]] = (300 + direction * 40 + 4, 170)
+        kp[ready, SK["right_shoulder"]] = (300 + direction * 40 - 4, 170)
+        m = practice.side_metrics(kp, cf, SK, FPS, i, {"loaded": 20, "ready": ready}, H, 1.84)
+        assert abs(m["elbow_in_front_impact_pct"] - 10) < 1
+        assert abs(m["trunk_lean_ready_deg"] - np.degrees(np.arctan2(40, 140))) < 1
+        assert abs(m["trunk_lean_impact_deg"]) < 1
+    m = practice.side_metrics(kp, cf, SK, FPS, i, {"loaded": 20, "ready": None}, H, 1.84)
+    assert "trunk_lean_ready_deg" not in m                                       # no ready frame: not measured
+    assert practice.implausible({"elbow_in_front_impact_pct": 75.0, "trunk_lean_ready_deg": 10.0}) == ["elbow_in_front_impact_pct"]
+
+
 def test_side_metrics_skips_hidden_joints():
     kp, cf = body(shoulder_w=8)
     cf[:, SK["dom_elbow"]] = 0.1                       # arm hidden behind the body (camera on her other side)

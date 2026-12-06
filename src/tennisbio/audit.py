@@ -1991,6 +1991,8 @@ PETITIONS.update({
     176: _measures(r"Nuevo split step antes del siguiente golpe", "footwork.split_again_vs_opp_s", "footwork.split_again_after_impact_s"),
     # the gaze is not seen from behind (matrix «Mirada» ✘): the coaches' «how» is told as not measurable
     189: r"2\. Cuerpo · Mirada$|^Medida · footwork\.split_landing_vs_opp_s · ",
+    # only the side view of her practice videos shows them (practice.side_metrics); the matrix rows say how many
+    196: r"Codo por delante de la cadera en el impacto \(vista lateral\)|Inclinación del tronco en la espera \(vista lateral\)",
     216: _measures(r"Codo al terminar|Terminación «hacia adelante»|Forma del armado", "finish.elbow_dom_vs_shoulder",
                    "loaded.racket_tip_vs_head"),
     181: _measures(r"Cara de la raqueta en el impacto|Cara en el impacto", "impact.face_tilt"),
