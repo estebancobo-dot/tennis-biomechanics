@@ -90,7 +90,8 @@
     },
     "informe_15": {
      "estimado_usd": 0.15,
-     "llamada": "fc-01M953VTNS31VA7MJKJE1DPA6S"
+     "llamada": "fc-01M953VTNS31VA7MJKJE1DPA6S",
+     "coste_usd": 0.08
     }
    }
   }
@@ -351,7 +352,7 @@
   "usadas_h": 0.0,
   "total_h": 30.0,
   "renueva": "2026-12-12 00:00:00",
-  "ts": 1796542814.1700542
+  "ts": 1796543113.7821558
  },
  "aviso_ocioso_ts": 1796466844.7595596
 }
