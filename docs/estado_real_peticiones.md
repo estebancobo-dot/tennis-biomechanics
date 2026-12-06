@@ -1,13 +1,13 @@
 # Estado real de las peticiones (generado por `scripts/real_status.py`; no editar a mano)
 
-304 peticiones (sin las que no aplican). «HECHO» en el registro es la etiqueta de Claude; aquí cuenta solo lo que se comprueba. «Comprobado en salidas» = existe y es coherente con los datos reales, no que sea correcto; eso es «validado con verdad».
+305 peticiones (sin las que no aplican). «HECHO» en el registro es la etiqueta de Claude; aquí cuenta solo lo que se comprueba. «Comprobado en salidas» = existe y es coherente con los datos reales, no que sea correcto; eso es «validado con verdad».
 
 | Nivel | Peticiones |
 |---|---|
-| 0 sin construir | 21 |
-| 1 construido, sin comprobar | 98 |
+| 0 sin construir | 17 |
+| 1 construido, sin comprobar | 97 |
 | 2 comprobación que falla | 127 |
-| 3 comprobado en salidas | 58 |
+| 3 comprobado en salidas | 64 |
 | 4 validado con verdad | 0 |
 
 ## Por paquete del plan (en el orden de ejecución)
@@ -31,16 +31,16 @@
 | M2 Medidas · pies y apoyos | 20 | 2 | 0 | 8 | 10 | 0 | Pasos y apoyos medidos en la mayoría de golpes; fiables en la auditoría | — | — |
 | M3 Medidas · cuerpo | 15 | 2 | 0 | 6 | 7 | 0 | Fiables en la auditoría y sin depender de la cámara | — | — |
 | M4 Medidas · raqueta, mano y empuñadura | 19 | 3 | 4 | 9 | 3 | 0 | Fiables o «no medible desde la tele» dicho; cara del impacto marcada como estimación | — | — |
-| M5 Medidas · bola y situación del golpe | 18 | 0 | 4 | 10 | 4 | 0 | Cada situación con golpes suficientes o «pocos datos» dicho; diferencias solo por encima del ruido | — | — |
-| M6 Medidas · tipos de golpe | 11 | 4 | 3 | 4 | 0 | 0 | Recall por tipo con datos anotados | — | — |
-| M7 Medidas · contexto del punto | 7 | 3 | 2 | 0 | 2 | 0 | Resultado del punto coherente con el marcador; nombres y fechas correctos | — | — |
+| M5 Medidas · bola y situación del golpe | 18 | 0 | 0 | 8 | 10 | 0 | Cada situación con golpes suficientes o «pocos datos» dicho; diferencias solo por encima del ruido | ok | no |
+| M6 Medidas · tipos de golpe | 11 | 2 | 5 | 4 | 0 | 0 | Recall por tipo con datos anotados | falla | no |
+| M7 Medidas · contexto del punto | 7 | 1 | 2 | 2 | 2 | 0 | Resultado del punto coherente con el marcador; nombres y fechas correctos | falla | no |
 | P1 Producto · contenido para copiar su golpe (Cópiala / Aprende) | 32 | 2 | 11 | 12 | 7 | 0 | Cada consigna con su medida, su fuente y su vídeo; examen interno R1-R25 pasado | — | — |
 | P2 Producto · pantallas e informe | 18 | 0 | 5 | 7 | 6 | 0 | Capturas automáticas de todas las pantallas sin fallos; nada borrado de lo anterior | — | — |
 | P3 Producto · validación automática | 6 | 0 | 2 | 4 | 0 | 0 | Cada medida y cada petición con una prueba automática y su umbral | — | — |
 | P4 Producto · comparación con las apps profesionales | 5 | 3 | 2 | 0 | 0 | 0 | Cada diferencia con su decisión y su prueba | — | — |
 | P5 Producto · escenarios y genericidad | 4 | 0 | 4 | 0 | 0 | 0 | Cada escenario de docs/escenarios_producto.md con su prueba | — | — |
 | P6 Producto · móvil (descartado 15-11, #301: la aplicación es de PC) | 0 | 0 | 0 | 0 | 0 | 0 | Descartado por decisión del usuario (#301) | — | — |
-| D Documentación y reglas de trabajo | 3 | 1 | 2 | 0 | 0 | 0 | Documentos al día con el código (prueba de enlaces y fechas) | — | — |
+| D Documentación y reglas de trabajo | 4 | 1 | 3 | 0 | 0 | 0 | Documentos al día con el código (prueba de enlaces y fechas) | — | — |
 
 Lo que le falta a cada paquete de la Base para cerrarse:
 
@@ -54,14 +54,17 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 - **B8**: peticiones sin comprobar o que fallan: #246, #247, #248, #249, #250, #251, #259, #260, #261, #262, #263, #264, #266, #269, #270
 - **NN**: prueba principal: Equivalencia entre infraestructuras: aviso; peticiones sin comprobar o que fallan: #287, #288, #289, #292, #293, #294, #295, #307, #308, #309, #310, #311, #312, #313
 - **P0**: prueba principal: Aplicación: rediseño : sin medir; peticiones sin comprobar o que fallan: #256, #257, #252, #258, #296, #298, #301, #302, #303, #304, #305, #306, #314
+- **M5**: peticiones sin comprobar o que fallan: #5, #38, #55, #69, #70, #90, #91, #184
+- **M6**: prueba principal: Tipo de golpe frente a F3Set (anotado): aviso, Tipo de golpe frente a F3Set: : sin medir; peticiones sin comprobar o que fallan: #16, #89, #130, #159, #186, #188, #207, #209, #210, #223, #224
+- **M7**: prueba principal: Resultado del golpe coherente con el marcador \(#244\)$: sin medir, Lista de partidos: rival, torneo, ronda y fecha: aviso; peticiones sin comprobar o que fallan: #185, #187, #198, #244, #245
 
 ## Cada petición
 
 | # | Petición | Paquete | Registro | Nivel | Lo que comprueba la auditoría |
 |---|---|---|---|---|---|
 | 1 | Derecha de Rybakina en sus 4 partidos completos, una vez y al final (10-10 17:27; 11-10 19 | B6 | HECHO | 3 comprobado en salidas | 26 comprobaciones: 26 ok |
-| 4 | Responder de forma profesional a «¿qué hay que hacer para pegar como X?», con todas las po | P1 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 201 comprobaciones: 6 aviso, 17 pocos datos, 178 ok; la peor: «6. Matriz del us |
-| 5 | Taxonomía completa con todas las variantes (bola rápida/lenta, alta/baja, corta/profunda,  | M5 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 32 comprobaciones: 7 pocos datos, 25 ok; la peor: «Golpe angulado (#132)» (2 go |
+| 4 | Responder de forma profesional a «¿qué hay que hacer para pegar como X?», con todas las po | P1 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 203 comprobaciones: 6 aviso, 11 pocos datos, 186 ok; la peor: «6. Matriz del us |
+| 5 | Taxonomía completa con todas las variantes (bola rápida/lenta, alta/baja, corta/profunda,  | M5 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 34 comprobaciones: 1 pocos datos, 33 ok; la peor: «Tu ejemplo: derecha paralela |
 | 6 | Juego de pies: split step, primer paso, ajuste, reacción, recuperación (11-10 08:22, 19:23 | M2 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 35 comprobaciones: 1 pocos datos, 34 ok; la peor: «3. Pies y desplazamiento · P |
 | 7 | Empuñadura en la espera y al golpear (11-10 19:23) | M4 | PARCIAL | 2 comprobación que falla | sus comprobaciones se cumplen, pero sigue a medias (ver docs/peticiones_usuario.md); 5 comprobaciones: 5 ok |
 | 8 | Cuerdas y cara (suelo, valla lateral o trasera, ángulos, cierre muñeca–raqueta) en todas l | M4 | HECHO | 3 comprobado en salidas | 7 comprobaciones: 7 ok |
@@ -72,8 +75,8 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 13 | Casos nominales, límite, esquina y error en fuentes, algoritmos, IA, procesado, rendimient | B2 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 2 comprobaciones: 1 aviso, 1 ok; la peor: «Pruebas del código en este PC» (toda |
 | 14 | Rendimiento: un partido en horas, no días (12-10 13:09) | B1 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 12 comprobaciones: 9 aviso, 3 ok; la peor: «Tiempo: elena-rybakina-jessica-pegu |
 | 15 | Bajar y analizar vídeos de entrenadores de YouTube para aprender y encontrar huecos (12-10 | P1 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 1 comprobaciones: 1 aviso; la peor: «Vídeos de análisis de entrenadores (solo p |
-| 16 | Distinguir por contexto (derecha junto a la red o volea) y cubrir las medias voleas (10-10 | M6 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 5 comprobaciones: 3 pocos datos, 2 ok; la peor: «Volea a media pista con golpe  |
-| 17 | Una entrada que se entienda sola: «no entiendo nada ni cómo usarla» (12-10 16:22) | P2 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 10 comprobaciones: 1 pocos datos, 9 ok; la peor: «Tu ejemplo: derecha paralela, |
+| 16 | Distinguir por contexto (derecha junto a la red o volea) y cubrir las medias voleas (10-10 | M6 | PARCIAL | 2 comprobación que falla | sus comprobaciones se cumplen, pero sigue a medias (ver docs/peticiones_usuario.md); 5 comprobaciones: 5 ok |
+| 17 | Una entrada que se entienda sola: «no entiendo nada ni cómo usarla» (12-10 16:22) | P2 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 11 comprobaciones: 1 pocos datos, 10 ok; la peor: «Tu ejemplo: derecha paralela |
 | 18 | Herramienta Python cinemática 2D, 1 jugador y 1 golpe, parametrizable (10-10 17:27) | B7 | HECHO | 3 comprobado en salidas | 1 comprobaciones: 1 ok |
 | 19 | Vídeos y salidas fuera del repo, rutas por configuración (10-10 17:27) | B7 | HECHO | 3 comprobado en salidas | 1 comprobaciones: 1 ok |
 | 20 | Windows nativo sin NVIDIA ni WSL, ONNX en CPU o DirectML (10-10 17:27) | B7 | HECHO | 2 comprobación que falla | 13 comprobaciones: 10 aviso, 3 ok; la peor: «Tiempo: elena-rybakina-jessica-pegula-miami-2026-quarter-final» (346 min para 112 min de vídeo  |
@@ -120,7 +123,7 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 65 | El play del vídeo funciona (no solo un fotograma) (12-10 18:14, 21:03, 21:14) | P2 | HECHO | 3 comprobado en salidas | 11 comprobaciones: 11 ok |
 | 66 | Fechas y duración en los registros (12-10 18:25) | B7 | HECHO | 2 comprobación que falla | 2 comprobaciones: 2 aviso; la peor: «Pruebas en este PC: test_logs_progress» (todavía sin pruebas.xml) |
 | 67 | No borrar el trabajo hecho: lo complejo como extra (12-10 22:35; 13-10 05:48 p6) | P2 | HECHO | 2 comprobación que falla | 14 comprobaciones: 1 aviso, 13 ok; la peor: «Tablas a la vista en «Conclusiones (Panel y Comparativas)»» (1 tablas (el usuario pidió informa |
-| 68 | La meta: mejorar mi derecha tomando la de X como base (12-10 22:25; 13-10 05:48 p5) | P1 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 8 comprobaciones: 1 pocos datos, 7 ok; la peor: «Tu ejemplo: derecha paralela,  |
+| 68 | La meta: mejorar mi derecha tomando la de X como base (12-10 22:25; 13-10 05:48 p5) | P1 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 9 comprobaciones: 1 pocos datos, 8 ok; la peor: «Tu ejemplo: derecha paralela,  |
 | 69 | Ejemplo: «derecha paralela, apoyo cerrado, parada, bola plana, lado derecho» (cómo lo hace | M5 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 1 comprobaciones: 1 pocos datos; la peor: «Tu ejemplo: derecha paralela, apoyo  |
 | 70 | Las 2000 y pico combinaciones, usables y validadas (13-10 05:48 p2; 06:00) | M5 | PARCIAL | 2 comprobación que falla | sus comprobaciones se cumplen, pero sigue a medias (ver docs/peticiones_usuario.md); 10 comprobaciones: 10 ok |
 | 71 | El conocimiento de los vídeos de entrenadores en la web (12-10 21:31; 13-10 05:48 p3) | P1 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 21 comprobaciones: 6 aviso, 15 ok; la peor: «R10 Armado completo cuando bota la |
@@ -141,8 +144,8 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 86 | Matriz §3 Raqueta (bucle, caída, cara, trayectoria) | M4 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 12 comprobaciones: 1 aviso, 11 ok; la peor: «6. Matriz del usuario · Caída de l |
 | 87 | Matriz §4 Apoyos (abierto, semiabierto, neutro o cerrado, salto, abierto extremo) | M2 | HECHO | 3 comprobado en salidas | 4 comprobaciones: 4 ok |
 | 88 | Matriz §5 Pies (split, ajuste, cruzado, paso de ataque, recuperación) | M2 | PARCIAL | 2 comprobación que falla | sus comprobaciones se cumplen, pero sigue a medias (ver docs/peticiones_usuario.md); 8 comprobaciones: 8 ok |
-| 89 | Matriz §6 Modalidades (plano, liftado, cortado, botepronto, volea, 3 terminaciones) | M6 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 8 comprobaciones: 1 pocos datos, 7 ok; la peor: «Botepronto / media volea: caso |
-| 90 | Matriz §7 Adaptación a la bola (rápida, corta, alta, lateral) | M5 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 16 comprobaciones: 6 pocos datos, 10 ok; la peor: «Golpe angulado (#132)» (2 go |
+| 89 | Matriz §6 Modalidades (plano, liftado, cortado, botepronto, volea, 3 terminaciones) | M6 | PARCIAL | 2 comprobación que falla | sus comprobaciones se cumplen, pero sigue a medias (ver docs/peticiones_usuario.md); 8 comprobaciones: 8 ok |
+| 90 | Matriz §7 Adaptación a la bola (rápida, corta, alta, lateral) | M5 | PARCIAL | 2 comprobación que falla | sus comprobaciones se cumplen, pero sigue a medias (ver docs/peticiones_usuario.md); 17 comprobaciones: 17 ok |
 | 91 | Matriz §8 Dirección (cruzado, paralelo, dentro-fuera, dentro-dentro) | M5 | PARCIAL | 2 comprobación que falla | sus comprobaciones se cumplen, pero sigue a medias (ver docs/peticiones_usuario.md); 3 comprobaciones: 3 ok |
 | 92 | Matriz §9 Control (zona de impacto, relajación, equilibrio) | M3 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 4 comprobaciones: 1 aviso, 3 ok; la peor: «6. Matriz del usuario · Zona de impa |
 | 93 | Matriz §10 Propiedades de la raqueta | P1 | HECHO | 1 construido, sin comprobar | — |
@@ -182,10 +185,10 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 127 | Guía de primer uso, «empieza aquí» (13-10 14:00) | P2 | HECHO | 3 comprobado en salidas | 2 comprobaciones: 2 ok |
 | 128 | Glosario de términos (13-10 14:00) | P2 | HECHO | 3 comprobado en salidas | 2 comprobaciones: 2 ok |
 | 130 | Resto de derecha (devolver el saque) con todas sus variantes, en la matriz y en la aplicac | M6 | PARCIAL | 2 comprobación que falla | sus comprobaciones se cumplen, pero sigue a medias (ver docs/peticiones_usuario.md); 12 comprobaciones: 12 ok |
-| 131 | detectar impactos de bola por AUDIO (Chat, 10-10 17:27) | M5 | HECHO | 1 construido, sin comprobar | sin comprobación automática asignada |
-| 132 | ángulos (golpe angulado) — repetido el 19-10 08:11: «golpe angulado ... te lo he dicho muc | M5 | HECHO | 2 comprobación que falla | 2 comprobaciones: 1 pocos datos, 1 ok; la peor: «Golpe angulado (#132)» (2 golpes de 435 (la clase «Golpe angulado» se pudo decidir en 190;  |
+| 131 | detectar impactos de bola por AUDIO (Chat, 10-10 17:27) | M5 | HECHO | 3 comprobado en salidas | 1 comprobaciones: 1 ok |
+| 132 | ángulos (golpe angulado) — repetido el 19-10 08:11: «golpe angulado ... te lo he dicho muc | M5 | HECHO | 3 comprobado en salidas | 2 comprobaciones: 2 ok |
 | 134 | prefiero una baseline completa a cerrar más golpes (Chat, 11-10 18:06) | B6 | HECHO | 3 comprobado en salidas | 7 comprobaciones: 7 ok |
-| 135 | distancia al fondo, red (Chat, 11-10 19:23) | M5 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#135); sin comprobación automática asignada |
+| 135 | distancia al fondo, red (Chat, 11-10 19:23) | M5 | HECHO | 3 comprobado en salidas | 2 comprobaciones: 2 ok |
 | 136 | lo puedes añadir al contexto o fichero base? (Chat, 13-10 09:47) | B7 | HECHO | 2 comprobación que falla | 1 comprobaciones: 1 aviso; la peor: «Pruebas en este PC: test_project_context» (todavía sin pruebas.xml) |
 | 137 | hay algo que se pueda paralelizar ... threading (Chat, 13-10 18:31) | B1 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 21 comprobaciones: 12 aviso, 9 ok; la peor: «Tiempo: elena-rybakina-jessica-peg |
 | 138 | se puede hacer modelos hibridos de alguna manera? (Chat, 13-10 18:34) | B3 | HECHO | 2 comprobación que falla | 2 comprobaciones: 1 aviso, 1 ok; la peor: «Pruebas en este PC: test_hybrid_pose» (todavía sin pruebas.xml) |
@@ -206,9 +209,9 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 153 | y analizo estos videos (2 enlaces de Olivari) (Chat, 18-10 11:19) | P1 | HECHO | 1 construido, sin comprobar | sin comprobación automática asignada |
 | 155 | es fisicamente imposible que en un partido solo de 86 o 77 golpes ... no quiero que se pie | B4 | HECHO | 2 comprobación que falla | 13 comprobaciones: 1 aviso, 12 ok; la peor: «Golpes inventados: precisión en F3Set ≥ 0.94» (sin recuento de F3Set (recall_validation_detecto |
 | 156 | como sabes la identidad de la jugadora y porque hay fallos? porque no buscas en la web de  | P5 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#156); sin comprobación automática asignada |
-| 157 | bola corta baja cerca de la red (Chat, 19-10 08:11) | M5 | HECHO | 2 comprobación que falla | 1 comprobaciones: 1 pocos datos; la peor: «Bola corta baja cerca de la red (#157)» (1 golpes de 435 (la clase «Bola corta cerca de la red» s |
-| 158 | bola corta alta cerca de la red (Chat, 19-10 08:11) | M5 | HECHO | 2 comprobación que falla | 1 comprobaciones: 1 pocos datos; la peor: «Bola corta alta cerca de la red (#158)» (0 golpes de 435 (la clase «Bola corta cerca de la red» s |
-| 159 | volea a media pista con el golpe de fondo derecha o reves (sin ser empuñadura de volea) (C | M6 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 2 comprobaciones: 2 pocos datos; la peor: «Volea a media pista con golpe de fon |
+| 157 | bola corta baja cerca de la red (Chat, 19-10 08:11) | M5 | HECHO | 3 comprobado en salidas | 1 comprobaciones: 1 ok |
+| 158 | bola corta alta cerca de la red (Chat, 19-10 08:11) | M5 | HECHO | 3 comprobado en salidas | 1 comprobaciones: 1 ok |
+| 159 | volea a media pista con el golpe de fondo derecha o reves (sin ser empuñadura de volea) (C | M6 | PARCIAL | 2 comprobación que falla | sus comprobaciones se cumplen, pero sigue a medias (ver docs/peticiones_usuario.md); 2 comprobaciones: 2 ok |
 | 160 | la app que hiciste completa como se arranca, se puede usar ahora? (Chat, 19-10 08:11) | B7 | HECHO | 2 comprobación que falla | 6 comprobaciones: 6 aviso; la peor: «Pruebas en este PC: test_app_core» (todavía sin pruebas.xml) |
 | 161 | como se enlazan los partidos de una jugadora ... tienen que estar el analisis junto (Chat, | B7 | HECHO | 2 comprobación que falla | 1 comprobaciones: 1 aviso; la peor: «Pruebas en este PC: test_library» (todavía sin pruebas.xml) |
 | 162 | Galerías ordenadas por calidad de captura, representatividad y resultado del punto (CLAUDE | P2 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#162); sin comprobación automática asignada |
@@ -233,7 +236,7 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 181 | Cara en el impacto (Matriz (literatura), §4) | M4 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 3 comprobaciones: 1 aviso, 2 ok; la peor: «Medida · impact.face_tilt · fiabilid |
 | 182 | Velocidad de la raqueta relativa entre golpes (Matriz (literatura), §4) | M4 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#182); sin comprobación automática asignada |
 | 183 | Posición de la mano en el mango (Matriz (literatura), §4) | M4 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#183); sin comprobación automática asignada |
-| 184 | Altura de la bola en su vuelo, bote, punto más alto; contacto subiendo / arriba / cayendo  | M5 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#184); sin comprobación automática asignada |
+| 184 | Altura de la bola en su vuelo, bote, punto más alto; contacto subiendo / arriba / cayendo  | M5 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 5 comprobaciones: 1 aviso, 4 ok; la peor: «Medida · stroke.contact_vs_top · fia |
 | 185 | Longitud del peloteo (Matriz (literatura), §5) | M7 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#185); sin comprobación automática asignada |
 | 186 | Resto, globo, dejada, volea, subida a la red (Matriz (literatura), §5) | M6 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#186); sin comprobación automática asignada |
 | 187 | Ganador / error (forzado o no) (Matriz (literatura), §5) | M7 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#187); sin comprobación automática asignada |
@@ -258,13 +261,13 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 206 | Validación de cuerdas y 3D con referencia real (Comparativa apps, §4.4) | M4 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#206); sin comprobación automática asignada |
 | 207 | Golpes: sin volea, remate ni cortado (Comparativa apps, §3 Peor) | M6 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#207); sin comprobación automática asignada |
 | 208 | Lógica duplicada JS/Python: calcular una vez en Python (Revisión completa, §2 fallo 17) | P2 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#208); sin comprobación automática asignada |
-| 209 | Passing y globo (Revisión completa, §3 B) | M6 | FALTA | 0 sin construir | SIN HACER según el registro (#209, docs/peticiones_usuario.md) |
-| 210 | Dejada (bote muy corto en campo rival) (Revisión completa, §3 B) | M6 | FALTA | 0 sin construir | SIN HACER según el registro (#210, docs/peticiones_usuario.md) |
+| 209 | Passing y globo (Revisión completa, §3 B) | M6 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#209); sin comprobación automática asignada |
+| 210 | Dejada (bote muy corto en campo rival) (Revisión completa, §3 B) | M6 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#210); sin comprobación automática asignada |
 | 211 | CHECKS de la mano en el armado da por hecho que va por debajo del hombro (Auditorías 17-10 | M4 | FALTA | 0 sin construir | SIN HACER según el registro (#211, docs/peticiones_usuario.md) |
 | 212 | Grados de estimaciones poco fiables como objetivo (cara en el impacto) (Auditorías 17-10,  | M4 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 5 comprobaciones: 1 aviso, 4 ok; la peor: «Medida · impact.face_tilt · fiabilid |
 | 213 | Textos COACH (el porqué con fuente) en todas las claves de la lección (Auditorías 17-10, t | P1 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#213); sin comprobación automática asignada |
 | 214 | Fuentes de Ivanovic §3 #17 (Auditorías 17-10, técnica #18) | P1 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#214); sin comprobación automática asignada |
-| 215 | Armado «antes» o «al» bote según el sitio (Auditorías 17-10, técnica #22) | M5 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#215); sin comprobación automática asignada |
+| 215 | Armado «antes» o «al» bote según el sitio (Auditorías 17-10, técnica #22) | M5 | HECHO | 3 comprobado en salidas | 3 comprobaciones: 3 ok |
 | 216 | Pendiente de la guía: punta arriba/codo alto, terminación hacia adelante, codo libre (Audi | M4 | FALTA | 0 sin construir | SIN HACER según el registro (#216, docs/peticiones_usuario.md) |
 | 217 | Documentos desactualizados (aprendido_entrenadores §2 y §4) (Auditorías 17-10, técnica #26 | D | FALTA | 0 sin construir | SIN HACER según el registro (#217, docs/peticiones_usuario.md) |
 | 218 | La fuente son los partidos: que funcione la vista de fondo en los dos lados, que funcionen | B4 | HECHO | 2 comprobación que falla | 25 comprobaciones: 4 aviso, 21 ok; la peor: «Golpes del fondo: tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5» (161 de sus 359 |
@@ -292,8 +295,8 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 241 | Aplicación genérica: jugadores, golpes y partidos por configuración, nada fijo en el códig | B7 | HECHO | 2 comprobación que falla | 2 comprobaciones: 2 aviso; la peor: «Pruebas del código en este PC» (todavía no se han ejecutado aquí (pruebas.log)) |
 | 242 | Flujo de la aplicación: añadir N partidos, elegir la persona, jugadores masculinos y femen | B7 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 6 comprobaciones: 6 aviso; la peor: «Pruebas en este PC: test_app_core» (todaví |
 | 243 | Todos los escenarios del producto los contempla Claude sin esperar a que se pidan (27-10 1 | P5 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#243); sin comprobación automática asignada |
-| 244 | Resultado del punto creíble (hoy 2 golpes ganadores en 191 derechas) (prueba de valor 27-1 | M7 | FALTA | 0 sin construir | SIN HACER según el registro (#244, docs/peticiones_usuario.md) |
-| 245 | Rivales, fechas y rondas bien escritos en el informe (prueba de valor 27-10) | M7 | FALTA | 0 sin construir | SIN HACER según el registro (#245, docs/peticiones_usuario.md) |
+| 244 | Resultado del punto creíble (hoy 2 golpes ganadores en 191 derechas) (prueba de valor 27-1 | M7 | PARCIAL | 2 comprobación que falla | ninguna comprobación de esta ejecución la cubre (^Resultado del golpe coherente con el marcador \(#244\)) |
+| 245 | Rivales, fechas y rondas bien escritos en el informe (prueba de valor 27-10) | M7 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 1 comprobaciones: 1 aviso; la peor: «Lista de partidos: rival, torneo, ronda y  |
 | 246 | Un único orquestador: mismo código y misma fuente de datos para la aplicación y el chat; m | B8 | PARCIAL | 2 comprobación que falla | a medias según el registro (ver docs/peticiones_usuario.md); 3 comprobaciones: 3 aviso; la peor: «Orquestador: prueba de extremo a extremo»  |
 | 247 | No lanzar los partidos completos con fallos conocidos: arreglar todo antes (Chat, 09-11) | B8 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#247); sin comprobación automática asignada |
 | 248 | Velocidad sin perder calidad ni puntuación: un partido de 3,5 h desde cero en una noche (≤ | B8 | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#248); sin comprobación automática asignada |
@@ -362,4 +365,5 @@ Lo que le falta a cada paquete de la Base para cerrarse:
 | 312 | «Sí» al orden propuesto de lo que se puede hacer en la nube de Claude (Chat, 22-11): 1 pru | NN | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#312); sin comprobación automática asignada |
 | 313 | «Me tienes que ayudar con esto: no sé la respuesta. Lo que sea mejor y más efectivo y efic | NN | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#313); sin comprobación automática asignada |
 | 314 | «En la app de PC, ¿has hecho algo útil? Está todo mal y sin sentido y no se puede usar: sa | P0 | FALTA | 0 sin construir | SIN HACER según el registro (#314, docs/peticiones_usuario.md) |
+| 315 | «Haz todo continuado todas las tareas posibles hasta acabar el plan validado al 100 % auto | D | PARCIAL | 1 construido, sin comprobar | A MEDIAS según el registro (#315); sin comprobación automática asignada |
 | 269 | Estado y progreso: cuánto falta para lanzar los 6 partidos, qué hay en marcha y pendiente  | B8 | HECHO | 1 construido, sin comprobar | sin comprobación automática asignada |
