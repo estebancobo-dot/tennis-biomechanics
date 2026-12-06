@@ -299,6 +299,13 @@ def test_serve_loss_bias_and_f3set_precision(tmp_path):
     (tmp_path / "recall_validation_detector.json").write_text(json.dumps({"summary_valid": {
         "total": {"recall": 0.896, "found": 463, "gt": 517}, "precision": {"precision": 0.94}}}), encoding="utf-8")
     assert f3set_precision_item(tmp_path)["status"] == "ok"
+    # 06-12: the invented ones are said (the opponent's strokes or nothing annotated)
+    (tmp_path / "recall_validation_detector.json").write_text(json.dumps({"summary_valid": {
+        "total": {"recall": 0.9, "found": 465, "gt": 517}, "precision": {"precision": 0.93, "predicted_in_points": 500,
+                                                                          "true": 465, "opponent_strokes": 20, "other": 15}}}),
+        encoding="utf-8")
+    it = f3set_precision_item(tmp_path)
+    assert it["status"] == "falta" and "de 500 golpes suyos dentro de los puntos anotados, 20 eran golpes de la rival y 15" in it["detail"]
 
 
 def test_points_the_tv_did_not_show_are_not_expected_to_hold_her_strokes():

@@ -117,14 +117,26 @@ def cloud_catalog(registry: list[dict], library: Path) -> dict:
         ext = Path(str(m.get("video") or "").replace("\\", "/")).suffix.lower()
         f = library_dir(m, library) / "partido.json"
         info = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+        named = _from_name(m)        # 06-12 (#245): what the video's name says, where the match's record says nothing
         e = {"id": str(m["id"]), "video": f"{m['id']}{ext}",
              "player": str(m.get("jugador") or info.get("jugadora") or info.get("player") or ""),
-             "opponent": str(m.get("rival") or info.get("opponent") or "")}
+             "opponent": str(m.get("rival") or info.get("opponent") or named.get("opponent") or "")}
         for k in ("tournament", "date", "surface", "round"):
-            if info.get(k):
-                e[k] = str(info[k])
+            if info.get(k) or named.get(k):
+                e[k] = str(info.get(k) or named[k])
         out.append(e)
     return {"matches": out}
+
+
+def _from_name(m: dict) -> dict:
+    """Tournament, date, round and rival from the match's original video name (tennisbio.match_name, as the
+    application's list does), or from its id; {} where the package is not importable (GitHub Actions)."""
+    try:
+        from tennisbio.match_name import parse
+    except ImportError:  # esperado: the queue's runner has no tennisbio; the catalogue is written in Modal
+        return {}
+    stem = Path(str(m.get("video") or "").replace("\\", "/")).stem or str(m.get("id") or "")
+    return {k: v for k, v in parse(stem, "", str(m.get("jugador") or "")).items() if isinstance(v, str) and v}
 
 
 TEST_PREFIX = "_prueba_"

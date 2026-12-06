@@ -48,6 +48,13 @@ def test_each_annotated_technique_against_the_analysis_label(tmp_path):
     assert bt["serve"]["gt"] == 22 and bt["serve"]["found"] == 20 and bt["serve"]["agree"] == 20
     assert bt["slice"]["agree"] == 9 and bt["slice"]["false_labels"] == 2 and bt["slice"]["precision"] == round(9 / 11, 3)
     assert bt["lob"]["labels"] is True and bt["lob"]["agree"] == 0 and bt["drop"]["gt"] == 0
+    # the false labels and the missed ones say where they come from (f3set_m6: «cortado» at 22 % precision)
+    assert bt["slice"]["false_from"] == [["stroke/gs", 2]] and bt["slice"]["missed_as"] == [["forehand: swing plano", 3]]
+    assert bt["slice"]["false_said"] == [["forehand: swing cortado (de arriba abajo)", 2]]
+    # a serve is an overhead too: never a smash (f3set_m6 counted her 131 serves as smashes)
+    assert bt["smash"]["false_labels"] == 0
+    smash = technique_summary([{**row("stroke", "smash", stroke="overhead"), "pred_shot_in_point": 4}])["smash"]
+    assert smash["agree"] == 1
     reports = tmp_path / "datasets" / "reports"
     reports.mkdir(parents=True)
     (reports / "recall_validation_detector_m6.json").write_text(json.dumps({"summary_valid": {
@@ -56,6 +63,7 @@ def test_each_annotated_technique_against_the_analysis_label(tmp_path):
     assert by[F3SET_RECALL_ITEM]["status"] == "ok" and "recall_validation_detector_m6.json" in by[F3SET_RECALL_ITEM]["detail"]
     assert by["Tipo de golpe frente a F3Set: saque"]["status"] == "ok"
     assert by["Tipo de golpe frente a F3Set: cortado"]["status"] == "ok"            # 9 of 12 (75 %), precision 82 %
+    assert "las etiquetas falsas eran (F3Set): stroke/gs 2" in by["Tipo de golpe frente a F3Set: cortado"]["detail"]
     assert by["Tipo de golpe frente a F3Set: resto"]["status"] == "ok"
     assert by["Tipo de golpe frente a F3Set: volea"]["status"] == "pocos datos"
     assert by["Tipo de golpe frente a F3Set: globo"]["status"] == "pocos datos"      # 4 annotated: too few to judge
@@ -101,3 +109,25 @@ def test_rally_length_and_outcome_against_f3set(tmp_path):
         encoding="utf-8")
     fo = {i["name"]: i for i in f3set_detector_items(tmp_path / "output")}["Error forzado o no frente a F3Set (#187)"]
     assert fo["status"] == "aviso" and "no medible desde la tele" in fo["detail"]
+
+
+def test_the_techniques_are_recomputed_from_the_saved_rows(tmp_path):
+    """06-12: f3set_m6 counted her 131 serves as smashes; the audit reads the per-technique comparison again from the
+    saved rows (same matches as the summary), so the fix reaches it without another F3Set run on the GPU. A technique
+    the rows do not annotate (the approach, before 06-12) keeps the summary's own."""
+    rows = ([{"match": "a", "shot": "serve", "technique": "gs", "step": "encontrado", "pred_stroke": "overhead",
+              "pred_classes": {}}] * 12
+            + [{"match": "bad", "shot": "stroke", "technique": "volley", "step": "encontrado", "pred_stroke": "forehand",
+                "pred_classes": {"contact_type": "volea"}}] * 5)
+    old_bt = {"smash": {"name": "remate", "gt": 0, "found": 0, "labels": True, "agree": 0, "false_labels": 12},
+              "approach": {"name": "subida a la red", "gt": 30, "found": 25, "labels": True, "agree": 20, "agreement": 0.8,
+                           "false_labels": 2, "precision": 0.91}}
+    reports = tmp_path / "datasets" / "reports"
+    reports.mkdir(parents=True)
+    (reports / "recall_validation_detector_m6.json").write_text(json.dumps({
+        "summary_valid": {"total": {"recall": 0.9, "found": 466, "gt": 517}, "kind_confusion": CONF, "by_technique": old_bt},
+        "excluded": ["bad"], "strokes": rows}), encoding="utf-8")
+    by = {i["name"]: i for i in f3set_detector_items(tmp_path / "output")}
+    assert "otros 0 golpes con esa etiqueta" in by["Tipo de golpe frente a F3Set: remate"]["detail"]
+    assert "0 de 0 anotados" in by["Tipo de golpe frente a F3Set: volea"]["detail"]          # the excluded match is out
+    assert "25 de 30 anotados" in by["Tipo de golpe frente a F3Set: subida a la red"]["detail"]

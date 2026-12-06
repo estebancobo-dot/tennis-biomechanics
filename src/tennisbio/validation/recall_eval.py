@@ -77,7 +77,10 @@ TECHNIQUES = {
               lambda r: str((r.get("pred_classes") or {}).get("swing") or "").startswith("cortado")),
     "volley": ("volea", lambda e: e.get("technique") == "volley",
                lambda r: str((r.get("pred_classes") or {}).get("contact_type") or "").startswith("volea")),
-    "smash": ("remate", lambda e: e.get("technique") == "smash", lambda r: r.get("pred_stroke") == "overhead"),
+    # 06-12: the analysis's «overhead» is the serve too; a smash is an overhead that is not her first shot of the point
+    # (f3set_m6 counted her 131 serves as smashes)
+    "smash": ("remate", lambda e: e.get("technique") == "smash",
+              lambda r: r.get("pred_stroke") == "overhead" and (r.get("pred_shot_in_point") or 1) > 1),
     "lob": ("globo", lambda e: e.get("technique") == "lob", lambda r: (r.get("pred_classes") or {}).get("shot_kind") == "globo"),
     "drop": ("dejada", lambda e: e.get("technique") == "drop",
              lambda r: (r.get("pred_classes") or {}).get("shot_kind") == "dejada"),
@@ -102,8 +105,27 @@ def technique_summary(attr: list[dict]) -> dict:
             false = sum(bool(says(r)) for r in found if not is_t(r))
             d.update(agree=same, agreement=_rate(same, len(hit)), false_labels=false,
                      precision=_rate(same, same + false))
+            # 06-12: what the false labels were (the annotation) and what the analysis said of the missed ones: the
+            # error's source in the next run's own numbers (labels only, no images)
+            d["false_from"] = _top(_label(r) for r in found if not is_t(r) and says(r))
+            d["false_said"] = _top(_said(r) for r in found if not is_t(r) and says(r))
+            d["missed_as"] = _top(_said(r) for r in hit if not says(r))
         out[k] = d
     return out
+
+
+def _label(e: dict) -> str:
+    return f"{e.get('shot') or '?'}/{e.get('technique') or '?'}"
+
+
+def _said(r: dict) -> str:
+    c = r.get("pred_classes") or {}
+    return f"{r.get('pred_stroke') or '?'}: " + ", ".join(f"{k} {c[k]}" for k in TECHNIQUE_KEYS if c.get(k) not in (None, ""))
+
+
+def _top(xs, n: int = 4) -> list[list]:
+    from collections import Counter
+    return [[k, v] for k, v in Counter(xs).most_common(n)]
 
 
 # 06-12 (M7): the point around each found stroke. F3Set annotates every shot of the point and its outcome (in / winner /

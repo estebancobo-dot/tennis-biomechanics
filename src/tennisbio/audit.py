@@ -692,8 +692,13 @@ def f3set_precision_item(out_root: Path) -> dict:
     if r is None:
         return _item(1, "Golpes", name, "aviso", "sin recuento de F3Set (recall_validation_detector.json)")
     f, p, rec, found, gt = r
+    # 06-12: what the invented ones were (f3set_m6 fell to 0.930): her predicted strokes inside the annotated points that
+    # were the opponent's, or nothing annotated
+    sm = (_latest_recall_summary(out_root) or ("", {}))[1].get("precision") or {}
+    why = (f"; de {sm['predicted_in_points']} golpes suyos dentro de los puntos anotados, {sm.get('opponent_strokes', 0)} eran "
+           f"golpes de la rival y {sm.get('other', 0)} no eran ningún golpe anotado" if sm.get("predicted_in_points") else "")
     return _item(1, "Golpes", name, "ok" if p >= F3SET_PRECISION_MIN - 1e-9 else "falta",
-                 f"precisión {p:.3f}, encontrados {found} de {gt} ({rec:.0%}) en {f}")
+                 f"precisión {p:.3f}, encontrados {found} de {gt} ({rec:.0%}) en {f}" + why)
 
 
 F3SET_RECALL_MIN = 0.85         # 11-11 (R4): her annotated strokes found by the analysis's detector (0.90 on 08-11)
@@ -736,8 +741,24 @@ def _latest_recall_summary(out_root: Path) -> tuple[str, dict] | None:
             continue
         s = r.get("summary_valid") or r.get("summary") or {}
         if s:
-            return name, s
+            return name, _techniques_from_rows(r, s)
     return None
+
+
+def _techniques_from_rows(r: dict, s: dict) -> dict:
+    """06-12: the per-technique comparison again from the saved rows (the same matches as the summary), so a fix of
+    how a label is read (the smash, the breakdown of the false labels) reaches the next audit without another F3Set
+    run on the GPU. A technique whose annotation the rows do not carry (the approach, until 06-12) keeps its own."""
+    rows = r.get("strokes") or []
+    if not rows or not any("technique" in x for x in rows):
+        return s
+    from .validation.recall_eval import technique_summary
+
+    out = set(r.get("excluded") or []) if s is r.get("summary_valid") else set()
+    bt = technique_summary([x for x in rows if x.get("match") not in out])
+    if not any("approach" in x for x in rows):
+        bt.pop("approach", None)
+    return {**s, "by_technique": {**(s.get("by_technique") or {}), **bt}}
 
 
 def f3set_detector_items(out_root: Path) -> list[dict]:
@@ -778,6 +799,10 @@ F3SET_TECHNIQUE_MIN = 0.70     # 06-12 (M6): agreement and precision of each tec
 F3SET_TECHNIQUE_N = 10         # annotated strokes of a technique below which it is «pocos datos»
 
 
+def _pairs(xs: list) -> str:
+    return ", ".join(f"{k} {n}" for k, n in xs)
+
+
 def technique_items(s: dict, f: str = "") -> list[dict]:
     """M6 (06-12): per technique F3Set annotates (serve, return, slice, volley, smash, lob, drop), her strokes found
     and how many the analysis labels the same, with the strokes of other techniques it labels so. A technique the
@@ -792,7 +817,11 @@ def technique_items(s: dict, f: str = "") -> list[dict]:
         ag, pr = d.get("agreement"), d.get("precision")
         det += (f"; el análisis dice lo mismo en {d.get('agree')} ({'—' if ag is None else f'{ag:.0%}'}); "
                 f"otros {d.get('false_labels')} golpes con esa etiqueta (precisión {'—' if pr is None else f'{pr:.0%}'}); "
-                f"objetivo ≥ {F3SET_TECHNIQUE_MIN:.0%}" + (f" ({f})" if f else ""))
+                f"objetivo ≥ {F3SET_TECHNIQUE_MIN:.0%}"
+                + (f"; las etiquetas falsas eran (F3Set): {_pairs(d['false_from'])}" if d.get("false_from") else "")
+                + (f"; en ellas el análisis dijo: {_pairs(d['false_said'])}" if d.get("false_said") else "")
+                + (f"; de las no reconocidas dijo: {_pairs(d['missed_as'])}" if d.get("missed_as") else "")
+                + (f" ({f})" if f else ""))
         if (d.get("gt") or 0) < F3SET_TECHNIQUE_N or not d.get("found"):
             st = "pocos datos"
         else:

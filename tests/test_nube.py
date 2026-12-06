@@ -581,3 +581,17 @@ def test_an_idle_machine_is_told_from_a_working_one():
     assert nube.idle_since({"t": 100, "cpu_pct": 1.0}, None) == 100.0
     assert nube.idle_since({"t": 160, "cpu_pct": 1.0}, 100.0) == 100.0           # goes on idle: since the first
     assert nube.idle_since({"t": 220, "cpu_pct": 60.0}, 100.0) is None           # works again
+
+
+def test_the_cloud_catalogue_takes_the_tournament_round_and_date_from_the_video_name(tmp_path):
+    """06-12 (#245): informe_15 found the 6 matches of the cloud's catalogue without tournament, round or date (their
+    library records were empty); what the video's own name says fills them (tennisbio.match_name, as the application's
+    list), and the record still wins where it has them."""
+    reg = [{"id": "us-open-2026-r4-naomi-osaka-elena-rybakina", "jugador": "rybakina",
+            "video": "C:\\tenis\\videos\\US Open 2026.R4.Naomi Osaka - Elena Rybakina.ts",
+            "carpeta": "C:\\tenis\\biblioteca\\partidos\\sin-fecha\\sin-fecha_f43dd2_rybakina"},
+           {"id": "zheng-qinwen-elena-rybakina", "jugador": "rybakina", "rival": "Zheng Qinwen",
+            "video": "C:\\tenis\\videos\\Zheng Qinwen - Elena Rybakina.mkv", "carpeta": "C:\\x"}]
+    a, b = nube.cloud_catalog(reg, tmp_path / "biblioteca")["matches"]
+    assert (a["tournament"], a["round"], a["date"], a["opponent"]) == ("US Open", "R4", "2026", "Naomi Osaka")
+    assert b["opponent"] == "Zheng Qinwen" and "tournament" not in b and "round" not in b      # its name says nothing

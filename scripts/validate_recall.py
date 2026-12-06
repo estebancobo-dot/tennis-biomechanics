@@ -305,7 +305,8 @@ def main():
            "strokes": [{k: a.get(k) for k in ("match", "point", "label", "side", "kind", "step", "run_method", "identity_ok",
                                                "ball_seen", "pred_stroke", "dt", "t_clip", "filled_gap", "shot", "technique",
                                                "pred_classes", "outcome", "her_k", "her_n", "pred_outcome",
-                                               "pred_shot_in_point", "pred_shots_in_point", "pred_intent")} for a in all_attr],
+                                               "pred_shot_in_point", "pred_shots_in_point", "pred_intent", "approach")}
+                       for a in all_attr],
            "minutes": round((time.time() - t_start) / 60, 1)}
     rep = root / "reports"
     rep.mkdir(parents=True, exist_ok=True)
