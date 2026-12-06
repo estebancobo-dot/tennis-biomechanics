@@ -1,6 +1,6 @@
 # Cola de la nube
 
-Última vuelta: 2026-12-06 11:44 UTC · Modal: quedan 20.46 $ de 30 $ este mes (tope de la cola 29.5 $) · Kaggle: quedan 28.0 h de GPU esta semana (tope 28 h; Kaggle dice 0.0 h usadas de 30.0, se renueva 2026-12-12 00:00)
+Última vuelta: 2026-12-06 11:49 UTC · Modal: quedan 20.54 $ de 30 $ este mes (tope de la cola 29.5 $) · Kaggle: quedan 28.0 h de GPU esta semana (tope 28 h; Kaggle dice 0.0 h usadas de 30.0, se renueva 2026-12-12 00:00)
 
 | Trabajo | Acción | Partido | Estado | Dónde | Nota |
 |---|---|---|---|---|---|
@@ -166,7 +166,7 @@
 | f3set_m6 | medir |  | hecho | modal | sin comparación: falta recall_validation_detector_v17.json |
 | f3set_m7 | medir |  | hecho | modal | sin comparación: falta recall_validation_detector_v17.json |
 | informe_15 | informe |  | hecho | modal |  |
-| informe_16 | informe |  | en_marcha | modal |  |
+| informe_16 | informe |  | hecho | modal |  |
 | medidas_sondeo | medir |  | hecho | modal |  |
 | medidas_cache4 | medir |  | en_marcha | modal |  |
-| informe_17 | informe |  | pendiente |  | espera a medidas_cache4 (en_marcha), informe_16 (en_marcha) |
+| informe_17 | informe |  | pendiente |  | espera a medidas_cache4 (en_marcha) |

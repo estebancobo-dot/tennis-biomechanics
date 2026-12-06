@@ -3128,7 +3128,7 @@
   "ruta": "/runs/medidas_cache4/estado.json"
  },
  "informe_16": {
-  "estado": "en_marcha",
+  "estado": "hecho",
   "donde": "modal",
   "llamada": "fc-01M95HW1PRB6RJEMAR6T23J2A7",
   "intentos": 1,
@@ -3137,6 +3137,17 @@
   "partido": "",
   "inicio": "2026-12-06 11:29",
   "ruta": "/runs/informe_16/estado.json",
-  "cpu": true
+  "cpu": true,
+  "fin": "2026-12-06 11:49",
+  "resultado": {
+   "estado": "hecho",
+   "coste_usd": 0.07,
+   "segundos": 751,
+   "codigos": {
+    "informe": 0,
+    "informe_saque": 0,
+    "auditoria": 0
+   }
+  }
  }
 }
