@@ -236,8 +236,9 @@ def audit(match_dirs: list[Path], report_dir: Path | None, stroke: str = "foreha
         f = _mf.at(d, "strokes.json")
         if f.exists():
             every = json.loads(f.read_text(encoding="utf-8"))
-            from .rally_links import split_again     # #176: as the report does, before keeping one stroke type
-            split_again(every)
+            from .rally_links import rally_went_on, split_again
+            split_again(every)                     # #176, #244: as the report does, before keeping one stroke type
+            rally_went_on(every)
             strokes += [s for s in every if s.get("stroke") == stroke]
         if (_mf.at(d, "manifest.json")).exists():
             manifests[d.name] = json.loads((_mf.at(d, "manifest.json")).read_text(encoding="utf-8"))
@@ -1579,6 +1580,21 @@ def point_outcome_item(strokes: list[dict]) -> dict:
     det = (f"{agree} de {len(rows)} golpes que acaban el punto coinciden con el marcador "
            f"({'—' if not rows else f'{agree / len(rows):.0%}'}; objetivo ≥ {POINT_AGREE_MIN:.0%}); en sus {len(strokes)} "
            f"golpes: {w} no devueltos (ganador o error forzado) y {e} errores")
+    fixed = sum("outcome_ball" in s for s in strokes)
+    if fixed:
+        det += f"; {fixed} resultados de la bola corregidos a «sigue» porque ella volvió a golpear en el mismo punto"
+    bad = [s for s in rows if (s["outcome"] == "winner") != bool(s["point_won"])]
+    if bad:                     # 06-12: what disagrees, to find which reading fails (the ball's or the scoreboard's)
+        name = {"winner": "no devuelta", "out": "fuera", "net": "red"}
+        kinds: dict[str, int] = {}
+        for s in bad:
+            k = f"«{name[s['outcome']]}» con el punto para {'ella' if s['point_won'] else 'la rival'}"
+            kinds[k] = kinds.get(k, 0) + 1
+        det += "; desacuerdos: " + ", ".join(f"{v} {k}" for k, v in sorted(kinds.items(), key=lambda x: -x[1]))
+        last = sum(s.get("shot_in_point") == s.get("shots_in_point") for s in bad if s.get("shots_in_point"))
+        known = sum(1 for s in bad if s.get("shots_in_point"))
+        if known:
+            det += f" ({last} de {known} con número de golpe eran su último golpe visto del punto)"
     if len(rows) < POINT_AGREE_N:
         return _item(3, "Situaciones", "Resultado del golpe coherente con el marcador (#244)", "pocos datos", det)
     return _item(3, "Situaciones", "Resultado del golpe coherente con el marcador (#244)",

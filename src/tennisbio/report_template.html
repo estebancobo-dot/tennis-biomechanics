@@ -668,8 +668,10 @@ details.tech > summary { cursor: pointer; color: var(--ink-2); padding: 10px 2px
     </div>
   </div>
   <div class="panel">
-    <header><h2>Partidos</h2><span class="note">Pulsa una fila para ver sus golpes</span></header>
-    <div class="body tw" style="padding-inline:0"><table class="data" id="matches"></table></div>
+    <header><h2>Partidos</h2><span class="note">Pulsa un partido para ver sus golpes</span></header>
+    <!-- 06-12 (audit «Tablas a la vista», #9/#57): one sentence per match; the table stays folded as an extra -->
+    <div class="body" id="match-list" style="display:grid;gap:8px"></div>
+    <details class="extra"><summary>Tabla completa</summary><div class="tw" style="padding-inline:0"><table class="data" id="matches"></table></div></details>
   </div>
 <h2 class="secth" id="sec-cambia" style="margin-top:28px">Lo que cambia según la situación</h2>
 <p class="note" style="margin:0 0 10px"><b>¿Cambia su técnica entre dos grupos de golpes?</b> Inicio y final del partido, presión, errores… comparando bolas equivalentes. Solo se da por buena una diferencia mayor que el error de medida.</p>
@@ -1053,7 +1055,18 @@ document.getElementById("props").innerHTML =
 function spark(vals) { const v = fin(vals); if (v.length < 2) return ""; const lo = Math.min(...v) - 1, hi = Math.max(...v) + 1, W = 90, H = 22, X = i => 4 + i * (W - 8) / Math.max(1, vals.length - 1), Y = x => H - 4 - (x - lo) / (hi - lo) * (H - 8); return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="vertical-align:middle">${vals.map((x, i) => isN(x) ? `<circle cx="${X(i)}" cy="${Y(x)}" r="2.5" fill="var(--s1)"/>` : "").join("")}</svg>`; }
 document.getElementById("matches").innerHTML = `<thead><tr><th>Partido</th><th>Fecha</th><th>Superficie</th><th>Ronda</th><th class="r">Golpes</th><th class="r">Con dudas</th><th class="r">${evoK ? MK[evoK].name : ""} medio</th><th>Por tercio del partido</th></tr></thead><tbody>` +
   MATCHES.map((m, i) => { const a = STROKES.filter(s => s.match === i), byT = [1, 2, 3].map(t => mean(a.filter(s => third(s) === t).map(s => s.m[evoK]))); return `<tr data-m="${i}"><td><b>${m.id}</b> <span class="dim">vs ${m.rival}</span></td><td class="num">${m.date}</td><td>${m.surf}</td><td>${m.round}</td><td class="r num">${a.length}</td><td class="r num">${a.filter(s => s.review.length).length}</td><td class="r num">${evoK ? fmtM(evoK, mean(a.map(s => s.m[evoK]))) : "—"}</td><td>${spark(byT)} <span class="mono dim3" style="font-size:11px">${byT.map(v => fmt(v, 1)).join(" · ")}</span></td></tr>`; }).join("") + "</tbody>";
-document.querySelectorAll("#matches tbody tr").forEach(r => r.addEventListener("click", () => { resetFilters(); document.getElementById("f-match").value = r.dataset.m; exPage = 0; renderTable(); showTab("explorador"); }));
+function openMatch(m) { resetFilters(); document.getElementById("f-match").value = m; exPage = 0; renderTable(); showTab("explorador"); }
+document.querySelectorAll("#matches tbody tr").forEach(r => r.addEventListener("click", () => openMatch(r.dataset.m)));
+document.getElementById("match-list").innerHTML = MATCHES.map((m, i) => {
+  const a = STROKES.filter(s => s.match === i), d = a.filter(s => s.review.length).length;
+  const where = [m.round, m.date, m.surf].filter(x => x && x !== "—").join(" · ");
+  const who = m.rival && m.rival !== "—" ? `Contra ${m.rival}` : m.id;
+  return `<div class="mrow" data-m="${i}" role="button" tabindex="0" style="cursor:pointer;padding:8px 10px;border:1px solid var(--line);border-radius:8px"><b>${who}</b>${where ? ` <span class="dim">· ${where}</span>` : ""}: ${a.length} golpes${d ? `, ${d} con dudas` : ""}.</div>`;
+}).join("");
+document.querySelectorAll("#match-list .mrow").forEach(r => {
+  r.addEventListener("click", () => openMatch(r.dataset.m));
+  r.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openMatch(r.dataset.m); } });
+});
 
 // no YouTube or other external videos: everything comes from her own strokes (requirement 6)
 

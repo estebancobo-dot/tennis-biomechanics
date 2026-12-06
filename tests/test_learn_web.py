@@ -521,3 +521,35 @@ def test_where_she_looks_in_the_ready_position_is_told_as_coach_advice_not_her_m
     assert any(t.startswith("Hacia dónde mira en la espera") for t in NOT_MEASURABLE)
     assert re.search(PETITIONS[189], "2. Cuerpo · Mirada")
     assert re.search(PETITIONS[189], "Medida · footwork.split_landing_vs_opp_s · fiabilidad")
+
+
+@pytest.mark.skipif(not CHROMIUM.exists(), reason="sin navegador para la prueba de la web")
+def test_the_matches_are_sentences_and_their_table_an_extra(tmp_path):
+    """06-12 (the audit's «Tablas a la vista en Conclusiones», #9/#57): one clickable sentence per match (rival, round,
+    date, strokes and doubtful ones) instead of a bare table; the table stays folded below as an extra; a click opens
+    that match's strokes in the explorer, as the table row did."""
+    from playwright.sync_api import sync_playwright
+
+    for m in ("m1", "m2"):
+        (tmp_path / m).mkdir()
+        (tmp_path / m / "strokes.json").write_text(json.dumps(synthetic(30, seed=7 if m == "m1" else 8)), encoding="utf-8")
+    html = build([Match("m1", None, Player("p", "P"), opponent="Rival Uno", round="QF", date="2026-03-01"),
+                  Match("m2", None, Player("p", "P"), opponent="Rival Dos")], tmp_path)
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=str(CHROMIUM), args=["--allow-file-access-from-files"])
+        pg = b.new_page(viewport={"width": 1440, "height": 900})
+        pg.goto(html.resolve().as_uri())
+        pg.wait_for_timeout(500)
+        pg.evaluate("showTab('conclusiones')")
+        rows = pg.evaluate("[...document.querySelectorAll('#match-list .mrow')].map(r => r.innerText)")
+        bare = pg.evaluate("[...document.querySelectorAll('#tab-conclusiones table')].filter(t => t.offsetParent && "
+                           "t.rows.length > 2 && !t.closest('details.extra')).length")
+        folded = pg.evaluate("!!document.querySelector('details.extra #matches')")
+        pg.evaluate("document.querySelectorAll('#match-list .mrow')[1].click()")
+        pg.wait_for_timeout(200)
+        chosen = pg.evaluate("document.getElementById('f-match').value")
+        explorer = pg.evaluate("!document.getElementById('tab-explorador').hidden")
+        b.close()
+    assert len(rows) == 2 and rows[0].startswith("Contra Rival Uno") and "QF" in rows[0] and "golpes" in rows[0]
+    assert bare == 0 and folded
+    assert chosen == "1" and explorer

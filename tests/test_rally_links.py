@@ -70,3 +70,19 @@ def test_the_new_split_step_is_taught_judged_and_audited():
     row = next(x for x in Path("docs/matriz_cobertura.md").read_text(encoding="utf-8").splitlines()
                if x.startswith("| Nuevo split step antes del siguiente golpe"))
     assert "| ✔ |" in row
+
+
+def test_an_outcome_that_ends_the_point_becomes_rally_when_she_hits_again_in_it():
+    """#244 (M7): her «out» at 100 s is followed by another confirmed shot of hers in the same point: the ball was read
+    wrong there, the outcome becomes «rally» and the ball's reading is kept; her last shot of the point and a shot of
+    another point keep theirs; corrected only once."""
+    from tennisbio.rally_links import rally_went_on
+
+    a = {**_stroke(100.0, 2), "outcome": "out"}
+    b = {**_stroke(105.0, 4), "outcome": "net"}                 # later in the same point (one of hers in between)
+    c = {**_stroke(140.0, 1, n=3), "outcome": "winner"}         # another point
+    d = {**_stroke(141.5, 2, n=3, side="far"), "outcome": "out"}  # the other end: not her same point
+    assert rally_went_on([b, a, c, d]) == 1
+    assert a["outcome"] == "rally" and a["outcome_ball"] == "out"
+    assert b["outcome"] == "net" and c["outcome"] == "winner" and d["outcome"] == "out"
+    assert rally_went_on([a, b, c, d]) == 0

@@ -514,8 +514,9 @@ def collect(matches: list[Match], out_root: Path, stroke="forehand", player_id: 
             continue
         dur = json.loads((_mf.at(d, "probe.json")).read_text(encoding="utf-8")).get("duration", 0) if (_mf.at(d, "probe.json")).exists() else 0
         every = json.loads(f.read_text(encoding="utf-8"))
-        from .rally_links import split_again         # #176: her next split step, read in her next shot of the point
-        split_again(every)
+        from .rally_links import rally_went_on, split_again
+        split_again(every)                         # #176: her next split step, read in her next shot of the point
+        rally_went_on(every)                       # #244: a shot followed by another of hers did not end the point
         rows = [s for s in every if s.get("stroke") == stroke]
         from .face_evidence import hide_unreliable_faces   # R50: no face without the 3D hand (analyses before the fix)
         from .read_limits import hide_impossible           # 28-11: a base wider than any person (a misplaced foot)

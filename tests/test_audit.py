@@ -247,6 +247,14 @@ def test_her_shot_outcome_is_judged_against_the_scoreboard():
     bad = [{"outcome": "winner", "point_won": False}] * 15 + [{"outcome": "out", "point_won": False}] * 10
     assert point_outcome_item(bad)["status"] == "falta"
     assert point_outcome_item(good[:10])["status"] == "pocos datos"
+    # 06-12: the disagreements are told by kind, with how many were her last shot seen in the point, and the outcomes
+    # the rally check corrected (rally_links.rally_went_on) are counted
+    mixed = good + [{"outcome": "out", "point_won": True, "shot_in_point": 3, "shots_in_point": 3}] * 2 \
+        + [{"outcome": "rally", "outcome_ball": "out", "point_won": True}]
+    det = point_outcome_item(mixed)["detail"]
+    assert "desacuerdos: 2 «fuera» con el punto para ella, 1 «red» con el punto para ella" in det
+    assert "(2 de 2 con número de golpe eran su último golpe visto del punto)" in det
+    assert "1 resultados de la bola corregidos a «sigue»" in det
 
 
 def test_lob_and_drop_shot_from_her_own_ball():

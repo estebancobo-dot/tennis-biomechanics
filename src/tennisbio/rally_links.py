@@ -10,6 +10,10 @@ same number of her hits, it comes 0.8-6 s later, and its window holds the oppone
 (time available known, at least 0.3 s after her stroke). The timings are given only when that split
 step was seen: a missing hop can also be ankles not seen, so no "share of strokes with a split step" is
 given from here (it would count hidden feet as no split step).
+
+#244 (M7): the same link checks the outcome read from the ball. A shot of hers followed by another confirmed shot of
+hers in the same point did not end it, whatever the ball seemed to say (a bounce read out, the net seen in the way):
+its «out», «net» or «winner» becomes «rally» and the ball's reading stays in outcome_ball.
 """
 from __future__ import annotations
 
@@ -57,4 +61,27 @@ def split_again(rows: list[dict]) -> int:
             for k in KEYS:
                 ja.setdefault(f"footwork.{k}", jb)
         n += 1
+    return n
+
+
+POINT_S = 15.0
+ENDS = ("out", "net", "winner")
+
+
+def rally_went_on(rows: list[dict]) -> int:
+    """rows: one match's strokes, every stroke type. A stroke whose outcome ends the point (out, net, winner) while a
+    later confirmed stroke of hers is in the same point (same side, same number of her hits in the point, a higher shot
+    number, 0.8-15 s later) gets outcome «rally»; the ball's reading is kept in outcome_ball (never lost, never
+    corrected twice). Returns how many were corrected."""
+    pts = [r for r in rows if _num(r.get("shot_in_point")) and _num(r.get("match_time_s"))]
+    n = 0
+    for a in pts:
+        if a.get("outcome") not in ENDS or "outcome_ball" in a:
+            continue
+        side = a.get("side", "near")
+        if any(b is not a and b.get("side", "near") == side and b.get("shots_in_point") == a.get("shots_in_point")
+               and b["shot_in_point"] > a["shot_in_point"] and 0.8 < b["match_time_s"] - a["match_time_s"] < POINT_S
+               for b in pts):
+            a["outcome_ball"], a["outcome"] = a["outcome"], "rally"
+            n += 1
     return n
