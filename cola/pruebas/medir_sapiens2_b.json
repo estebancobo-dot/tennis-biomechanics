@@ -48,6 +48,7 @@
   },
   "conclusion": "facebook/sapiens2-pose-0.4b, facebook/sapiens2-pose-1b pasa a la prueba integrada (la pasada fina con Sapiens2 frente a la v26)"
  },
+ "resultado": null,
  "kaggle": {
   "python": "3.13.16",
   "nucleos": 4,

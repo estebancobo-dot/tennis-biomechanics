@@ -10,6 +10,7 @@
    "motivo": "la validación no terminó (código -1) o falta un informe"
   }
  },
+ "resultado": null,
  "kaggle": {
   "python": "3.13.18",
   "nucleos": 4,

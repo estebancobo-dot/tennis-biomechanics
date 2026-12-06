@@ -288,6 +288,7 @@
   ],
   "errores": []
  },
+ "resultado": null,
  "kaggle": {
   "python": "3.13.18",
   "nucleos": 4,

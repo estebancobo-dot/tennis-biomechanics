@@ -1,6 +1,92 @@
 {
  "estado": "hecho",
  "poc": null,
+ "resultado": {
+  "us-open-2026-r4-naomi-osaka-elena-rybakina": {
+   "veredicto": "desde la caché",
+   "clips": 219,
+   "caches_now": 121,
+   "caches_other": 425,
+   "desfasadas": [
+    "fine",
+    "fine_opponent",
+    "fine_doubtful"
+   ],
+   "resultado": null,
+   "segundos": null,
+   "ventanas_rehechas": null
+  },
+  "zheng-qinwen-elena-rybakina": {
+   "veredicto": "desde la caché",
+   "clips": 265,
+   "caches_now": 223,
+   "caches_other": 855,
+   "desfasadas": [
+    "fine",
+    "fine_opponent",
+    "fine_doubtful"
+   ],
+   "resultado": null,
+   "segundos": null,
+   "ventanas_rehechas": null
+  },
+  "tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5": {
+   "veredicto": "pose otra vez",
+   "clips": 259,
+   "caches_now": 0,
+   "caches_other": 536,
+   "desfasadas": [
+    "fine",
+    "fine_opponent",
+    "fine_doubtful"
+   ],
+   "resultado": null,
+   "segundos": null,
+   "ventanas_rehechas": null
+  },
+  "tennis-yusipopen-final-sobolenko-rybakina-12-09-2026-1080r-5": {
+   "veredicto": "pose otra vez",
+   "clips": 308,
+   "caches_now": 0,
+   "caches_other": 613,
+   "desfasadas": [
+    "fine",
+    "fine_opponent",
+    "fine_doubtful"
+   ],
+   "resultado": null,
+   "segundos": null,
+   "ventanas_rehechas": null
+  },
+  "elena-rybakina-jessica-pegula-miami-2026-quarter-final": {
+   "veredicto": "desde la caché",
+   "clips": 368,
+   "caches_now": 274,
+   "caches_other": 863,
+   "desfasadas": [
+    "fine",
+    "fine_opponent",
+    "fine_doubtful"
+   ],
+   "resultado": null,
+   "segundos": null,
+   "ventanas_rehechas": null
+  },
+  "zverev-alexander-sinner-jannik-indian-wells-2026-semi-final": {
+   "veredicto": "desde la caché",
+   "clips": 160,
+   "caches_now": 150,
+   "caches_other": 189,
+   "desfasadas": [
+    "fine",
+    "fine_opponent",
+    "fine_doubtful"
+   ],
+   "resultado": null,
+   "segundos": null,
+   "ventanas_rehechas": null
+  }
+ },
  "kaggle": null,
  "horas_kaggle": null,
  "nota": null

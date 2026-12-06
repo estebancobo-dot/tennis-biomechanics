@@ -98,6 +98,7 @@
   "sigue": false,
   "conclusion": "TOTNet F1 0.792 frente a TrackNetV3 0.911 en 30 clips de prueba: se aparta (peor que TrackNetV3 más allá del margen)"
  },
+ "resultado": null,
  "kaggle": {
   "python": "3.13.16",
   "nucleos": 4,

@@ -136,6 +136,7 @@
    "motivo": "a ≤ 15°: 0.778 frente a 0.368 (regla ≥ 0.418); error del X-factor 7.328° frente a 14.385° (regla: no mayor)"
   }
  },
+ "resultado": null,
  "kaggle": {
   "python": "3.13.16",
   "nucleos": 4,

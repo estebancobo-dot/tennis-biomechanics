@@ -36,6 +36,7 @@
    "motivo": "jugadora lejana hallada: RF-DETR 0.997 frente a YOLO 0.915 (regla: RF-DETR ≥ 0.895)"
   }
  },
+ "resultado": null,
  "kaggle": {
   "python": "3.13.16",
   "nucleos": 4,

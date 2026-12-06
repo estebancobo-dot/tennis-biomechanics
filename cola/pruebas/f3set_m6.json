@@ -1,6 +1,7 @@
 {
  "estado": "hecho",
  "poc": null,
+ "resultado": null,
  "kaggle": null,
  "horas_kaggle": null,
  "nota": "sin comparación: falta recall_validation_detector_v17.json"

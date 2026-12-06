@@ -1,6 +1,44 @@
 {
- "estado": "en curso",
- "poc": null,
+ "estado": "hecho",
+ "poc": {
+  "prueba": "f3set",
+  "codigo": 0,
+  "horas": 0.92,
+  "informe": "recall_validation_detector_kaggle_f3.json",
+  "regla": {
+   "pasa": null,
+   "motivo": "solo «Dubai»: 132 de 141 frente a 134 de 141 en la referencia (la regla es la del total)"
+  },
+  "diferencias": {
+   "perdidos": 2,
+   "ganados": 0,
+   "perdidos_por_paso": {
+    "sin_ventana": 2
+   },
+   "perdidos_detalle": [
+    {
+     "partido": "20200218-W-Dubai-R32-Elena_Rybakina-Sofia_Kenin",
+     "punto": "20200218-W-Dubai-R32-Elena_Rybakina-Sofia_Kenin_192544_192679",
+     "golpe": "far_ad_serve_-_-_T_-_in",
+     "t": 1318.4,
+     "lado": "far",
+     "paso_ref": "encontrado",
+     "paso_hoy": "sin_ventana"
+    },
+    {
+     "partido": "20200218-W-Dubai-R32-Elena_Rybakina-Sofia_Kenin",
+     "punto": "20200218-W-Dubai-R32-Elena_Rybakina-Sofia_Kenin_192544_192679",
+     "golpe": "far_deuce_stroke_fh_gs_CC_-_winner",
+     "t": 1321.48,
+     "lado": "far",
+     "paso_ref": "encontrado",
+     "paso_hoy": "sin_ventana"
+    }
+   ],
+   "ganados_detalle": []
+  }
+ },
+ "resultado": null,
  "kaggle": {
   "python": "3.13.16",
   "nucleos": 4,
@@ -16,6 +54,6 @@
   "ffmpeg": "/usr/bin/ffmpeg",
   "clave_modal": true
  },
- "horas_kaggle": null,
+ "horas_kaggle": 1.06,
  "nota": null
 }
