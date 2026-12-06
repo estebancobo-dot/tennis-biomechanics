@@ -1,4 +1,4 @@
-# Estado del arte por capas, para la nube (#287, #289; 14-11, primera vuelta)
+# Estado del arte por capas, para la nube (#287, #289; 14-11, primera vuelta; 06-12, segunda vuelta)
 
 Estado: **primera vuelta (14-11 16:00), 11 búsquedas.** Cada capa da lo hallado (con fuentes), los candidatos, la
 prueba de concepto que decide y lo que falta por buscar. **No es exhaustiva:** cada «falta» es trabajo pendiente y se
@@ -144,6 +144,26 @@ Métricas por etapa (CPU, cada GPU, memoria, decodificador) en Modal y Kaggle, e
 Contrato por adaptador, equivalencia entre infraestructuras (el mismo clip) y regresión con clips de referencia. La
 calidad, con datos anotados (F3Set, RacketVision).
 
+## Segunda vuelta (06-12, T14)
+
+Seis búsquedas más sobre lo que la primera dejó en «falta» y sobre lo publicado desde noviembre. Desde la primera vuelta
+ya se midió en la nube casi todo lo de §5 (`docs/registro_decisiones.md`: MeTRAbs adoptado para el 3D, TOTNet y
+Sapiens2 descartados con su medida, F3ED, WASB, RF-DETR, RTMW, PP-OCRv5). Esta vuelta deja así cada «falta»:
+
+| Capa | «Falta» de la primera vuelta | Respuesta (06-12) |
+|---|---|---|
+| Datos de tenis | ¿Es público el conjunto del US Open 2024 con pose 3D y velocidad de saque (CVBW 2026) y sirve para validar la pose? | **Público** (GitHub `jasnwag/tennis_serve_dataset`; metadatos CC BY 4.0): 5.966 saques de 109 jugadores en 113 partidos, con pose 3D, ángulos y velocidad del saque. **No sirve para validar la pose:** su 3D sale de otra cadena automática, sin anotar a mano; como mucho, una comparación de nuestras medidas del saque con las suyas. Sus datos de otras jugadoras no entran en el informe (requisito 6). |
+| Golpes | (sin «falta») | Nuevos: destilación esqueleto → píxeles con pocos ejemplos en F3Set (abril de 2026) y destilación temporal con pocas etiquetas (julio de 2026). Un estudio de octubre de 2026 muestra que los detectores entrenados con tele aciertan casi todo en tele y casi nada en vídeo de móvil o a pie de pista: confirma que el detector de F3Set vale para los partidos y que los vídeos de entrenamiento de lado se tratan sin él (ya es así: sonido + pico de la muñeca, `scripts/practice_videos.py`). |
+| Bola | (sin «falta») | **TrackNetV5** (preprint de diciembre de 2025): dice mejorar la precisión de la V4 con un 3,7 % más de cálculo. Candidato C (sin medir): se mediría con RacketVision como WASB y TOTNet (F1 0,911 el actual) si publica pesos. |
+| Raqueta | «Sin novedades» | Sigue sin haber otro modelo de 5 puntos; RacketVision v3 (enero de 2026) confirma lo que vemos: punta, garganta y mango > 92 %; los laterales 65-80 % (de ahí que la cara sea la medida menos fiable de la raqueta). |
+| Preguntas en lenguaje natural (#299, P4) | — | **TennisVAR** (agosto de 2026): un modelo de visión y lenguaje que responde preguntas tácticas de tenis **citando los golpes en que se basa** (benchmark TRACE sobre F3Set: 11.189 peloteos y sus preguntas); según un resumen de prensa, localiza la evidencia mucho mejor que un modelo general sin entrenar. Es el patrón que pide #299 (cada respuesta con sus golpes); para nosotros, la respuesta se arma con sus medidas y sus vídeos, no con un modelo que mire la tele. |
+| Orquestación | Hamilton (grafos de funciones) | **No:** `stages.py` ya es un grafo de etapas con huellas de entradas y código, idempotente y probado en PC, Kaggle y Modal; cambiarlo no da calidad ni ahorra cálculo. |
+| Datos y cachés | ¿Arrow o Zarr para las series por fotograma? | **Ninguno por ahora:** las series de una ventana son pequeñas (cientos de fotogramas × 26 puntos) y se leen enteras; Parquet/NPY ya basta. Zarr solo valdría para leer trozos de matrices enormes, que aquí no hay. |
+| Configuración | Negociación de capacidades en tuberías de ML | Sin patrón publicado que mejore lo que hay (registro por puerto y descubrimiento de capacidades, `tennisbio.infra`). |
+| Observabilidad | ¿JSON propio u OpenTelemetry? | **JSON propio:** una cola, dos proveedores y un trabajo a la vez por sesión; OpenTelemetry añade un colector y un servidor que pagar o alojar (tope 0 €) sin preguntas que el JSON no responda. |
+
+**Siguiente vuelta:** cuando se reabra una capa (un modelo nuevo con pesos públicos) o antes de P4 (#299, #300).
+
 ## Fuentes
 
 [Kaggle y otras GPU gratis](https://aimultiple.com/free-cloud-gpu) · [SkyPilot](https://sky.cs.berkeley.edu/project/skypilot/) ·
@@ -159,3 +179,12 @@ calidad, con datos anotados (F3Set, RacketVision).
 [OCR de marcadores](https://arxiv.org/pdf/2411.00862) · [OCR: patrón detector + lector](https://roboflow.com/blog/best-ocr-models-text-recognition) ·
 [RacketVision](https://arxiv.org/html/2511.17045v3) · [tenis 2026: biomecánica multitarea](https://arxiv.org/html/2606.15992) ·
 [puertos y adaptadores](https://archman.dev/docs/architectural-styles/hexagonal-ports-and-adapters) · [plugins en Python](https://oneuptime.com/blog/post/2026-01-30-python-plugin-systems/markdown)
+
+Segunda vuelta (06-12):
+- CVBW 2026, conjunto de saques del US Open 2024: https://github.com/jasnwag/tennis_serve_dataset ;
+  https://cvbw2026.github.io/cvbw2026.github.io/
+- Detectores de golpes fuera de la tele: https://arxiv.org/pdf/2610.38042 ; pocos ejemplos en F3Set:
+  https://arxiv.org/abs/2604.22839 ; destilación temporal: https://arxiv.org/pdf/2607.10998
+- TrackNetV5: https://arxiv.org/html/2512.02789v2
+- RacketVision v3: https://arxiv.org/html/2511.17045v3
+- TennisVAR / TRACE: https://arxiv.org/pdf/2608.12920

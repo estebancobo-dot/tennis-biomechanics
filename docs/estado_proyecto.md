@@ -133,7 +133,7 @@ usuario pertenece a un paquete; un paquete está **aceptado** cuando su prueba p
 | T11 | Informe y auditoría de los 6 → cierre de la Base | Base | Modal (CPU) o Kaggle | T10, T3 | pendiente |
 | T12 | Niveles de error C0-C4 (R23-R26, #265) | Base B2 | Claude | — | en curso |
 | T13 | Exportación de vídeos por golpe en la nube | Base B5 | Claude + Kaggle | T10 | pendiente |
-| T14 | Estado del arte, segunda vuelta (lo que falta en `docs/estado_del_arte_nube.md`) | NN-C | Claude | — | pendiente |
+| T14 | Estado del arte, segunda vuelta (lo que falta en `docs/estado_del_arte_nube.md`) | NN-C | Claude | — | **hecho (06-12)**: cada «falta» con su respuesta (el conjunto de saques del US Open 2024 es público pero no valida la pose; Hamilton, Zarr y OpenTelemetry no; TrackNetV5 candidato sin medir; TennisVAR como patrón para #299) |
 | T15 | Datos anotados en Modal (RacketVision) y pruebas de modelos, por orden de tiempo: raqueta, pose, bola, detector de golpes, 3D, cortes, marcador | NN-C, Base B3 | Kaggle | T5, T14 | pendiente |
 | T16 | Si un modelo gana: rehacer los 6 partidos con él (referencia nueva) | NN-C | Kaggle | T15 | si procede |
 | T17 | **Trazabilidad**: cada requisito de `CLAUDE.md`, cada petición de nube (#268-#291) y cada documento interno frente a este plan; lo que falte se convierte en tarea; incluye los riesgos (derechos, privacidad, licencias) | NN, Base | Claude | — | **hecho (14-11 19:50)**: `docs/trazabilidad_nube.md`. Lo que faltaba: borrar el vídeo del volumen al aceptar el partido (T22); pruebas de contrato por adaptador (T4); AGPL de Ultralytics si la aplicación se distribuye (fase C) |
