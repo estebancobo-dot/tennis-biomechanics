@@ -3220,7 +3220,7 @@
   }
  },
  "f3set_m8": {
-  "estado": "en_marcha",
+  "estado": "hecho",
   "donde": "modal",
   "llamada": "fc-01M95WZQ2ZFBXRYRGVKNF8EWTE",
   "intentos": 1,
@@ -3228,6 +3228,25 @@
   "accion": "medir",
   "partido": "",
   "inicio": "2026-12-06 14:43",
-  "ruta": "/runs/f3set_m8/estado.json"
+  "ruta": "/runs/f3set_m8/estado.json",
+  "fin": "2026-12-06 18:49",
+  "resultado": {
+   "estado": "hecho",
+   "nota": "sin comparación: falta recall_validation_detector_v17.json",
+   "coste_usd": 0.49,
+   "segundos": 1436
+  }
+ },
+ "informe_19": {
+  "estado": "en_marcha",
+  "donde": "modal",
+  "llamada": "fc-01M96B0Y010NWPW858FH76N0QE",
+  "intentos": 1,
+  "lanzado_ts": 1796582940.6003277,
+  "accion": "informe",
+  "partido": "",
+  "inicio": "2026-12-06 18:49",
+  "ruta": "/runs/informe_19/estado.json",
+  "cpu": true
  }
 }
