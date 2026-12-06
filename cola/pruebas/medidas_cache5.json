@@ -1,0 +1,65 @@
+{
+ "estado": "hecho",
+ "poc": null,
+ "resultado": {
+  "us-open-2026-r4-naomi-osaka-elena-rybakina": {
+   "veredicto": "desde la caché",
+   "clips": 196,
+   "caches_now": 121,
+   "caches_other": 386,
+   "desfasadas": [
+    "fine",
+    "fine_opponent",
+    "fine_doubtful"
+   ],
+   "resultado": "hecho",
+   "segundos": 695,
+   "ventanas_rehechas": 0
+  },
+  "zheng-qinwen-elena-rybakina": {
+   "veredicto": "desde la caché",
+   "clips": 264,
+   "caches_now": 223,
+   "caches_other": 852,
+   "desfasadas": [
+    "fine",
+    "fine_opponent",
+    "fine_doubtful"
+   ],
+   "resultado": "hecho",
+   "segundos": 1135,
+   "ventanas_rehechas": 0
+  },
+  "elena-rybakina-jessica-pegula-miami-2026-quarter-final": {
+   "veredicto": "desde la caché",
+   "clips": 356,
+   "caches_now": 274,
+   "caches_other": 835,
+   "desfasadas": [
+    "fine",
+    "fine_opponent",
+    "fine_doubtful"
+   ],
+   "resultado": "hecho",
+   "segundos": 1384,
+   "ventanas_rehechas": 0
+  },
+  "zverev-alexander-sinner-jannik-indian-wells-2026-semi-final": {
+   "veredicto": "desde la caché",
+   "clips": 160,
+   "caches_now": 150,
+   "caches_other": 189,
+   "desfasadas": [
+    "fine",
+    "fine_opponent",
+    "fine_doubtful"
+   ],
+   "resultado": "hecho",
+   "segundos": 889,
+   "ventanas_rehechas": 0
+  }
+ },
+ "kaggle": null,
+ "horas_kaggle": null,
+ "nota": null
+}

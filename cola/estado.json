@@ -3203,7 +3203,7 @@
   }
  },
  "medidas_cache5": {
-  "estado": "en_marcha",
+  "estado": "hecho",
   "donde": "modal",
   "llamada": "fc-01M95WZPZS1Q4CB456GFREX7VK",
   "intentos": 1,
@@ -3211,7 +3211,13 @@
   "accion": "medir",
   "partido": "",
   "inicio": "2026-12-06 14:43",
-  "ruta": "/runs/medidas_cache5/estado.json"
+  "ruta": "/runs/medidas_cache5/estado.json",
+  "fin": "2026-12-06 15:55",
+  "resultado": {
+   "estado": "hecho",
+   "coste_usd": 1.63,
+   "segundos": 4109
+  }
  },
  "f3set_m8": {
   "estado": "en_marcha",

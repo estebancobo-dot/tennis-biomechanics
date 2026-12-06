@@ -125,7 +125,8 @@
     },
     "medidas_cache5": {
      "estimado_usd": 3.0,
-     "llamada": "fc-01M95WZPZS1Q4CB456GFREX7VK"
+     "llamada": "fc-01M95WZPZS1Q4CB456GFREX7VK",
+     "coste_usd": 1.63
     },
     "f3set_m8": {
      "estimado_usd": 4.0,
@@ -390,7 +391,7 @@
   "usadas_h": 0.0,
   "total_h": 30.0,
   "renueva": "2026-12-12 00:00:00",
-  "ts": 1796572211.3863335
+  "ts": 1796572521.6928017
  },
  "aviso_ocioso_ts": 1796466844.7595596
 }
