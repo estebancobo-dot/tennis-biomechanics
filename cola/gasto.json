@@ -92,6 +92,14 @@
      "estimado_usd": 0.15,
      "llamada": "fc-01M953VTNS31VA7MJKJE1DPA6S",
      "coste_usd": 0.08
+    },
+    "f3set_m7": {
+     "estimado_usd": 4.0,
+     "llamada": "fc-01M959HZRA0DNWS44218PN97QN"
+    },
+    "medidas_sondeo": {
+     "estimado_usd": 0.3,
+     "llamada": "fc-01M959HZZ2CV5JXB2XGP2DX04F"
     }
    }
   }
@@ -352,7 +360,7 @@
   "usadas_h": 0.0,
   "total_h": 30.0,
   "renueva": "2026-12-12 00:00:00",
-  "ts": 1796546800.5781822
+  "ts": 1796547854.8433135
  },
  "aviso_ocioso_ts": 1796466844.7595596
 }

@@ -3080,5 +3080,27 @@
     "auditoria": 0
    }
   }
+ },
+ "f3set_m7": {
+  "estado": "en_marcha",
+  "donde": "modal",
+  "llamada": "fc-01M959HZRA0DNWS44218PN97QN",
+  "intentos": 1,
+  "lanzado_ts": 1796547854.8433135,
+  "accion": "medir",
+  "partido": "",
+  "inicio": "2026-12-06 09:04",
+  "ruta": "/runs/f3set_m7/estado.json"
+ },
+ "medidas_sondeo": {
+  "estado": "en_marcha",
+  "donde": "modal",
+  "llamada": "fc-01M959HZZ2CV5JXB2XGP2DX04F",
+  "intentos": 1,
+  "lanzado_ts": 1796547854.8433135,
+  "accion": "medir",
+  "partido": "",
+  "inicio": "2026-12-06 09:04",
+  "ruta": "/runs/medidas_sondeo/estado.json"
  }
 }
