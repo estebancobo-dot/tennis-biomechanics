@@ -2758,7 +2758,8 @@ def _fine_stroke(ctx, p, c, t0, wid, clip, side, run, used, court, score, onsets
         _took("cuerdas_y_3d", t_)
         d["face"] = faces["phases"]
         d["metrics"].update(faces["trunk3d"])
-        ser["face"] = {key: faces[key] for key in ("first", "tilt", "yaw", "label", "observed", "keypoints", "source", "hand3d", "rot3d")}
+        ser["face"] = {key: faces[key] for key in ("first", "tilt", "yaw", "label", "tip", "observed", "keypoints", "source",
+                                                   "hand3d", "rot3d") if key in faces}
         # the trunk's turn in 3D from the 2D pose (MotionAGFormer, adopted 03-11 after request 83); the former
         # reading (RTMW3D) stays when its model file is missing
         from . import trunk3d as T3

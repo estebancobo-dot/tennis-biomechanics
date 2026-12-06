@@ -1945,7 +1945,7 @@ PETITIONS = {
     95: r"Latencia de reacción|Mirada fija|Activación muscular", 96: r"Pronación del antebrazo|Rangos articulares",
     97: r"Apertura prematura|casting|Fuerza en dirección incorrecta|Estabilidad lumbopélvica",
     98: r"Superficie de la pista|Aerodinámica", 99: r"Pantalla «Análisis de golpe»",
-    100: r"Raqueta al lado del cuerpo", 101: r"Altura y separación del codo", 102: r"Punta de la raqueta respecto a la cabeza",
+    100: r"Raqueta al lado del cuerpo|Adónde apunta la punta al final del armado", 101: r"Altura y separación del codo", 102: r"Punta de la raqueta respecto a la cabeza",
     103: r"Transferencia de peso", 104: r"Empuje de piernas", 105: r"Inicio de la aceleración respecto al bote",
     106: r"Frenado de los hombros", 107: r"Caída de la raqueta (bajo el impacto|por debajo de la bola)",
     108: r"girar mientras se desplaza", 109: r"Brazo libre recogido|Equilibrio al terminar|Terminación sobre",

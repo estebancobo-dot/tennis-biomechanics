@@ -452,6 +452,9 @@ def racket_at(kps: dict, img: np.ndarray, sk: Skeleton, f: int, scale: float, fe
                 out["face_tilt"] = _deg(faces["tilt"][i])
             if faces["yaw"][i] is not None and (seen or estimate):
                 out["face_yaw"] = _deg(faces["yaw"][i])
+            tips = faces.get("tip") or []
+            if i < len(tips) and tips[i] and seen:          # #100: where the tip points (seen, never filled in)
+                out["tip_points_to"] = tips[i]
             if faces["label"][i]:
                 out["face_points_to"] = faces["label"][i]
                 out["face_observed"] = bool(faces["observed"][i])
@@ -855,6 +858,8 @@ def stroke_technique(img: np.ndarray, conf: np.ndarray, sk: Skeleton, fps: float
     if ld.get("racket_head_lateral") is not None:      # the WTA/ATP debate: racket beside the body or behind the back
         v = ld["racket_head_lateral"]
         c["racket_plane"] = "al lado del cuerpo" if v > 5 else "por detrás de la espalda" if v < -2 else "a la altura del hombro"
+    if ld.get("tip_points_to"):        # #100: where the tip points at the end of the backswing (3D estimate)
+        c["tip_points_to"] = ld["tip_points_to"]
     fn = out["phases"].get("finish", {})
     if fn.get("hands_apart") is not None:      # the free hand catches the racket at the finish (wrists close)
         c["catch_racket"] = True if fn["hands_apart"] < 15 else False if fn["hands_apart"] > 25 else None

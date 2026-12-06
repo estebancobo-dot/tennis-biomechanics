@@ -101,6 +101,7 @@ Cámara: detrás del fondo y elevada; jugadora cercana de 300-400 px, 25-60 fps;
 |---|---|---|---|
 | Forma del armado: bucle, recto, "pat the dog" | Yandell; TA | ✔ | clases `takeback` y `takeback_face` (cara al suelo = pat the dog) |
 | Raqueta al lado del cuerpo o por detrás de la espalda en el armado (debate WTA/ATP) | Entrenadores WTA/ATP | ◐ | `loaded.racket_head_lateral`, `class.racket_plane` (cabeza de la raqueta respecto al hombro dominante, 2D desde detrás) |
+| Adónde apunta la punta al final del armado (valla lateral, fondo, cielo: «golpe tardío») | Entrenadores (OTI, Un4Bpskjimc 3:08-3:52) | ◐ | `class.tip_points_to` (06-12, #100): eje empuñadura→punta en 3D resuelto con la continuidad del golpe (`racket3d`), solo en fotogramas con la mano 3D cerca y sin solución espejo casi igual de buena; estimación. Llega a los partidos al rehacer su pasada fina |
 | Inicio de la aceleración respecto al bote; girar mientras se desplaza | ITF; Tennis Australia | ✔ | `acceleration_vs_bounce`, `takeback_vs_first_step` |
 | Altura de la mano en el armado (no por encima de la cabeza) | TA | ✔ | `loaded.wrist_dom_vs_shoulder` |
 | Cara de la raqueta al final del armado | Elliott & Marsh 1989 | ✔ | `loaded.face_tilt`, `face_points_to` (fiabilidad buena) |

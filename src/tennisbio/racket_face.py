@@ -2,7 +2,8 @@
 import numpy as np
 
 from .racket import pick_racket
-from .racket3d import Camera, describe_face, hand_prior, observe_keypoints, observe_polygon, refine, solve_sequence
+from .racket3d import (Camera, describe_face, hand_prior, observe_keypoints, observe_polygon, refine, solve_sequence,
+                       tip_points_to)
 
 
 def face_track(frames: dict, boxes: list, img_kp: np.ndarray, rackets: list, sk, height_px: float,
@@ -49,5 +50,7 @@ def face_track(frames: dict, boxes: list, img_kp: np.ndarray, rackets: list, sk,
                         hand_evidence=priors[k] is not None and priors[k].face is not None,
                         hand_face=priors[k].face.tolist() if priors[k] is not None and priors[k].face is not None
                         else None,
-                        ambiguous=bool(amb[k]), **d))
+                        ambiguous=bool(amb[k]),
+                        # #100: where the tip points; never on a frame whose mirror solution is almost as good
+                        tip_to=None if amb[k] else tip_points_to(axes[k], sk.hand), **d))
     return out

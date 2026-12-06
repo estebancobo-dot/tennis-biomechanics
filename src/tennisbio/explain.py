@@ -225,6 +225,9 @@ COACH = {
     "loaded.hip_height": ("Bajar la cadera al armar carga las piernas: es la fuente del empuje y de la rotación.", "Tennis Australia; Nesbit 2008"),
     "loaded.com_over_feet": ("Dónde está el peso entre los pies al armar dice qué pierna empuja la rotación.", "Tennis Australia"),
     "loaded.face_tilt": ("La cara de la raqueta al final del armado define el bucle: cerrada (hacia el suelo) o abierta.", "Elliott y Marsh 1989"),
+    "class.tip_points_to": ("La punta hacia la valla lateral hasta el último momento es el «golpe tardío» que enseñan los "
+                            "entrenadores: la raqueta no se abre hacia el fondo y sale de atrás con retraso respecto a la mano.",
+                            "Entrenadores (OTI, «late hitting concept»)"),
     "class.takeback_face": ("La cara de la raqueta al final del armado define el bucle: cerrada (hacia el suelo) o abierta.", "Elliott y Marsh 1989"),
     "class.stance_loaded": ("El apoyo con el que arma decide cuánto puede girar la cadera.", "Martin 2021; Tennis Australia"),
     "stroke.pause_at_loaded": ("El bucle debe ser continuo: una pausa larga arriba reduce lo que aporta el estiramiento de los músculos; "
@@ -420,6 +423,7 @@ CLASS_TEXT = {
     "contact_type": "Contacto (tras el bote, media volea, volea junto a la red o a media pista)",
     "shot_angle": "Golpe angulado", "net_ball": "Bola corta cerca de la red",
     "racket_plane": "Raqueta al final del armado",
+    "tip_points_to": "Punta de la raqueta al final del armado (estimación 3D)",
     "takeback_loop": "Forma del armado (bucle, loop falso o recto atrás)",
     "back_at_impact": "Golpea retrocediendo (moviéndose hacia su línea de fondo)",
     "catch_racket": "La mano libre recoge la raqueta al terminar",
@@ -429,7 +433,7 @@ CLASS_PHASE = {"ready_hands": "ready", "takeback": "takeback", "stance_loaded": 
                "stance_impact": "impact", "stance_role": "impact",
                "arm": "impact", "finish": "finish", "finish_3x90": "finish", "movement": "impact", "feet_at_impact": "impact", "swing": "acceleration",
                "contact_type": "impact", "racket_plane": "loaded", "takeback_loop": "loaded",
-               "back_at_impact": "impact", "catch_racket": "finish", "serve_order": "ready"}
+               "back_at_impact": "impact", "catch_racket": "finish", "serve_order": "ready", "tip_points_to": "loaded"}
 
 
 def _class_line(c: dict) -> str | None:

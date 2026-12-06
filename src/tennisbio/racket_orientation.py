@@ -313,10 +313,12 @@ def stroke_faces(video: Path, run, stroke, height_m: float, pitch_deg: float | N
             phases[name] = None
             continue
         phases[name] = {k: t[k] for k in ("points_to", "tilt_deg", "yaw_deg", "observed", "hand_evidence", "ambiguous")}
+        phases[name]["tip_to"] = t.get("tip_to")
         if t["frame"] not in near:                  # R50: never a number for a face without the 3D hand near it
-            phases[name].update(points_to=None, tilt_deg=None, yaw_deg=None, no_medible=NO_HAND)
+            phases[name].update(points_to=None, tilt_deg=None, yaw_deg=None, tip_to=None, no_medible=NO_HAND)
     per = [by_f.get(f) or {} for f in range(a, b)]
-    per = [t if t.get("frame") in near else {**t, "tilt_deg": None, "yaw_deg": None, "points_to": None} for t in per]
+    per = [t if t.get("frame") in near else {**t, "tilt_deg": None, "yaw_deg": None, "points_to": None, "tip_to": None}
+           for t in per]
     trunk = trunk_at(rot, (stroke.phases.get("loaded") or {}).get("frame"), 3 * max(1, hand3d_step))
     if memo is not None:
         memo.save()
@@ -328,6 +330,7 @@ def stroke_faces(video: Path, run, stroke, height_m: float, pitch_deg: float | N
         "tilt": [t.get("tilt_deg") for t in per],
         "yaw": [t.get("yaw_deg") for t in per],
         "label": [t.get("points_to") for t in per],
+        "tip": [t.get("tip_to") for t in per],
         "observed": [bool(t.get("observed")) for t in per],
         "keypoints": {str(f): np.round(k, 1).tolist() for f, k in rkps.items()},
         "source": "5 puntos" if rpose is not None else "silueta",

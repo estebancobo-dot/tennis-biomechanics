@@ -363,6 +363,28 @@ FACE_LABELS_ES = {"down": "suelo", "up": "cielo", "back": "valla trasera", "fron
                   "left": "valla izquierda", "right": "valla derecha"}
 
 
+# #100 (06-12): where the tip points at the end of the backswing (the coaches' «late hitting concept»: towards the side
+# fence until the last moment, not towards the back fence), from the solved axis (throat → tip)
+TIP_TO_ES = {"side": "hacia la valla lateral", "across": "hacia el lado del revés", "back": "hacia el fondo",
+             "front": "hacia la red", "up": "hacia el cielo", "down": "hacia el suelo"}
+TIP_MIN = 0.75             # the main direction within ~41°; halfway between two (45°), none is named
+
+
+def tip_points_to(a, hand="right") -> str | None:
+    """The direction the racket tip points to (axis a, world frame: X image right, Y towards the net, Z up), for a player
+    seen from behind: her dominant side's fence, the other side, the back fence, the net, the sky or the ground."""
+    if a is None:
+        return None
+    v = np.asarray(a, float)
+    if not np.isfinite(v).all() or np.linalg.norm(v) < 1e-9:
+        return None
+    x, y, z = v / np.linalg.norm(v)
+    dom = 1 if hand == "right" else -1
+    comp = {"side": dom * x, "across": -dom * x, "front": y, "back": -y, "up": z, "down": -z}
+    k = max(comp, key=comp.get)
+    return TIP_TO_ES[k] if comp[k] >= TIP_MIN else None
+
+
 def describe_face(n: np.ndarray, hand="right") -> dict:
     """Where the hitting face points, plus angles: tilt (closed + / open −) and yaw.
 
