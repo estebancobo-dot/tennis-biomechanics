@@ -1,12 +1,12 @@
 ﻿**********************
 Windows PowerShell transcript start
-Start time: 20261121125243
+Start time: 20261209095843
 Username: esteban\esteb
 RunAs User: esteban\esteb
 Configuration Name: 
 Machine: ESTEBAN (Microsoft Windows NT 10.0.26200.0)
 Host Application: powershell -NoProfile -ExecutionPolicy Bypass -File C:\tenis\tennis-biomech\scripts\windows\aplicacion_nueva.ps1
-Process ID: 13176
+Process ID: 7764
 PSVersion: 5.1.26100.9818
 PSEdition: Desktop
 PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
@@ -17,8 +17,8 @@ PSRemotingProtocolVersion: 2.3
 SerializationVersion: 1.1.0.1
 **********************
 Already up to date.
-Resolved 126 packages in 0.81ms
-Checked 91 packages in 4ms
+Resolved 126 packages in 1ms
+Checked 91 packages in 7ms
 balltrack.onnx     OK 45 MB
 racketpose.onnx    OK 53 MB
 transnetv2.onnx    OK 31 MB
@@ -32,4 +32,18 @@ yolo11m-pose_1280.onnx OK 85 MB
 yolo11m-pose_1920.onnx OK 86 MB
 Acceso directo: C:\Users\esteb\Desktop\Tennisbio.lnk (ya estaba)
 
-==> [2026-11-21 12:52:50] Aplicacion nueva: la ventana, con la gestion conectada a la nube (cierra la ventana para terminar)
+==> [2026-12-09 09:58:48] Aplicacion nueva: la ventana, con la gestion conectada a la nube (cierra la ventana para terminar)
+09:58:49 nube: conectada
+09:58:59 datos: el informe de la nube (hecho el 2026-11-28 03:39 UTC)
+09:58:59 página: C:\tenis\output\aplicacion.html (3.2 MB)
+09:58:59 ventana abierta
+09:59:00 autocomprobación: 3 de 3 vídeos se abren, 3 series (el informe de la nube (hecho el 2026-11-28 03:39 UTC))
+09:59:00 resultados de la nube: {'ok': True, 'bajados': 0, 'mb': 0.0, 'generado': '2026-11-28 03:39 UTC', 'partidos': ['us-open-2026-r4-naomi-osaka-elena-rybakina', 'zheng-qinwen-elena-rybakina', 'tennis-yusipopen-polufinal-gauff-rybakina-10-09-2026-1080r-5', 'tennis-yusipopen-final-sobolenko-rybakina-12-09-2026-1080r-5', 'elena-rybakina-jessica-pegula-miami-2026-quarter-final', 'zverev-alexander-sinner-jannik-indian-wells-2026-semi-final']}
+10:00:30 ventana cerrada
+HECHO. Ventana cerrada.
+    (paso terminado en 1 min 42 s)
+Empezado 2026-12-09 09:58:43 - terminado 2026-12-09 10:00:31 - duracion total 1 min 48 s
+**********************
+Windows PowerShell transcript end
+End time: 20261209100031
+**********************
